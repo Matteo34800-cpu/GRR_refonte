@@ -66,3 +66,6 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Série, modification | repartait du premier jour de la série, même passé | repart de la première réservation que la personne peut encore modifier |
 | Série, auteur | envoyé par le formulaire, donc falsifiable | repris de la série |
 | Série, limite de réservations | à la modification, l'ancienne série comptait en plus de la nouvelle | seule la nouvelle compte |
+| Modération, réservation déjà traitée | une seconde décision remplaçait la première, même depuis une page restée ouverte | la première décision est gardée |
+| Modération, refus de toute la série | les réservations déjà acceptées perdaient leur série | elles la gardent |
+| Modération, modification par un gestionnaire | il remplaçait la personne qui avait accepté et effaçait son motif | la décision est gardée |
