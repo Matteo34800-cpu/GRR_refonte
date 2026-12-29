@@ -74,7 +74,6 @@ final readonly class RequestFormController
         if ($this->form->needsCaptcha() && !$captcha->isSolvedBy($payload->string('captcha'))) {
             throw new ApiProblem(422, 'captcha_incorrect');
         }
-        $locale = $payload->string('locale');
         $requests->submit(new BookingRequest(
             $user,
             $this->requester($payload),
@@ -82,7 +81,7 @@ final readonly class RequestFormController
             $this->room($payload->int('roomId'), $user),
             $this->range($payload),
             $clock->now(),
-        ), Locales::exists($locale) ? $locale : $locales->default());
+        ), $locales->orDefault($payload->string('locale')));
 
         return new JsonResponse(null, 204);
     }

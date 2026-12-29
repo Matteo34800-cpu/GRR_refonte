@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Authentication;
 
 use App\Settings\Settings;
+use App\Shared\Api\ApiProblem;
 
 /** Exigences sur les mots de passe, réglées dans l'administration. */
 final readonly class PasswordPolicy
@@ -27,6 +28,27 @@ final readonly class PasswordPolicy
             && preg_match_all('/[0-9]/', $password) >= $this->settings->int('pass_nb_ch')
             && preg_match_all('/[\W_]/', $password) >= $this->settings->int('pass_nb_sp')
             && !($this->settings->bool('pass_simple') && $this->isCommon($password));
+    }
+
+    /** @throws ApiProblem si le mot de passe est refusé */
+    public function check(#[\SensitiveParameter] string $password): void
+    {
+        if (!$this->accepts($password)) {
+            throw new ApiProblem(422, 'Le mot de passe ne remplit pas toutes les conditions ci-dessous');
+        }
+    }
+
+    /** @return array{length: int, lowercase: int, uppercase: int, digits: int, special: int, refusesCommon: bool} nombre minimal de caractères de chaque sorte */
+    public function rules(): array
+    {
+        return [
+            'length' => $this->settings->int('pass_leng'),
+            'lowercase' => $this->settings->int('pass_nb_min'),
+            'uppercase' => $this->settings->int('pass_nb_maj'),
+            'digits' => $this->settings->int('pass_nb_ch'),
+            'special' => $this->settings->int('pass_nb_sp'),
+            'refusesCommon' => $this->settings->bool('pass_simple'),
+        ];
     }
 
     private function isCommon(#[\SensitiveParameter] string $password): bool

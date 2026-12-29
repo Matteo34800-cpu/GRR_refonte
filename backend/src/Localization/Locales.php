@@ -27,6 +27,12 @@ final readonly class Locales
         return isset(self::NAMES[$locale]);
     }
 
+    /** Langue demandée si elle existe, sinon celle du site. */
+    public function orDefault(string $locale): string
+    {
+        return self::exists($locale) ? $locale : $this->default();
+    }
+
     public function default(): string
     {
         $locale = $this->settings->string('default_language');
