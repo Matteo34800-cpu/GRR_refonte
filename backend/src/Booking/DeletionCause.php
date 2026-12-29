@@ -11,4 +11,6 @@ enum DeletionCause
     case Replaced;
     /** Une réservation « sous réserve » n'a pas été confirmée à temps. */
     case NotConfirmed;
+    /** L'administrateur ferme la journée. Il est averti que personne ne sera prévenu. */
+    case DayClosed;
 }

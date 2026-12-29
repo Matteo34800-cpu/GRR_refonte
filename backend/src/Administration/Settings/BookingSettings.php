@@ -10,6 +10,7 @@ use App\Administration\AdminPage;
 use App\Booking\BookingPurge;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
+use App\Calendar\BookingPeriod;
 use App\Content\ContentPages;
 use App\Planning\BookingField;
 use App\Settings\Settings;
@@ -28,7 +29,7 @@ final readonly class BookingSettings extends SettingsForm
     /** Texte affiché avant le formulaire de demande de réservation. */
     private const INTRODUCTION = 'contactresa';
 
-    public function __construct(Settings $settings, private BookingTypeRepository $types, private PlaceChoices $places, private ContentPages $pages, private BookingPurge $purge)
+    public function __construct(Settings $settings, private BookingTypeRepository $types, private PlaceChoices $places, private ContentPages $pages, private BookingPurge $purge, private BookingPeriod $period)
     {
         parent::__construct($settings);
     }
@@ -105,13 +106,10 @@ final readonly class BookingSettings extends SettingsForm
 
     public function values(): array
     {
-        [$firstDay, $lastDay] = $this->period();
-
         return [
             ...parent::values(),
             'introductionHtml' => $this->pages->find(self::INTRODUCTION)['html'] ?? '',
-            'firstDay' => $firstDay,
-            'lastDay' => $lastDay,
+            ...$this->period->toArray(),
         ];
     }
 
@@ -121,7 +119,7 @@ final readonly class BookingSettings extends SettingsForm
         $timezone = $this->settings->timezone();
         $first = $payload->date('firstDay', $timezone);
         $last = $payload->date('lastDay', $timezone);
-        $changesPeriod = null !== $first && null !== $last && [$payload->string('firstDay'), $payload->string('lastDay')] !== $this->period();
+        $changesPeriod = null !== $first && null !== $last && ['firstDay' => $payload->string('firstDay'), 'lastDay' => $payload->string('lastDay')] !== $this->period->toArray();
         [$start, $end] = $changesPeriod ? [$first->getTimestamp(), $last->setTime(23, 59, 59)->getTimestamp()] : [0, 0];
         if ($start > $end) {
             throw new ApiProblem(422, 'title_begin_end_bookings');
@@ -141,14 +139,6 @@ final readonly class BookingSettings extends SettingsForm
         }
 
         return $notices;
-    }
-
-    /** @return array{string, string} premier et dernier jour ouverts aux réservations */
-    private function period(): array
-    {
-        $day = fn (string $name): string => (new \DateTimeImmutable('@'.$this->settings->int($name)))->setTimezone($this->settings->timezone())->format('Y-m-d');
-
-        return [$day('begin_bookings'), $day('end_bookings')];
     }
 
     /** @return array<string, Field> 0 : caché, 1 : dans la case, 2 : dans l'infobulle */

@@ -149,3 +149,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Réglages sans effet (imprimante, calcul des plages libres, adresse forcée, fenêtres d'alerte) | Présents, sans effet pour certains | Conservés à l'écran et en base, sans effet dans la nouvelle version |
 | Couleurs du thème personnalisé | Écrites en base et recopiées dans un fichier CSS | Lues en base et servies par une adresse qui change à chaque modification |
 | CSS personnalisé | Refuse aussi des sélecteurs valides, comme `[position=...]` | Refuse seulement ce qui peut exécuter du code ou charger une autre feuille |
+| Fermeture d'une journée | Supprime les réservations entre 8 h et 19 h, et prévient par mail malgré l'avertissement qui dit le contraire | Supprime toutes celles de la journée, sans prévenir, comme annoncé |
+| Calendriers de l'administration | Montrent des mois entiers, même hors de la période de réservation | Ne montrent que les jours ouverts aux réservations |

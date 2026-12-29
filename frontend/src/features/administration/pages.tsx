@@ -6,6 +6,10 @@ import { TermsPage } from './appearance/TermsPage';
 import { AreaTypesPage } from './booking-types/AreaTypesPage';
 import { BookingTypeFormPage } from './booking-types/BookingTypeFormPage';
 import { BookingTypesPage } from './booking-types/BookingTypesPage';
+import { CycleGenerationPage } from './calendars/CycleGenerationPage';
+import { CycleNamesPage } from './calendars/CycleNamesPage';
+import { CycleSettingsPage } from './calendars/CycleSettingsPage';
+import { ClosedDaysPage, PublicHolidaysPage, SchoolHolidaysPage } from './calendars/DayCalendarPages';
 import { CustomFieldsPage } from './custom-fields/CustomFieldsPage';
 import { DashboardPage } from './dashboard/DashboardPage';
 import { GrantPage } from './grants/GrantPage';
@@ -54,6 +58,12 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_type: { title: 'admin_type', element: <BookingTypesPage /> },
   admin_type_modify: { title: 'admin_type', element: <BookingTypeFormPage />, menuPage: 'admin_type' },
   admin_overload: { title: 'admin_overload', element: <CustomFieldsPage /> },
+  admin_calend_ignore: { title: 'calendrier_des_jours_hors_reservation', element: <ClosedDaysPage /> },
+  admin_calend_feries: { title: 'admin_calend_feries', element: <PublicHolidaysPage /> },
+  admin_calend_vacances: { title: 'admin_calend_vacances', element: <SchoolHolidaysPage /> },
+  admin_calend_jour_cycle1: { title: 'admin_calend_jour_cycle_titre', element: <CycleSettingsPage /> },
+  admin_calend_jour_cycle2: { title: 'admin_calend_jour_cycle_titre', element: <CycleGenerationPage />, menuPage: 'admin_calend_jour_cycle1' },
+  admin_calend_jour_cycle3: { title: 'admin_calend_jour_cycle_titre', element: <CycleNamesPage />, menuPage: 'admin_calend_jour_cycle1' },
   admin_page_compte: { title: 'admin_menu_page_compte', element: <AccountSettingsPage />, fields: searchableFields(ACCOUNT_LABELS) },
   admin_user: { title: 'admin_user', element: <UsersPage /> },
   admin_user_modify: { title: 'admin_user', element: <UserFormPage />, menuPage: 'admin_user' },
