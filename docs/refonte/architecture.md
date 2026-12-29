@@ -176,3 +176,6 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Certificat du serveur CAS | Jamais vérifié | Vérifié, sauf si `CAS_CERTIFICATE_CHECKED=0` |
 | IMAP et POP3 | Demandent l'extension PHP `imap`, retirée de PHP 8.4 | Fonctionnent sans extension |
 | Correspondance des statuts | Un gestionnaire d'utilisateurs peut donner un statut supérieur au sien | Seuls les statuts que la personne a le droit de donner sont proposés |
+| API v1 : mails | Envoyés avant la réponse, qui peut contenir `meta.warnings` | Envoyés après la réponse, sans avertissement. Les échecs sont dans le suivi des mails |
+| API v1 : participants d'une ressource | Annoncés seulement quand le niveau demandé est 1 | Annoncés dès que la ressource en accepte |
+| API v1 : date passée avant l'ouverture des réservations | `booking_in_past` | `closed_day` |

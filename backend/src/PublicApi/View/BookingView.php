@@ -93,7 +93,7 @@ final readonly class BookingView
             'borrowed' => $booking->isBorrowed(),
             'series_id' => $booking->seriesId(),
             'max_participants' => $booking->maxParticipants(),
-            'updated_at' => $booking->updatedAt()->format(\DATE_ATOM),
+            'updated_at' => $this->moment($booking->updatedAt()->getTimestamp()),
         ];
     }
 
