@@ -63,6 +63,13 @@ export function BookingSheet({ id, page, onDone }: Props) {
       {booking.series && (
         <SeriesSection series={booking.series} booking={booking} editUrl={editUrl({ edit_type: 'series' })} onDelete={confirmDeletion} />
       )}
+      {booking.can.writeConfirmation && (
+        <p>
+          <button type="button" className="btn btn-primary" onClick={() => window.open(`/pdfgenerator?id=${id}`, '_blank', 'width=960')}>
+            {t('Generer_pdf')}
+          </button>
+        </p>
+      )}
       {booking.lending && <LendingForm booking={booking} lending={booking.lending} onDone={onDone} />}
       {booking.can.moderate && <ModerationForm booking={booking} onDone={onDone} />}
     </>

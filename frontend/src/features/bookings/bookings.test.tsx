@@ -31,7 +31,7 @@ const booking: BookingDetails = {
   participants: null,
   attachments: [],
   lending: null,
-  can: { change: true, copy: true, swap: false, delete: true, participate: false, registerOthers: false, attach: false, deleteAttachments: false, moderate: false, seeHistory: true },
+  can: { change: true, copy: true, swap: false, delete: true, participate: false, registerOthers: false, attach: false, deleteAttachments: false, moderate: false, writeConfirmation: false, seeHistory: true },
 };
 
 const series: Series = {

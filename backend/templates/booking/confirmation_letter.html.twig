@@ -1,0 +1,47 @@
+{# Converti en PDF par Dompdf : styles dans la page, sans flex ni grid #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmation de réservation</title>
+    <style>
+        @page { margin: 18mm 20mm; }
+        body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.5; color: #222; }
+        p { margin: 0 0 5mm; }
+        .logo { max-width: 70mm; max-height: 28mm; }
+        .sender { margin-top: 2mm; font-weight: bold; }
+        .recipient { margin: 8mm 0 14mm 95mm; }
+        .subject { margin-bottom: 8mm; }
+        .dates { margin: 6mm 0; padding: 4mm 6mm; border-left: 1mm solid #888; background: #f4f4f4; font-weight: bold; }
+        .signature { margin: 18mm 0 0 110mm; page-break-inside: avoid; }
+    </style>
+</head>
+<body>
+    {% if logo %}<img class="logo" src="{{ logo }}" alt="">{% endif %}
+    <div class="sender">{{ sender }}</div>
+
+    <div class="recipient">
+        {% for line in recipient %}
+            {{ line }}<br>
+        {% endfor %}
+    </div>
+
+    <p class="subject"><strong>Objet : Confirmation de réservation</strong></p>
+
+    <p>Bonjour,</p>
+
+    {% if series %}
+        <p>Suite à votre demande du {{ requestedOn }} dernier, nous avons le plaisir de vous informer que la ressource <b>{{ room }}</b> sera mise à votre disposition chaque {{ series.weekday }} de {{ startTime }} à {{ endTime }} à compter du {{ startDay }} jusqu'au {{ series.lastDay }}.</p>
+    {% else %}
+        <p>Suite à votre demande du {{ requestedOn }} dernier, nous avons le plaisir de vous informer que la ressource <b>{{ room }}</b> sera mise à votre disposition :</p>
+        <div class="dates">
+            Du {{ startDay }} à {{ startTime }}<br>
+            Au {{ endDay }} à {{ endTime }}
+        </div>
+    {% endif %}
+
+    <p>Restant à votre disposition pour tous renseignements complémentaires.</p>
+
+    <div class="signature">Signature</div>
+</body>
+</html>

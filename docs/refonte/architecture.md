@@ -81,3 +81,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Échange de réservations | Une réservation échangée vers une ressource modérée garde son état de modération | Elle est à valider, comme après une modification par un simple utilisateur |
 | Glisser-déposer | Dans le calendrier du mois, seuls le numéro du jour et le lien « + » reçoivent la réservation | Toute la case du jour la reçoit |
 | Échange par glisser-déposer | Un échange impossible est refusé par une alerte du navigateur | Le refus s'affiche dans la fenêtre de confirmation, qui montre aussi le type des réservations |
+| Lettre de confirmation en PDF | Tous les textes de la lettre passent par des champs cachés que le navigateur renvoie, et peuvent être falsifiés | Seule l'adresse du bénéficiaire est saisie ; le reste est relu en base, et le droit d'ouvrir la fiche est vérifié |
+| Lettre de confirmation, créneaux intitulés | Montre l'heure technique (12:00, 12:01…) | Montre le nom du créneau |

@@ -28,6 +28,7 @@ final readonly class BookingSheet
         private Lending $lending,
         private Moderation $moderation,
         private ModerationDecisions $decisions,
+        private ConfirmationLetter $confirmation,
         private Settings $settings,
     ) {
     }
@@ -164,6 +165,7 @@ final readonly class BookingSheet
             'attach' => $this->rules->canAttach($user, $access, $booking),
             'deleteAttachments' => $this->rules->canDeleteAttachments($user, $access, $booking),
             'moderate' => $booking->awaitsModeration() && $this->moderation->canModerate($access, $booking),
+            'writeConfirmation' => $this->confirmation->canWrite($access, $booking),
             'seeHistory' => $this->rules->canSeeHistory($access, $booking),
         ];
     }

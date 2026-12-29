@@ -32,7 +32,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Pièces jointes
 - [x] Emprunt, clés, courrier (l'envoi immédiat d'un mail de retard arrive avec les notifications)
 - [x] Historique
-- [ ] PDF
+- [x] PDF
 - [ ] Formulaire de demande de réservation
 
 ## Consultation
