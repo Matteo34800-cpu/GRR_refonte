@@ -8,10 +8,8 @@ use App\Access\AccessLevel;
 use App\Access\UserAccess;
 use App\Planning\BookingPresenter;
 use App\Settings\Settings;
-use App\Shared\Database\Tables;
 use App\User\PersonPresenter;
 use App\User\User;
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 
 /** Fiche complète d'une réservation, avec ce que la personne qui la lit peut en faire. */
@@ -25,8 +23,8 @@ final readonly class BookingSheet
         private BookingPresenter $planningPresenter,
         private PersonPresenter $people,
         private EntityManagerInterface $entityManager,
-        private Connection $connection,
-        private Tables $tables,
+        private Moderation $moderation,
+        private ModerationDecisions $decisions,
         private Settings $settings,
     ) {
     }
@@ -100,16 +98,12 @@ final readonly class BookingSheet
         if (!$access->highestLevel()->atLeast(AccessLevel::User)) {
             return null;
         }
-        /** @var array{login_moderateur: string, motivation_moderation: string}|false $decision */
-        $decision = $this->connection->fetchAssociative(
-            \sprintf('SELECT login_moderateur, motivation_moderation FROM %s WHERE id = ?', $this->tables->name('entry_moderate')),
-            [$booking->id()],
-        );
+        $decision = $this->decisions->of($booking);
 
         return [
             'state' => lcfirst($state->name),
-            'moderator' => $decision ? $this->people->account($decision['login_moderateur'], AccessLevel::Anonymous)['name'] : null,
-            'reason' => $decision && '' !== $decision['motivation_moderation'] ? $decision['motivation_moderation'] : null,
+            'moderator' => $decision ? $this->people->account($decision['login'], AccessLevel::Anonymous)['name'] : null,
+            'reason' => ($decision['reason'] ?? '') ?: null,
         ];
     }
 
@@ -145,6 +139,7 @@ final readonly class BookingSheet
             'copy' => $this->rules->canBook($user, $access, $booking->room()),
             'swap' => $canChange && $this->settings->bool('fct_echange_resa') && $this->rules->isUpcoming($booking),
             'delete' => $this->rules->canDelete($user, $access, $booking),
+            'moderate' => $booking->awaitsModeration() && $this->moderation->canModerate($access, $booking),
             'seeHistory' => $this->rules->canSeeHistory($access, $booking),
         ];
     }

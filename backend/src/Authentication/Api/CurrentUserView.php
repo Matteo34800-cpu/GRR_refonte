@@ -7,6 +7,7 @@ namespace App\Authentication\Api;
 use App\Access\AccessLevel;
 use App\Access\UserAccessLoader;
 use App\Authentication\SessionLog;
+use App\Booking\Moderation;
 use App\Settings\Settings;
 use App\User\User;
 
@@ -16,7 +17,7 @@ final readonly class CurrentUserView
     private const REQUESTS_FOR_EVERYONE = 1;
     private const REQUESTS_FOR_SIGNED_IN_VISITORS = 2;
 
-    public function __construct(private UserAccessLoader $accessLoader, private Settings $settings, private SessionLog $sessions)
+    public function __construct(private UserAccessLoader $accessLoader, private Settings $settings, private SessionLog $sessions, private Moderation $moderation)
     {
     }
 
@@ -40,6 +41,7 @@ final readonly class CurrentUserView
                 'search' => $level->atLeast($this->settings->int('allow_search_level')),
                 'requestBooking' => $this->canRequestBooking($level),
             ],
+            'pendingModerations' => \count($this->moderation->pending($access)),
             'connectedUsers' => AccessLevel::Administrator === $level ? $this->sessions->countOpenSessions() : null,
         ];
     }

@@ -37,6 +37,21 @@ class BookingRepository extends ServiceEntityRepository
         return $bookings;
     }
 
+    /** @return list<Booking> les plus proches d'abord */
+    public function awaitingModeration(): array
+    {
+        /** @var list<Booking> $bookings */
+        $bookings = $this->createQueryBuilder('booking')
+            ->select('booking', 'room', 'area')
+            ->join('booking.room', 'room')->join('room.area', 'area')
+            ->where('booking.moderation = :pending AND booking.deleted = false')
+            ->orderBy('booking.start')->addOrderBy('booking.id')
+            ->setParameter('pending', ModerationState::Pending->value)
+            ->getQuery()->getResult();
+
+        return $bookings;
+    }
+
     /** @return list<Booking> */
     public function ofSeries(int $seriesId): array
     {
