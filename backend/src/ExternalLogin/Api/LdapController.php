@@ -95,7 +95,7 @@ final readonly class LdapController
         $login = $payload->string('login');
         $known = $this->configuration->access();
         // Pour un autre serveur, il faut le saisir de nouveau : il ne doit pas partir n'importe où
-        $keeps = null !== $known && $known->login === $login && $known->address === $address;
+        $keeps = null !== $known && $known->login === $login && $known->address === $address && $known->port === $port;
         $password = null === $payload->raw('password') ? ($keeps ? $known->password : '') : $payload->password();
 
         return new LdapAccess($address, $port, $login, $password, $payload->bool('usesTls'), $payload->string('base'), $payload->string('filter'));
