@@ -5,7 +5,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 ## Accès
 - [x] Connexion par compte local, blocage après échecs, restrictions d'IP et d'horaires
 - [x] Déconnexion et expiration de session
-- [ ] Double authentification
+- [x] Double authentification
 - [x] Changement de mot de passe obligatoire
 - [x] Réinitialisation du mot de passe
 - [x] Demande de création de compte
