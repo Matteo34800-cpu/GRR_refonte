@@ -58,7 +58,7 @@ export function BookingSheet({ id, page, onDone }: Props) {
         </table>
         {booking.participants && <ParticipantsSection booking={booking} participants={booking.participants} />}
         <AttachmentsSection booking={booking} />
-        <Actions booking={booking} editUrl={editUrl} onDelete={() => confirmDeletion('single', 'deleteentry')} />
+        <Actions booking={booking} editUrl={editUrl} swapUrl={`/echangeresa?id=${id}&page=${page}`} onDelete={() => confirmDeletion('single', 'deleteentry')} />
       </fieldset>
       {booking.series && (
         <SeriesSection series={booking.series} booking={booking} editUrl={editUrl({ edit_type: 'series' })} onDelete={confirmDeletion} />
@@ -156,9 +156,9 @@ function Details({ booking }: { booking: BookingDetails }) {
   );
 }
 
-function Actions({ booking, editUrl, onDelete }: { booking: BookingDetails; editUrl: (params?: Record<string, string>) => string; onDelete: () => void }) {
+function Actions({ booking, editUrl, swapUrl, onDelete }: { booking: BookingDetails; editUrl: (params?: Record<string, string>) => string; swapUrl: string; onDelete: () => void }) {
   const { t } = useI18n();
-  const { id, can } = booking;
+  const { can } = booking;
   return (
     <div className="booking-actions">
       {can.change && (
@@ -172,7 +172,7 @@ function Actions({ booking, editUrl, onDelete }: { booking: BookingDetails; edit
         </Link>
       )}{' '}
       {can.swap && (
-        <Link className="btn btn-warning" to={`/echangeresa?id=${id}`}>
+        <Link className="btn btn-warning" to={swapUrl}>
           {t('swapentry')}
         </Link>
       )}{' '}

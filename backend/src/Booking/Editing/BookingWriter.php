@@ -13,6 +13,7 @@ use App\Booking\BookingSaved;
 use App\Booking\BookingSeries;
 use App\Booking\BookingTime;
 use App\Booking\CustomField;
+use App\Booking\Moderation;
 use App\Booking\ModerationDecisions;
 use App\Booking\ModerationState;
 use App\Booking\Repetition;
@@ -30,6 +31,7 @@ final readonly class BookingWriter
         private BookingHistory $history,
         private BookingTime $time,
         private RepetitionCalendar $repetitions,
+        private Moderation $moderation,
         private ModerationDecisions $decisions,
         private EntityManagerInterface $entityManager,
         private Connection $connection,
@@ -45,7 +47,7 @@ final readonly class BookingWriter
     {
         $content = $this->contents->build($submission, $room, $fields);
         $existing = $submission->existingIn($room);
-        $moderation = $this->moderation($submission, $room, $existing);
+        $moderation = $this->moderation->stateAfterChange($submission->access, $room, $existing);
         $booking = match (true) {
             null !== $submission->input->repetition => $this->createSeries($submission, $submission->input->repetition, $room, $occurrences, $content, $moderation),
             null !== $existing => $this->change($existing, $submission, $room, $content, $moderation),
@@ -126,15 +128,5 @@ final readonly class BookingWriter
         $this->history->add($booking, BookingAction::Changed, $submission->user, $changes->toHtml());
 
         return $booking;
-    }
-
-    /** Dans une ressource modérée, tout ce que fait un simple utilisateur est à valider, même une modification. */
-    private function moderation(Submission $submission, Room $room, ?Booking $existing): ModerationState
-    {
-        return match (true) {
-            !$room->isModerated() => ModerationState::None,
-            !$submission->access->levelOn($room)->atLeast(AccessLevel::RoomManager) => ModerationState::Pending,
-            default => $existing?->moderation() ?? ModerationState::None,
-        };
     }
 }
