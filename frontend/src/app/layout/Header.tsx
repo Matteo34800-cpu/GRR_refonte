@@ -135,7 +135,7 @@ function UserLinks({ session: { user, permissions, headerLinks } }: { session: S
           <AccountMenu user={user} />
         </>
       ) : (
-        <LoginLink label={t('connect')} />
+        <LoginLink />
       )}
     </div>
   );

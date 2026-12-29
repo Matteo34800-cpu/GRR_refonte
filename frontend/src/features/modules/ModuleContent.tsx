@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { api } from '../../shared/api/client';
+import { useConfig } from '../../shared/api/config';
+import { useI18n } from '../../shared/i18n/i18n';
+import { singleSignOnUrl } from '../authentication/singleSignOn';
 
 /** Endroits où un module peut ajouter du contenu. Mêmes valeurs que Place, côté serveur. */
 type Place = 'login-page' | 'login-link' | 'header' | 'planning' | 'room-form';
@@ -27,14 +30,28 @@ export function ModuleContent({ place, className, room }: Props) {
 }
 
 /** Lien de connexion du bandeau, qu'un module peut remplacer. */
-export function LoginLink({ label }: { label: string }) {
+export function LoginLink() {
+  const { t } = useI18n();
+  const { singleSignOn } = useConfig();
   const [html] = useModuleContent('login-link');
   const className = 'grr-header__auth grr-header__auth--login';
-  return html ? (
+  return html && !singleSignOn?.isCas ? (
     <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
   ) : (
     <span className={className}>
-      <a href="/login">{label}</a>
+      {singleSignOn?.isCas ? (
+        <>
+          <a href={singleSignOnUrl(null)}>{t('authentification')}</a>
+          <br />
+          <small>
+            <i>
+              <a href="/login">{t('connect_local')}</a>
+            </i>
+          </small>
+        </>
+      ) : (
+        <a href="/login">{t('connect')}</a>
+      )}
     </span>
   );
 }

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
-import { openPage, signOut, useCurrentUser } from '../authentication/session';
+import { useCurrentUser } from '../authentication/session';
+import { SignOutLink } from '../authentication/SignOutLink';
 import { AdminSearch } from './AdminSearch';
 
 /** Le planning a ses propres feuilles de style : les liens qui y mènent rechargent la page. */
@@ -49,7 +50,6 @@ export function AdminNavbar({ onToggleMenu }: { onToggleMenu: () => void }) {
 function AccountMenu() {
   const { t } = useI18n();
   const user = useCurrentUser();
-  const { authenticationRequired } = useConfig();
   const [isOpen, setIsOpen] = useState(false);
   const menu = useRef<HTMLLIElement>(null);
 
@@ -75,10 +75,7 @@ function AccountMenu() {
           {t('manage_my_account')}
         </a>
         <div className="dropdown-divider" />
-        <button type="button" className="dropdown-item text-danger" onClick={() => void signOut(authenticationRequired).then(openPage)}>
-          <i className="fas fa-sign-out-alt mr-2" />
-          {t('disconnect')}
-        </button>
+        <SignOutLink className="dropdown-item text-danger" icon={<i className="fas fa-sign-out-alt mr-2" />} />
       </div>
     </li>
   );

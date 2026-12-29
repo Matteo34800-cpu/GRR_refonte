@@ -26,6 +26,7 @@ const config: AppConfig = {
   accountRequestsEnabled: false,
   bookingRequestsEnabled: false,
   bookingsOpenInPopup: false,
+  singleSignOn: null,
   loginLinks: [],
   administratorContactUrl: null,
   authenticationRequired: true,
@@ -67,7 +68,7 @@ export function renderApp(path: string, responses: FakeApi = {}) {
 }
 
 export function session(overrides: Partial<Session> = {}): Session {
-  return { user: null, permissions: { administrate: false, search: false, requestBooking: false, twoFactor: false, myConnections: false, myBookings: false }, headerLinks: [], hasAnnouncement: false, pendingModerations: 0, pendingRequests: 0, pendingAccountRequests: 0, connectedUsers: null, ...overrides };
+  return { user: null, permissions: { administrate: false, search: false, requestBooking: false, twoFactor: false, myConnections: false, myBookings: false }, signOut: { isOffered: true, portalUrl: null }, headerLinks: [], hasAnnouncement: false, pendingModerations: 0, pendingRequests: 0, pendingAccountRequests: 0, connectedUsers: null, ...overrides };
 }
 
 export function withConfig(overrides: Partial<AppConfig>): FakeApi {

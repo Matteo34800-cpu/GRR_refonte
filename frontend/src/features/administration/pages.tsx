@@ -31,6 +31,11 @@ import { DatabasePage } from './maintenance/DatabasePage';
 import { InformationPage } from './maintenance/InformationPage';
 import { ModuleSettingsPage } from './modules/ModuleSettingsPage';
 import { ModulesPage } from './modules/ModulesPage';
+import { AccountPurgePage } from './external-login/AccountPurgePage';
+import { LDAP_LABELS, LdapPage } from './external-login/LdapPage';
+import { MAILBOX_LABELS, MailboxPage } from './external-login/MailboxPage';
+import { SingleSignOnPage, SSO_LABELS } from './external-login/SingleSignOnPage';
+import { StatusMappingsPage } from './external-login/StatusMappingsPage';
 import { AreaFormPage } from './resources/AreaFormPage';
 import { DeletionPage } from './resources/DeletionPage';
 import { ResourcesPage } from './resources/ResourcesPage';
@@ -101,6 +106,10 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_delete_entry: { title: 'admin_delete_entry', element: <BulkDeletionPage /> },
   admin_import: { title: 'admin_import', element: <ImportPage /> },
   admin_page_connexion: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_page_connexion', element: <LoginSettingsPage />, fields: searchableFields(LOGIN_LABELS) },
+  admin_config_ldap: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_config_ldap', element: <LdapPage />, fields: searchableFields(LDAP_LABELS) },
+  admin_config_sso: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_config_sso', element: <SingleSignOnPage />, fields: searchableFields(SSO_LABELS) },
+  admin_config_imap: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_config_imap', element: <MailboxPage />, fields: searchableFields(MAILBOX_LABELS) },
+  admin_corresp_statut: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_corresp_statut', element: <StatusMappingsPage /> },
   admin_log_resa_liste: { title: 'admin_log_resa_liste', element: <BookingLogPage /> },
   admin_log_resa: { title: 'admin_log_resa_liste', element: <BookingLogDetailPage />, menuPage: 'admin_log_resa_liste' },
   admin_view_connexions: { title: 'admin_view_connexions', element: <ConnectionLogPage /> },
@@ -113,6 +122,7 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_module_config: { title: 'admin_module', element: <ModuleSettingsPage />, menuPage: 'admin_module' },
   admin_infos: { title: 'admin_infos', element: <InformationPage /> },
   admin_nettoyage_bdd: { title: 'admin_nettoyage_bdd', element: <DatabasePage /> },
+  admin_purge_accounts: { title: 'admin_purge_accounts', element: <AccountPurgePage />, menuPage: 'admin_nettoyage_bdd', hasOwnRight: true },
   admin_couleurs: { title: 'admin_couleurs', element: <ColorsPage /> },
   admin_page: { title: 'admin_page', element: <CustomLinksPage /> },
   admin_cgu: { title: 'admin_cgu', element: <TermsPage /> },

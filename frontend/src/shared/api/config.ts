@@ -24,6 +24,8 @@ export interface AppConfig {
   bookingRequestsEnabled: boolean;
   /** La fiche d'une réservation s'ouvre par-dessus le planning, au lieu d'une page. */
   bookingsOpenInPopup: boolean;
+  /** Connexion par un autre site ou par le serveur web, avec l'intitulé de son bouton. */
+  singleSignOn: { label: string; isCas: boolean; isOptional: boolean } | null;
   loginLinks: CustomLink[];
   administratorContactUrl: string | null;
   authenticationRequired: boolean;
