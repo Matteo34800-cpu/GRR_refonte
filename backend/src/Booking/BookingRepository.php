@@ -7,6 +7,8 @@ namespace App\Booking;
 use App\Resource\Room;
 use App\User\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\Query\Parameter;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Booking> */
@@ -96,6 +98,31 @@ class BookingRepository extends ServiceEntityRepository
         }
 
         return $counts;
+    }
+
+    /** @return list<Booking> réservations « sous réserve » qui devaient être confirmées avant ce moment */
+    public function unconfirmedBefore(int $time): array
+    {
+        /** @var list<Booking> $bookings */
+        $bookings = $this->createQueryBuilder('booking')
+            ->join('booking.room', 'room')
+            ->where('room.confirmationDays > 0 AND booking.confirmBefore > 0 AND booking.confirmBefore < :time AND booking.deleted = false')
+            ->setParameter('time', $time)
+            ->getQuery()->getResult();
+
+        return $bookings;
+    }
+
+    /** @return list<Booking> réservations finies avant ce moment, dont il faut réclamer la ressource */
+    public function lateBefore(int $time): array
+    {
+        /** @var list<Booking> $bookings */
+        $bookings = $this->createQueryBuilder('booking')
+            ->where('booking.borrowing = :borrowing AND booking.end < :time AND booking.deleted = false')
+            ->setParameters(new ArrayCollection([new Parameter('borrowing', Borrowing::BorrowedWithReminder->value), new Parameter('time', $time)]))
+            ->getQuery()->getResult();
+
+        return $bookings;
     }
 
     /**

@@ -1,0 +1,89 @@
+# Modèles de mails par défaut, sans le préfixe « mails_ » de leur nom en base
+entete:
+  body: '<p><strong>%nomdusite%</strong></p><hr>'
+pied:
+  body: '<hr><p><small>%nomdusite% - %urlgrr%</small></p><p><small>%liendesinscription%</small></p>'
+creationcompte:
+  subject: '[%nomdusite%] Käyttäjätilisi on luotu'
+  body: '<p>Hei %prenom% %nom%,</p><p>Sinulle on luotu käyttäjätili palveluun %urlgrr%.</p><p>Käyttäjätunnus: %identifiant%<br>Salasana: %motdepasse%</p><p>Tietoturvasyistä suosittelemme, että vaihdat salasanasi ensimmäisen kirjautumisen jälkeen.</p><p>---</p><p>Älä vastaa tähän viestiin.</p>'
+demandecompte2:
+  subject: '[Tulos] Käyttäjätilihakemus %formnom% %formprenom%'
+  body: '<p>Hei,</p><p>Käyttäjätilihakemuksesi palveluun %urlgrr% on hyväksytty.<br>Voit nyt kirjautua alla olevalla käyttäjätunnuksella.<br>Käyttäjätunnus: %identifiant%<br>Salasana: se, jonka annoit hakemuksessasi.</p><p><br></p><p>---</p>Älä vastaa tähän viestiin.<p></p>'
+demandecompte3:
+  subject: '[Tulos] Käyttäjätilihakemus %formnom% %formprenom%'
+  body: '<p>Hei,</p><p>Käyttäjätilihakemuksesi palveluun %urlgrr% on hylätty.</p><p>---</p>Älä vastaa tähän viestiin.<p></p>'
+demandecompte:
+  subject: 'Käyttäjätilihakemus %formnom% %formprenom%'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjätilihakemus henkilölle: %formnom% %formprenom%<br>Sähköposti: %formemail%<br>Puhelin: %formtelephone%<br>Kommentti: %formcommentaire%</p><p><br></p><p>---</p><p>Älä vastaa tähän viestiin.<br></p>'
+doubleauth:
+  subject: '[%nomdusite%] Kirjautumiskoodisi'
+  body: '<p>Hei %prenom% %nom%,</p><p>Tässä on kirjautumiskoodisi palveluun %urlgrr%:</p><p style="font-size:24px;letter-spacing:4px;"><b>%code%</b></p><p>Se on voimassa %dureevalidite% minuuttia, ja sitä voi käyttää vain kerran. Älä anna sitä kenellekään.</p><p>Jos et yrittänyt kirjautua, vaihda salasanasi.</p><p>---</p><p>Älä vastaa tähän viestiin.</p>'
+reinitmdp:
+  subject: '[%nomdusite%] Salasanan palauttaminen'
+  body: '<p>Hei %prenom% %nom%,</p><p>Salasanan palauttamista on pyydetty käyttäjätilillesi <b>%identifiant%</b> palvelussa %urlgrr%.</p><p>Valitse uusi salasana napsauttamalla seuraavaa linkkiä:<br>%lienreinit%</p><p>Linkki on voimassa %dureevalidite% minuuttia, ja sitä voi käyttää vain kerran. Jos et itse tehnyt tätä pyyntöä, voit jättää tämän viestin huomiotta: salasanaasi ei muuteta.</p><p>---</p><p>Älä vastaa tähän viestiin.</p>'
+resa_1_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Uusi varaus %enattentemoderation%'
+  body: '<p><p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on varannut resurssin %ressource% (%domaine%)</p><p><br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------</p><p>%raisonmail%<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p><p></p><p></p></p>'
+resa_1_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Uusi varaus %enattentemoderation%'
+  body: '<p><p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p>Käyttäjä %logincompletuser% on varannut sinulle resurssin %ressource% (%domaine%) </p><p><p><br></p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p><p></p><p></p><p></p></p>'
+resa_2_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen muutos %enattentemoderation%'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on muuttanut resurssin %ressource% (%domaine%) varausta</p><p><br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p><p>%resaconfirmation%</p><p><br></p><p>------</p><p>%raisonmail%<br></p><p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<br></p>'
+resa_2_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen muutos %enattentemoderation%'
+  body: '<p><p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on muuttanut tekemääsi resurssin %ressource% (%domaine%) varausta.</p><p><br></p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p></p>'
+resa_2_3:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varaus odottaa hyväksyntää'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Seuraava resurssin %ressource% (%domaine%) varaus odottaa hyväksyntää</p><p>Varaaja: %logincompletuser%</p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p>'
+resa_3_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen poisto %enattentemoderation%'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on poistanut resurssin %ressource% (%domaine%) varauksen</p><p><br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><br><p>------</p><p>%raisonmail%</p><p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<br></p><p></p>'
+resa_3_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen poisto %enattentemoderation%'
+  body: '<p><p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p>Käyttäjä %logincompletuser% on poistanut tekemäsi resurssin %ressource% (%domaine%) varauksen.</p><p><p><br></p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p></p>'
+resa_3_3:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen poisto'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on poistanut resurssia %ressource% (%domaine%) koskevan varauspyynnön</p><p><br></p><p><u>Muistutus pyynnöstä:</u><br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p><br></p><p></p><p>------</p><p>%raisonmail%<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p>'
+resa_4_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen poisto %enattentemoderation%'
+  body: '<p><p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Varauksen vahvistamisen määräaika on ylittynyt.</p><p>Resurssin %ressource% (%domaine%) varauksen automaattinen poisto </p><p><br></p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p></p>'
+resa_4_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varauksen poisto %enattentemoderation%'
+  body: '<p><p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Varauksen vahvistamisen määräaika on ylittynyt.</p><p>Resurssin %ressource% (%domaine%) varauksen automaattinen poisto </p><p><br></p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p></p>'
+resa_5_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varaus odottaa hyväksyntää'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Seuraava resurssin %ressource% (%domaine%) varaus odottaa hyväksyntää</p><p>Varaaja: %logincompletuser%</p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p>'
+resa_5_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Varaus odottaa hyväksyntää'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Pyyntösi odottaa hyväksyntää.</p><p>Saat ilmoituksen heti, kun resurssin vastuuhenkilö on tehnyt päätöksen.</p><p><br></p><p><u>Muistutus pyynnöstä:</u></p><p> Resurssi: %ressource% (%domaine%)<br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p><br></p><p>------</p><p>%raisonmail%<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p><p></p>'
+resa_5_3:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Hyväksyntää odottavan varauksen käsittely'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Varauspyyntö odottaa hyväksyntää:</p><p>%urldetail%<br></p><p>Seuraava resurssin %ressource% (%domaine%) varaus odottaa hyväksyntää</p><p>Varaaja: %logincompletuser%</p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%'
+resa_6_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Hyväksyntää odottavan varauksen käsittely'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on käsitellyt resurssia %ressource% (%domaine%) koskevan varauspyynnön käyttäjän %logincompletbeneficiaire% nimissä</p><p><font style="background-color: rgb(255, 255, 0);" color="#000000">%decisionmoderation%</font></p><p>%decisionmotif%</p><p>Näytä tiedot:</p><p>%urldetail%</p><p><br></p><p><u>Muistutus pyynnöstä:</u><br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p>'
+resa_6_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Hyväksyntää odottavan varauksen käsittely'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Käyttäjä %logincompletuser% on käsitellyt resurssia %ressource% (%domaine%) koskevan varauspyyntösi</p><p><font style="background-color: rgb(255, 255, 0);" color="#000000">%decisionmoderation%</font></p><p>%decisionmotif%</p><p>Näytä tiedot:</p><p>%urldetail%</p><p><br></p><p><u>Muistutus pyynnöstä:</u><br></p><p>Varaus käyttäjän %logincompletbeneficiaire% nimissä</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p><br></p><p></p><p>------</p><p>%raisonmail%<br></p>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%<p></p><p></p><p></p>'
+resa_7_1:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Ilmoitus myöhästymisestä'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Resurssia<b> %ressource%</b> (%domaine%) <u>ei ole palautettu</u>.<br></p>Lainaajan nimi: %logincompletbeneficiaire%<p></p><p></p><p>%maildestinataire%<br></p>Kun resurssi on palautettu, muuta varauksen tila seuraavassa osoitteessa:<p></p>%urldetail%<p></p><p></p><p><br></p>------<p></p><p>%raisonmail%<br>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%</p><p></p><p></p><p></p><p></p><p></p>'
+resa_7_2:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Ilmoitus myöhästymisestä'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><br><p>Ellei kyseessä ole virhe, resurssia <b>%ressource%</b> (%domaine%), jonka lainasit, ei ole palautettu. Jos kyseessä on virhe, voit jättää tämän viestin huomiotta.</p><p><br></p><p>Varaus käyttäjän nimissä: %logincompletbeneficiaire%</p><p>Varauksen alku: %resadatedebut%<br></p><p>Kesto: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tyyppi: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%<p><br></p><p></p>------<p></p><p>%raisonmail%<br>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%</p><p></p>'
+resa_7_3:
+  subject: 'GRR: ilmoitus %ressource% - %resadatedebut% - Ilmoitus myöhästymisestä'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Resurssia<b> %ressource%</b> (%domaine%) <u>ei ole palautettu</u>.<br></p>Lainaajan nimi: %logincompletbeneficiaire%<p></p><p></p><p>%maildestinataire%<br></p>Kun resurssi on palautettu, muuta varauksen tila seuraavassa osoitteessa:<p></p>%urldetail%<p></p><p></p><p><br></p>------<p></p><p>%raisonmail%<br>Jos et enää halua vastaanottaa näitä automaattisia viestejä, ilmoita siitä GRR:n ylläpitäjälle: %webmasteremail%</p><p></p><p></p><p></p><p></p><p></p>'
+test:
+  subject: 'Testi osoitteesta %urlgrr%'
+  body: '<p>Tervetuloa palveluun <span style="background-color: rgb(255, 255, 0);"><font style="background-color: rgb(255, 255, 0);" color="#000000"></font>%nomdusite%</span> (%nometablissement%)<br></p>Tämä viesti <b>vahvistaa </b>sähköpostipalvelimesi asetukset.<p></p><p></p><p><br></p><p>Viesti lähetetty GRR:n ylläpidosta.<br><br></p><p></p><p></p>'
+demanderesa:
+  subject: 'Varauspyyntö %ressource%: %formprenom% %formnom%'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Uusi varauspyyntö odottaa ylläpitäjän hyväksyntää:</p><p>Pyytäjä: %formprenom% %formnom%<br>Sähköposti: %formemail%<br>Puhelin: %formtelephone%</p><p>Alue: %domaine%<br>Resurssi: %ressource%<br>Alku: %resadatedebut%<br>Loppu: %resadatefin%<br>Aihe: %resadescription%</p><p>---</p><p>Älä vastaa tähän viestiin.</p>'
+demanderesa2:
+  subject: 'Varauspyyntösi on hyväksytty'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Hei %formprenom% %formnom%,</p><p>Varauspyyntösi on hyväksytty.</p><p>Alue: %domaine%<br>Resurssi: %ressource%<br>Alku: %resadatedebut%<br>Loppu: %resadatefin%<br>Aihe: %resadescription%</p><p>---</p><p>Älä vastaa tähän viestiin.</p>'
+demanderesa3:
+  subject: 'Varauspyyntösi on hylätty'
+  body: '<p>%nometablissement% - GRR-sivuston lähettämä automaattinen viesti: %urlgrr%</p><p>Hei %formprenom% %formnom%,</p><p>Varauspyyntösi on hylätty.</p><p>Alue: %domaine%<br>Resurssi: %ressource%<br>Alku: %resadatedebut%<br>Loppu: %resadatefin%<br>Aihe: %resadescription%</p><p>Syy: %decisionmotif%</p><p>---</p><p>Älä vastaa tähän viestiin.</p>'

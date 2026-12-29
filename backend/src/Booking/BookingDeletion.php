@@ -51,20 +51,20 @@ final readonly class BookingDeletion
      *
      * @param list<Booking> $bookings
      */
-    public function remove(array $bookings, ?User $user, bool $areReplaced = false): void
+    public function remove(array $bookings, ?User $user, DeletionCause $cause = DeletionCause::Requested): void
     {
         if ([] === $bookings) {
             return;
         }
-        $this->entityManager->wrapInTransaction(function () use ($bookings, $user): void {
+        $this->entityManager->wrapInTransaction(function () use ($bookings, $user, $cause): void {
             foreach ($bookings as $booking) {
                 $booking->delete();
-                $this->history->add($booking, BookingAction::Deleted, $user);
+                $this->history->add($booking, BookingAction::Deleted, $user, DeletionCause::NotConfirmed === $cause ? 'Délai de confirmation est dépassé' : '');
                 $this->connection->delete($this->tables->name('entry_moderate'), ['id' => $booking->id()]);
                 $this->connection->delete($this->tables->name('participants'), ['idresa' => $booking->id()]);
             }
         });
-        $this->events->dispatch(new BookingsDeleted($bookings, $user, $areReplaced));
+        $this->events->dispatch(new BookingsDeleted($bookings, $user, $cause));
     }
 
     /** @return list<Booking> */

@@ -21,9 +21,13 @@ export function LendingForm({ booking, lending, onDone }: { booking: BookingDeta
   const [state, setState] = useState(lending.state);
   const [isKeyGiven, setIsKeyGiven] = useState(booking.isKeyGiven);
   const [isMailReceived, setIsMailReceived] = useState(booking.isMailReceived);
+  const [remindsNow, setRemindsNow] = useState(false);
   const save = useMutation({
-    mutationFn: () => api.put<void>(`/bookings/${booking.id}/lending`, { state, isKeyGiven, isMailReceived }),
-    onSuccess: () => {
+    mutationFn: () => api.put<{ remindedEmail: string | null }>(`/bookings/${booking.id}/lending`, { state, isKeyGiven, isMailReceived, remindsNow }),
+    onSuccess: ({ remindedEmail }) => {
+      if (remindedEmail) {
+        window.alert(`${t('un_email_envoye')} ${remindedEmail}`);
+      }
       onDone();
       return refreshBookings(queryClient);
     },
@@ -70,7 +74,14 @@ export function LendingForm({ booking, lending, onDone }: { booking: BookingDeta
             {t(option.label)}
           </label>
         ))}
-        {!lending.canRemind && <i>({t('necessite_fonction_mail_automatique')})</i>}
+        {lending.canRemind ? (
+          <label className="sheet-choice lending-choice">
+            <input type="checkbox" checked={remindsNow} onChange={(event) => setRemindsNow(event.target.checked)} />
+            {t('envoyer_maintenant_mail_retard')}
+          </label>
+        ) : (
+          <i>({t('necessite_fonction_mail_automatique')})</i>
+        )}
       </fieldset>
       {lending.tracksKey && <TrackedItem title="status_clef" label="msg_clef" checked={isKeyGiven} onChange={setIsKeyGiven} />}
       {lending.tracksMail && <TrackedItem title="status_courrier" label="msg_courrier" checked={isMailReceived} onChange={setIsMailReceived} />}

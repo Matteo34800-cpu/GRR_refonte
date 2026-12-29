@@ -39,6 +39,13 @@ class CustomField
     #[ORM\Column(name: 'confidentiel', length: 1)]
     private string $confidential = 'n';
 
+    #[ORM\Column(name: 'overload_mail', length: 1)]
+    private string $shownInMails = 'n';
+
+    /** Adresses à prévenir quand ce champ est rempli, séparées par « ; ». */
+    #[ORM\Column(name: 'mail_spec', type: 'text')]
+    private string $notifiedEmails = '';
+
     public function __construct(int $areaId, string $name)
     {
         $this->areaId = $areaId;
@@ -88,6 +95,19 @@ class CustomField
     public function isShownInPlanning(): bool
     {
         return 'y' === $this->shownInPlanning;
+    }
+
+    public function isShownInMails(): bool
+    {
+        return 'y' === $this->shownInMails;
+    }
+
+    /** @return list<string> */
+    public function notifiedEmails(): array
+    {
+        $emails = array_map(trim(...), explode(';', StoredText::decode($this->notifiedEmails)));
+
+        return array_values(array_filter($emails, static fn (string $email): bool => str_contains($email, '@')));
     }
 
     /** Visible des seuls administrateurs du domaine. */

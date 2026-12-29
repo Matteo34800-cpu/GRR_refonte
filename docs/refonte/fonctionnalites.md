@@ -26,11 +26,11 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Création, modification, copie
 - [x] Périodicité
 - [x] Champs additionnels
-- [x] Modération (les mails arrivent avec les notifications)
+- [x] Modération
 - [x] Échange de réservations
 - [x] Participants
 - [x] Pièces jointes
-- [x] Emprunt, clés, courrier (l'envoi immédiat d'un mail de retard arrive avec les notifications)
+- [x] Emprunt, clés, courrier
 - [x] Historique
 - [x] PDF
 - [ ] Formulaire de demande de réservation
@@ -56,4 +56,4 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] API v1 par jetons
 - [ ] Installation et mise à jour
 - [ ] Application installable (PWA)
-- [ ] Notifications par mail
+- [x] Notifications par mail

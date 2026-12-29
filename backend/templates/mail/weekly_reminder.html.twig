@@ -1,0 +1,24 @@
+{% macro table(rows, fields, color, isUrgent) %}
+    <table border="1">
+        <tr bgcolor="{{ color }}">
+            {% for title in ['Date', 'Description', 'Ressource', 'Type', 'ID Résa']|merge(fields) %}<th>{{ title }}</th>{% endfor %}
+        </tr>
+        {% for row in rows %}
+            <tr{% if isUrgent %} style="color: red"{% endif %}>
+                <td>{{ row.date }}</td>
+                <td>{{ row.description }}</td>
+                <td>{{ row.room }}</td>
+                <td>{{ row.type }}</td>
+                <td>{{ row.id }}</td>
+                {% for value in row.values %}<td>{{ value }}</td>{% endfor %}
+            </tr>
+        {% endfor %}
+    </table>
+{% endmacro %}
+
+PROCHAINE(S) RESERVATION(S) / rappel transmis {{ days }} jours avant :<br><br>
+{{ _self.table(soon, fields, 'orange', true) }}
+<br>
+VISIBILITE DES RESERVATIONS SUR 1 MOIS :<br><br>
+{{ _self.table(later, fields, 'lightgrey', false) }}
+<br><br>

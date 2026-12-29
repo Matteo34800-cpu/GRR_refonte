@@ -21,4 +21,12 @@ services:
             # Remplace $gc_TailleMaxDocResa de include/config.inc.php
             $maxBytes: 20971520
 
+    Symfony\Component\Mailer\Transport\TransportInterface: '@App\Mail\ConfiguredTransport'
     Symfony\Component\Translation\TranslatorBagInterface: '@translator'
+
+when@test:
+    services:
+        App\Tests\Support\SentMails: ~
+        Symfony\Component\Mailer\Transport\TransportInterface:
+            alias: App\Tests\Support\SentMails
+            public: true

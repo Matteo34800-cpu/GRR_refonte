@@ -12,6 +12,7 @@ use App\Booking\BookingSaved;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Booking\CustomField;
+use App\Booking\DeletionCause;
 use App\Booking\DeletionScope;
 use App\Booking\RepetitionCalendar;
 use App\Resource\Area;
@@ -67,7 +68,7 @@ final readonly class BookingEditor
             return $this->entityManager->wrapInTransaction(function () use ($submission, $fields, $occurrences, $replaced): array {
                 $this->deletion->remove($replaced, $submission->user);
                 if ($submission->isSeries()) {
-                    $this->deletion->remove($submission->freed, $submission->user, areReplaced: true);
+                    $this->deletion->remove($submission->freed, $submission->user, DeletionCause::Replaced);
                 }
 
                 return array_map(fn (Room $room): BookingSaved => $this->writer->write($submission, $room, $occurrences[$room->id()] ?? [], $fields), $submission->rooms);

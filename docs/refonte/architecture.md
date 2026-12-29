@@ -83,3 +83,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Échange par glisser-déposer | Un échange impossible est refusé par une alerte du navigateur | Le refus s'affiche dans la fenêtre de confirmation, qui montre aussi le type des réservations |
 | Lettre de confirmation en PDF | Tous les textes de la lettre passent par des champs cachés que le navigateur renvoie, et peuvent être falsifiés | Seule l'adresse du bénéficiaire est saisie ; le reste est relu en base, et le droit d'ouvrir la fiche est vérifié |
 | Lettre de confirmation, créneaux intitulés | Montre l'heure technique (12:00, 12:01…) | Montre le nom du créneau |
+| Mails | envoyés pendant la requête, une alerte s'affiche si l'envoi échoue | envoyés juste après la réponse, l'échec est noté dans l'historique des mails |
+| Mails | une série envoie le même mail pour chaque réservation touchée | un seul mail par série |
+| Mails | le réglage « copie cachée » envoie en SMTP une copie visible (CC) | la copie est réellement cachée |
+| Tâches du jour | page `verif_auto_grr.php` protégée par un mot de passe et appelée par le planificateur | commande `php bin/console app:daily-tasks` lancée par le planificateur |

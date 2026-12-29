@@ -1,0 +1,89 @@
+# Modèles de mails par défaut, sans le préfixe « mails_ » de leur nom en base
+entete:
+  body: '<p><strong>%nomdusite%</strong></p><hr>'
+pied:
+  body: '<hr><p><small>%nomdusite% - %urlgrr%</small></p><p><small>%liendesinscription%</small></p>'
+creationcompte:
+  subject: '[%nomdusite%] Criação da sua conta'
+  body: '<p>Olá %prenom% %nom%,</p><p>Foi criada uma conta para si em %urlgrr%.</p><p>Identificador: %identifiant%<br>Palavra-passe: %motdepasse%</p><p>Por razões de segurança, recomendamos que altere a sua palavra-passe após o primeiro início de sessão.</p><p>---</p><p>Por favor, não responda a este e-mail.</p>'
+demandecompte2:
+  subject: '[Resultado] Pedido de criação de conta %formnom% %formprenom%'
+  body: '<p>Olá,</p><p>O seu pedido de criação de conta em %urlgrr% foi aceite.<br>Já pode iniciar sessão com o identificador abaixo.<br>Identificador: %identifiant%<br>Palavra-passe: a que indicou no seu pedido.</p><p><br></p><p>---</p>Por favor, não responda a este e-mail.<p></p>'
+demandecompte3:
+  subject: '[Resultado] Pedido de criação de conta %formnom% %formprenom%'
+  body: '<p>Olá,</p><p>O seu pedido de criação de conta em %urlgrr% foi recusado.</p><p>---</p>Por favor, não responda a este e-mail.<p></p>'
+demandecompte:
+  subject: 'Pedido de criação de conta %formnom% %formprenom%'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>Pedido de criação de conta para: %formnom% %formprenom%<br>E-mail: %formemail%<br>Telefone: %formtelephone%<br>Comentário: %formcommentaire%</p><p><br></p><p>---</p><p>Por favor, não responda a este e-mail.<br></p>'
+doubleauth:
+  subject: '[%nomdusite%] O seu código de acesso'
+  body: '<p>Olá %prenom% %nom%,</p><p>Este é o seu código de acesso a %urlgrr%:</p><p style="font-size:24px;letter-spacing:4px;"><b>%code%</b></p><p>É válido durante %dureevalidite% minutos e só pode ser utilizado uma vez. Não o partilhe com ninguém.</p><p>Se não tentou iniciar sessão, altere a sua palavra-passe.</p><p>---</p><p>Por favor, não responda a este e-mail.</p>'
+reinitmdp:
+  subject: '[%nomdusite%] Reposição da sua palavra-passe'
+  body: '<p>Olá %prenom% %nom%,</p><p>Foi feito um pedido de reposição da palavra-passe para a sua conta <b>%identifiant%</b> em %urlgrr%.</p><p>Clique na seguinte ligação para escolher uma nova palavra-passe:<br>%lienreinit%</p><p>Esta ligação é válida durante %dureevalidite% minutos e só pode ser utilizada uma vez. Se não fez este pedido, ignore este e-mail: a sua palavra-passe não será alterada.</p><p>---</p><p>Por favor, não responda a este e-mail.</p>'
+resa_1_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Nova reserva %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% reservou %ressource% (%domaine%)</p><p><br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------</p><p>%raisonmail%<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p><p></p><p></p></p>'
+resa_1_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Nova reserva %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p>O utilizador %logincompletuser% reservou para si %ressource% (%domaine%) </p><p><p><br></p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p><p></p><p></p><p></p></p>'
+resa_2_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Alteração de uma reserva %enattentemoderation%'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% alterou a reserva do recurso %ressource% (%domaine%)</p><p><br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p><p>%resaconfirmation%</p><p><br></p><p>------</p><p>%raisonmail%<br></p><p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<br></p>'
+resa_2_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Alteração de uma reserva %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% alterou a reserva do recurso %ressource% (%domaine%) que tinha efetuado.</p><p><br></p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p></p>'
+resa_2_3:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Reserva a aguardar aceitação'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>A seguinte reserva de %ressource% (%domaine%) está a aguardar aceitação</p><p>Reservado por %logincompletuser%</p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p>'
+resa_3_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Eliminação de uma reserva %enattentemoderation%'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% eliminou a reserva de %ressource% (%domaine%)</p><p><br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><br><p>------</p><p>%raisonmail%</p><p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<br></p><p></p>'
+resa_3_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Eliminação de uma reserva %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p>O utilizador %logincompletuser% eliminou a reserva do recurso %ressource% (%domaine%) que tinha efetuado.</p><p><p><br></p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p></p>'
+resa_3_3:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Eliminação de uma reserva'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% eliminou o pedido de reserva do recurso %ressource% (%domaine%)</p><p><br></p><p><u>Lembrete do pedido:</u><br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p><br></p><p></p><p>------</p><p>%raisonmail%<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p>'
+resa_4_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Eliminação de uma reserva %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O prazo de confirmação da reserva foi ultrapassado.</p><p>Eliminação automática da reserva do recurso %ressource% (%domaine%) </p><p><br></p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p></p>'
+resa_4_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Eliminação de uma reserva %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O prazo de confirmação da reserva foi ultrapassado.</p><p>Eliminação automática da reserva do recurso %ressource% (%domaine%) </p><p><br></p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p></p>'
+resa_5_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Reserva a aguardar aceitação'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>A seguinte reserva de %ressource% (%domaine%) está a aguardar aceitação</p><p>Reservado por %logincompletuser%</p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p>'
+resa_5_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Reserva a aguardar aceitação'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O seu pedido está a aguardar aceitação.</p><p>Será notificado assim que o gestor do recurso tomar uma decisão.</p><p><br></p><p><u>Lembrete do pedido:</u></p><p> Recurso: %ressource% (%domaine%)<br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p><br></p><p>------</p><p>%raisonmail%<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p><p></p>'
+resa_5_3:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Tratamento de uma reserva a aguardar aceitação'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>Há um pedido de reserva para moderar:</p><p>%urldetail%<br></p><p>A seguinte reserva de %ressource% (%domaine%) está a aguardar aceitação</p><p>Reservado por %logincompletuser%</p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%'
+resa_6_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Tratamento de uma reserva a aguardar aceitação'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% tratou o pedido de reserva do recurso %ressource% (%domaine%) em nome do utilizador %logincompletbeneficiaire%</p><p><font style="background-color: rgb(255, 255, 0);" color="#000000">%decisionmoderation%</font></p><p>%decisionmotif%</p><p>Ver os detalhes:</p><p>%urldetail%</p><p><br></p><p><u>Lembrete do pedido:</u><br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p>'
+resa_6_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Tratamento de uma reserva a aguardar aceitação'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O utilizador %logincompletuser% tratou o seu pedido de reserva do recurso %ressource% (%domaine%)</p><p><font style="background-color: rgb(255, 255, 0);" color="#000000">%decisionmoderation%</font></p><p>%decisionmotif%</p><p>Ver os detalhes:</p><p>%urldetail%</p><p><br></p><p><u>Lembrete do pedido:</u><br></p><p>Reserva em nome do utilizador %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p><br></p><p></p><p>------</p><p>%raisonmail%<br></p>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%<p></p><p></p><p></p>'
+resa_7_1:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Notificação de atraso'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O recurso<b> %ressource%</b> (%domaine%) <u>não foi devolvido</u>.<br></p>Nome de quem pediu emprestado: %logincompletbeneficiaire%<p></p><p></p><p>%maildestinataire%<br></p>Quando o recurso tiver sido devolvido, aceda ao seguinte endereço para alterar o estado da reserva:<p></p>%urldetail%<p></p><p></p><p><br></p>------<p></p><p>%raisonmail%<br>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%</p><p></p><p></p><p></p><p></p><p></p>'
+resa_7_2:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Notificação de atraso'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><br><p>Salvo erro, o recurso <b>%ressource%</b> (%domaine%) que pediu emprestado não foi devolvido. Se se tratar de um erro, ignore esta mensagem.</p><p><br></p><p>Reserva em nome do utilizador: %logincompletbeneficiaire%</p><p>Início da reserva: %resadatedebut%<br></p><p>Duração: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Tipo: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%<p><br></p><p></p>------<p></p><p>%raisonmail%<br>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%</p><p></p>'
+resa_7_3:
+  subject: 'GRR: aviso %ressource% - %resadatedebut% - Notificação de atraso'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>O recurso<b> %ressource%</b> (%domaine%) <u>não foi devolvido</u>.<br></p>Nome de quem pediu emprestado: %logincompletbeneficiaire%<p></p><p></p><p>%maildestinataire%<br></p>Quando o recurso tiver sido devolvido, aceda ao seguinte endereço para alterar o estado da reserva:<p></p>%urldetail%<p></p><p></p><p><br></p>------<p></p><p>%raisonmail%<br>Se já não pretende receber estas mensagens automáticas, escreva nesse sentido ao gestor do GRR: %webmasteremail%</p><p></p><p></p><p></p><p></p><p></p>'
+test:
+  subject: 'Teste a partir de %urlgrr%'
+  body: '<p>Bem-vindo a <span style="background-color: rgb(255, 255, 0);"><font style="background-color: rgb(255, 255, 0);" color="#000000"></font>%nomdusite%</span> de %nometablissement%<br></p>Este e-mail <b>valida </b>a configuração do seu servidor de correio.<p></p><p></p><p><br></p><p>E-mail enviado a partir da administração do seu GRR.<br><br></p><p></p><p></p>'
+demanderesa:
+  subject: 'Pedido de reserva %ressource%: %formprenom% %formnom%'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>Novo pedido de reserva, a aguardar validação por um gestor:</p><p>Requerente: %formprenom% %formnom%<br>Email: %formemail%<br>Telefone: %formtelephone%</p><p>Domínio: %domaine%<br>Recurso: %ressource%<br>Início: %resadatedebut%<br>Fim: %resadatefin%<br>Assunto: %resadescription%</p><p>---</p><p>Por favor, não responda a este email.</p>'
+demanderesa2:
+  subject: 'O seu pedido de reserva foi aceite'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>Olá %formprenom% %formnom%,</p><p>O seu pedido de reserva foi aceite.</p><p>Domínio: %domaine%<br>Recurso: %ressource%<br>Início: %resadatedebut%<br>Fim: %resadatefin%<br>Assunto: %resadescription%</p><p>---</p><p>Por favor, não responda a este email.</p>'
+demanderesa3:
+  subject: 'O seu pedido de reserva foi recusado'
+  body: '<p>%nometablissement% - Mensagem automática enviada pelo site GRR: %urlgrr%</p><p>Olá %formprenom% %formnom%,</p><p>O seu pedido de reserva foi recusado.</p><p>Domínio: %domaine%<br>Recurso: %ressource%<br>Início: %resadatedebut%<br>Fim: %resadatefin%<br>Assunto: %resadescription%</p><p>Motivo: %decisionmotif%</p><p>---</p><p>Por favor, não responda a este email.</p>'
