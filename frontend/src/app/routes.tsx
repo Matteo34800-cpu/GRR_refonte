@@ -22,6 +22,7 @@ import { RoomRequired } from '../features/planning/RoomRequired';
 import { AreaWeekPage } from '../features/planning/week/AreaWeekPage';
 import { RoomWeekPage } from '../features/planning/week/RoomWeekPage';
 import { YearPage } from '../features/planning/year/YearPage';
+import { ReportPage } from '../features/report/ReportPage';
 import { MainLayout } from './layout/MainLayout';
 import { NotPortedPage } from './NotPortedPage';
 
@@ -63,6 +64,7 @@ export const routes: RouteObject[] = [
           { path: 'editentree', element: <BookingFormPage /> },
           { path: 'echangeresa', element: <ExchangePage /> },
           { path: 'moderationsliste', element: <ModerationPage /> },
+          { path: 'report', element: <ReportPage /> },
           { path: 'resahistorique', element: <BookingHistoryPage /> },
           { path: '*', element: <NotPortedPage /> },
         ],

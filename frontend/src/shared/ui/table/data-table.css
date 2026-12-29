@@ -1,0 +1,102 @@
+.grr-table-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.grr-table-bar .form-select {
+  width: auto;
+}
+
+.grr-table-bar input[type='search'] {
+  width: 250px;
+  margin-left: auto;
+}
+
+.grr-table-scroll {
+  overflow-x: auto;
+}
+
+.grr-table table.dataTable {
+  width: 100%;
+}
+
+.grr-table thead th {
+  vertical-align: bottom;
+}
+
+.grr-table thead button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.grr-table th[aria-sort='ascending'] button::after {
+  content: ' ▲';
+  font-size: 0.7em;
+}
+
+.grr-table th[aria-sort='descending'] button::after {
+  content: ' ▼';
+  font-size: 0.7em;
+}
+
+.grr-table-columns {
+  position: relative;
+}
+
+.grr-table-columns summary {
+  list-style: none;
+}
+
+.grr-table-columns .dt-button-collection {
+  position: absolute;
+  z-index: 1000;
+  min-width: 16rem;
+  padding: 0.25rem 0.5rem;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+}
+
+.grr-table-columns label {
+  display: block;
+  margin: 0;
+  font-weight: normal;
+}
+
+.grr-table .dt-paging {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.grr-table .dt-paging-button {
+  padding: 0.375rem 0.75rem;
+  margin-left: 0.25rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+  background-color: #fff;
+  color: #0d6efd;
+  font-size: 16px;
+}
+
+.grr-table .dt-paging-button.current {
+  border-color: #0d6efd;
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+.grr-table .dt-paging-button:hover:not(.current, :disabled) {
+  background-color: #e9ecef;
+}
+
+.grr-table .dt-paging-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
