@@ -66,4 +66,5 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Installation depuis le navigateur
 - [x] Mise à jour de la base d'une version précédente
 - [x] Application installable (PWA)
+- [x] Mise en ligne : pages servies par Symfony, HTTPS et cadres autorisés
 - [x] Notifications par mail
