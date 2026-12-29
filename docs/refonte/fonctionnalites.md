@@ -52,6 +52,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Groupes et droits d'accès
 - [x] Utilisateurs et demandes de compte
 - [x] Calendriers (hors réservation, fériés, vacances, jours cycle)
+- [x] Réservation et suppression en bloc, suppression par dates
 - [ ] Mails et modèles de mails
 - [ ] Modules et points d'accroche
 - [ ] Journaux, sauvegarde, import, nettoyage
