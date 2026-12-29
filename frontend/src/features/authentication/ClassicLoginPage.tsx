@@ -1,0 +1,78 @@
+
+import { useConfig } from '../../shared/api/config';
+import { useI18n } from '../../shared/i18n/i18n';
+import { AboutGrr, LoginLinks, LoginMessages, PreviousPageLink } from './LoginParts';
+import { useLoginForm } from './useLoginForm';
+
+const labelCell = { textAlign: 'right', width: '40%', fontVariant: 'small-caps' } as const;
+const labelText = { fontWeight: 'normal', margin: 0 } as const;
+const fieldCell = { textAlign: 'center', width: '60%' } as const;
+
+export function ClassicLoginPage() {
+  const config = useConfig();
+  const { t } = useI18n();
+  const { error, isPending, onSubmit } = useLoginForm();
+
+  return (
+    <div className="center">
+      {config.loginShowsLogo && config.logo && <img src={config.logo} alt="logo" style={{ maxHeight: 200 }} />}
+      <h1>{config.homeTitle}</h1>
+      {config.loginShowsCompany && <h2>{config.company}</h2>}
+      <LoginMessages error={error} />
+
+      <form onSubmit={onSubmit} style={{ width: '100%', marginTop: 24, marginBottom: 48 }}>
+        <fieldset style={{ paddingTop: 8, paddingBottom: 8, width: '40%', marginLeft: 'auto', marginRight: 'auto' }}>
+          <legend style={{ fontVariant: 'small-caps' }}>{t('identification')}</legend>
+          <p>{t('mentions_legal_connexion')}</p>
+          <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 10 }} cellPadding={5}>
+            <tbody>
+              <tr>
+                <td style={labelCell}>
+                  <label htmlFor="login" style={labelText}>{t('login')}</label>
+                </td>
+                <td style={fieldCell}>
+                  <input type="text" id="login" name="login" autoComplete="username" autoFocus required />
+                </td>
+              </tr>
+              <tr>
+                <td style={labelCell}>
+                  <label htmlFor="password" style={labelText}>{t('pwd')}</label>
+                </td>
+                <td style={fieldCell}>
+                  <input type="password" id="password" name="password" autoComplete="current-password" required />
+                </td>
+              </tr>
+              <tr>
+                <td colSpan={2}>
+                  <input className="btn btn-primary" type="submit" value={t('connect')} disabled={isPending} />
+                  {config.passwordResetEnabled && (
+                    <>
+                      <br />
+                      <a href="/reinitmdp">{t('reinit_mdp_lien')}</a>
+                    </>
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </fieldset>
+      </form>
+
+      {config.accountRequestsEnabled && (
+        <h4>
+          <a href="/creationcompte" className="btn btn-primary">
+            {t('crea_compte_inscrivez')}
+          </a>
+        </h4>
+      )}
+      <LoginLinks />
+      <PreviousPageLink>
+        {' - '}
+        <b>{config.company}</b>
+      </PreviousPageLink>
+      <br />
+      <br />
+      <AboutGrr />
+    </div>
+  );
+}

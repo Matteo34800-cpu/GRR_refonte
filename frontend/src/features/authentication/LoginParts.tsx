@@ -1,0 +1,78 @@
+
+import { useConfig } from '../../shared/api/config';
+import { useI18n } from '../../shared/i18n/i18n';
+
+const GRR_WEBSITE = 'https://grr.devome.com/';
+
+/** Message d'accueil choisi par l'administrateur (HTML nettoyé par l'API), puis les avertissements. */
+export function LoginMessages({ error }: { error: string | null }) {
+  const { homeMessageHtml, loginDisabled } = useConfig();
+  const { t } = useI18n();
+  const warnings = [loginDisabled && t('msg_login3'), error].filter(Boolean);
+
+  return (
+    <>
+      <p dangerouslySetInnerHTML={{ __html: homeMessageHtml }} />
+      {warnings.map((warning) => (
+        <div key={String(warning)} role="alert">
+          <br />
+          <br />
+          <p>
+            <span className="avertissement">{warning}</span>
+          </p>
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function LoginLinks() {
+  const { administratorContactUrl, bookingRequestsEnabled } = useConfig();
+  const { t } = useI18n();
+
+  return (
+    <p>
+      {administratorContactUrl && (
+        <>
+          [<a href={administratorContactUrl}>{t('administrator_contact')}</a>]{' '}
+        </>
+      )}
+      {bookingRequestsEnabled && (
+        <>
+          [<a href="/contactresa">{t('formulaire_reservation')}</a>]{' '}
+        </>
+      )}
+      [
+      <a href="/page?pageaffiche=cgu" target="_blank">
+        {t('cgu')}
+      </a>
+      ]
+    </p>
+  );
+}
+
+export function AboutGrr() {
+  const { t } = useI18n();
+  return (
+    <p className="small">
+      {t('msg_login1')}
+      <a href={GRR_WEBSITE}>{GRR_WEBSITE}</a>
+    </p>
+  );
+}
+
+export function PreviousPageLink({ children }: { children?: React.ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <a
+      href="/"
+      onClick={(event) => {
+        event.preventDefault();
+        window.history.back();
+      }}
+    >
+      {t('previous')}
+      {children}
+    </a>
+  );
+}

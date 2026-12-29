@@ -14,6 +14,11 @@ interface I18n {
 const STORAGE_KEY = 'grr_locale';
 const I18nContext = createContext<I18n | null>(null);
 
+/** Oublie la langue choisie dans le bandeau : la langue du compte s'applique alors. */
+export function forgetChosenLocale(): void {
+  sessionStorage.removeItem(STORAGE_KEY);
+}
+
 export function createTranslate(messages: Record<string, string>): Translate {
   return (key, params = {}) =>
     Object.entries(params).reduce((text, [name, value]) => text.replaceAll(name, String(value)), messages[key] ?? key);
@@ -21,7 +26,7 @@ export function createTranslate(messages: Record<string, string>): Translate {
 
 /** Charge le catalogue de la langue choisie. Les textes sont ceux de translations/, communs avec l'ancienne version. */
 export function I18nProvider({ defaultLocale, available, children }: { defaultLocale: string; available: string[]; children: ReactNode }) {
-  const [chosen, setChosen] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const [chosen, setChosen] = useState(() => sessionStorage.getItem(STORAGE_KEY));
   const locale = chosen && available.includes(chosen) ? chosen : defaultLocale;
   const { data: messages } = useSuspenseQuery({
     queryKey: ['translations', locale],
@@ -37,7 +42,7 @@ export function I18nProvider({ defaultLocale, available, children }: { defaultLo
     () => ({
       locale,
       setLocale: (next) => {
-        localStorage.setItem(STORAGE_KEY, next);
+        sessionStorage.setItem(STORAGE_KEY, next);
         setChosen(next);
       },
       t: createTranslate(messages),
