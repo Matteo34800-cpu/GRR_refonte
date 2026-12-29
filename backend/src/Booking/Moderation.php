@@ -6,6 +6,7 @@ namespace App\Booking;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
+use App\Resource\Room;
 use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -31,6 +32,16 @@ final readonly class Moderation
     public function canModerate(UserAccess $access, Booking $booking): bool
     {
         return $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
+    }
+
+    /** Dans une ressource modérée, tout ce que fait un simple utilisateur est à valider, même une modification. */
+    public function stateAfterChange(UserAccess $access, Room $room, ?Booking $existing): ModerationState
+    {
+        return match (true) {
+            !$room->isModerated() => ModerationState::None,
+            !$access->levelOn($room)->atLeast(AccessLevel::RoomManager) => ModerationState::Pending,
+            default => $existing?->moderation() ?? ModerationState::None,
+        };
     }
 
     /** @return list<Booking> réservations que cette personne peut accepter ou refuser */

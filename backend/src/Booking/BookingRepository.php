@@ -37,6 +37,21 @@ class BookingRepository extends ServiceEntityRepository
         return $bookings;
     }
 
+    /** @return list<Booking> réservations en cours ou à venir, dans toutes les ressources */
+    public function unfinished(int $now): array
+    {
+        /** @var list<Booking> $bookings */
+        $bookings = $this->createQueryBuilder('booking')
+            ->select('booking', 'room', 'area')
+            ->join('booking.room', 'room')->join('room.area', 'area')
+            ->where('booking.end > :now AND booking.deleted = false')
+            ->orderBy('booking.start')->addOrderBy('room.id')
+            ->setParameter('now', $now)
+            ->getQuery()->getResult();
+
+        return $bookings;
+    }
+
     /** @return list<Booking> les plus proches d'abord */
     public function awaitingModeration(): array
     {
