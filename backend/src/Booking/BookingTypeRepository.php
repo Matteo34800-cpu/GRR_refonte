@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Booking;
 
+use App\Access\UserAccess;
 use App\Resource\Area;
 use App\Shared\Database\Tables;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -37,5 +38,11 @@ class BookingTypeRepository extends ServiceEntityRepository
         );
 
         return array_values(array_filter($this->byLetter(), static fn (BookingType $type): bool => !\in_array($type->id(), $excluded, false)));
+    }
+
+    /** @return list<BookingType> types que cette personne peut donner à une réservation du domaine */
+    public function offeredTo(UserAccess $access, Area $area): array
+    {
+        return array_values(array_filter($this->usedIn($area), static fn (BookingType $type): bool => $access->highestLevel()->atLeast($type->minimumLevel())));
     }
 }

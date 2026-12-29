@@ -18,4 +18,9 @@ final class StoredTextTest extends TestCase
     {
         self::assertSame($expected, StoredText::decode($stored));
     }
+
+    public function testNeverCutsAnEscapedCharacter(): void
+    {
+        self::assertSame('ab&lt;', StoredText::encode('ab<<', 9));
+    }
 }
