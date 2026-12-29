@@ -57,7 +57,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Modules et points d'accroche
 - [x] Journaux des réservations et des connexions
 - [x] Sauvegarde, restauration, nettoyage et informations
-- [ ] Import de fichiers
+- [x] Import de fichiers
 - [x] Mode démonstration
 
 ## Technique

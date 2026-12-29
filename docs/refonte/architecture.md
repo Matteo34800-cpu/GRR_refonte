@@ -163,3 +163,6 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Restauration | Toutes les requêtes du fichier étaient exécutées | Seules celles qui recréent les tables de GRR le sont, les autres sont signalées |
 | Sauvegarde | Adresse à appeler avec un mot de passe, ou ligne de commande | Commande `php bin/console app:backup <dossier>` ; l'adresse viendra avec les applications internes |
 | Informations | Montrait `config.inc.php` | Montre les réglages du serveur équivalents, sans mot de passe ni clé |
+| Import de réservations | Une réservation sur plusieurs jours finissait le premier jour, et une ligne refusée était comptée comme importée | La date de fin est respectée et l'échec est signalé |
+| Import d'utilisateurs | Une colonne absente remettait le compte à zéro (actif, local) et un mot de passe vide était enregistré | Le compte garde ce que le fichier ne dit pas ; un compte local sans mot de passe est refusé |
+| Import | Le lien apparaissait aux administrateurs de domaine, à qui la page était refusée | Le lien n'apparaît qu'aux administrateurs |
