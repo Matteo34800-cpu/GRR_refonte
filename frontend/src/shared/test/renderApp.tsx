@@ -23,6 +23,7 @@ const config: AppConfig = {
   passwordResetEnabled: false,
   accountRequestsEnabled: false,
   bookingRequestsEnabled: false,
+  bookingsOpenInPopup: false,
   administratorContactUrl: null,
   authenticationRequired: true,
   defaultLocale: 'fr-fr',

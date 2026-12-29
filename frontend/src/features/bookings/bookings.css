@@ -1,0 +1,4 @@
+/* Le thème met tous les liens en gras, y compris ceux présentés comme des boutons */
+.booking-actions a.btn {
+  font-weight: normal;
+}

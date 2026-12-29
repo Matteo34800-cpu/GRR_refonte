@@ -1,8 +1,11 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import type { CalendarDate } from '../../shared/date';
 import { useI18n, type Translate } from '../../shared/i18n/i18n';
+import { useConfig } from '../../shared/api/config';
+import { BbText, plainText } from '../../shared/text/BbText';
+import { BookingDialog } from '../bookings/BookingDialog';
 import { dayUrl } from './address';
 import type { BookingContent, Hours, PlannedBooking } from './api';
 import { BookingIcons } from './icons';
@@ -24,7 +27,7 @@ export function BookingBlock({ room, ...props }: Props & { room?: string }) {
     <BookingLink {...props}>
       {bookingLines(id, cell, t, room).map((line, index) => (
         <Fragment key={index}>
-          {line}
+          <BbText text={line} />
           <br />
         </Fragment>
       ))}
@@ -50,7 +53,7 @@ export function CompactBookingBlock(props: Props) {
   const text = [cell.beneficiary, cell.creator, titleOrNumber(id, cell, t), cell.description].join('');
   return (
     <BookingLink {...props}>
-      {text.slice(0, COMPACT_LENGTH)}
+      {plainText(text).slice(0, COMPACT_LENGTH)}
       <br />
       <BookingIcons booking={props.booking} />
     </BookingLink>
@@ -63,13 +66,27 @@ export function bookingClass({ color, isFull }: PlannedBooking): string {
 
 function BookingLink({ booking, date, page, children }: Props & { children: ReactNode }) {
   const { t } = useI18n();
+  const { bookingsOpenInPopup } = useConfig();
+  const [isOpen, setIsOpen] = useState(false);
   if (!booking.canOpen) {
     return children;
   }
+
+  function openInPopup(event: MouseEvent) {
+    // Ctrl + clic ouvre toujours la page dans un autre onglet
+    if (bookingsOpenInPopup && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      setIsOpen(true);
+    }
+  }
+
   return (
-    <Link className="lienCellule" title={tooltip(booking, t)} to={dayUrl('vuereservation', date, { id: booking.id, page })}>
-      {children}
-    </Link>
+    <>
+      <Link className="lienCellule" title={tooltip(booking, t)} to={dayUrl('vuereservation', date, { id: booking.id, page })} onClick={openInPopup}>
+        {children}
+      </Link>
+      {isOpen && <BookingDialog id={booking.id} page={page} onClose={() => setIsOpen(false)} />}
+    </>
   );
 }
 
@@ -78,7 +95,7 @@ function tooltip({ id, tooltip: content }: PlannedBooking, t: Translate): string
     return undefined;
   }
   const fields = content.customFields.map(({ name, value }) => `${name}${t('deux_points')}${value}`);
-  return [...bookingLines(id, content, t), ...fields].join('\n');
+  return [...bookingLines(id, content, t), ...fields].map(plainText).join('\n');
 }
 
 function bookingLines(id: number, content: BookingContent, t: Translate, room: string | null = null): string[] {

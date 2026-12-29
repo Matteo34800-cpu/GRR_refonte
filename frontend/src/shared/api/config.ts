@@ -17,6 +17,8 @@ export interface AppConfig {
   passwordResetEnabled: boolean;
   accountRequestsEnabled: boolean;
   bookingRequestsEnabled: boolean;
+  /** La fiche d'une réservation s'ouvre par-dessus le planning, au lieu d'une page. */
+  bookingsOpenInPopup: boolean;
   administratorContactUrl: string | null;
   authenticationRequired: boolean;
   defaultLocale: string;

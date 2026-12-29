@@ -1,0 +1,150 @@
+/* Reprise de la frise de l'ancienne page « resahistorique » */
+/* Timeline styling */
+.timeline {
+  position: relative;
+  padding: 20px 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 40px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(to bottom, #007bff, #28a745, #ffc107, #dc3545);
+}
+
+.time-label {
+  margin-bottom: 15px;
+  position: relative;
+  z-index: 2;
+}
+
+.time-label span {
+  padding: 8px 15px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.timeline-item {
+  margin-bottom: 25px;
+  position: relative;
+  padding-left: 100px;
+  min-height: 60px;
+}
+
+.timeline-item i {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  z-index: 3;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.timeline .bg-green {
+  background: #28a745;
+}
+
+.timeline .bg-orange {
+  background: #fd7e14;
+}
+
+.timeline .bg-purple {
+  background: #6f42c1;
+}
+
+.timeline .bg-blue {
+  background: #007bff;
+}
+
+.timeline .bg-red {
+  background: #dc3545;
+}
+
+.timeline .bg-info {
+  background: #17a2b8;
+}
+
+.timeline .bg-gray {
+  background: #6c757d;
+}
+
+.timeline-header {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.timeline-header a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+.timeline-header a:hover {
+  text-decoration: underline;
+}
+
+.timeline-body {
+  background: #f8f9fa;
+  border-left: 3px solid #007bff;
+  padding: 15px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.timeline .time {
+  font-size: 12px;
+  color: #999;
+  font-weight: 500;
+  margin-bottom: 8px;
+  display: inline-block;
+}
+
+.timeline .time i {
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background: none !important;
+  margin-right: 5px;
+  font-size: 12px !important;
+  color: #999;
+  box-shadow: none !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .timeline {
+    padding-left: 20px;
+  }
+
+  .timeline::before {
+    left: 20px;
+  }
+
+  .timeline-item {
+    padding-left: 80px;
+  }
+
+  .timeline-item i {
+    left: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+}

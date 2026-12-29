@@ -29,6 +29,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'changepwd')]
     private bool $mustChangePassword = false;
 
+    #[ORM\Column(length: 100)]
+    private string $email = '';
+
     #[ORM\Column(name: 'statut', length: 30)]
     private string $status = '';
 
@@ -81,6 +84,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /** Un statut inconnu donne les droits les plus faibles. */
+    public function fullName(): string
+    {
+        return $this->firstName().' '.$this->lastName();
+    }
+
+    public function email(): string
+    {
+        return $this->email;
+    }
+
     public function status(): UserStatus
     {
         return UserStatus::tryFrom($this->status) ?? UserStatus::Visitor;

@@ -18,6 +18,9 @@ final readonly class BookingRules
 {
     private const UNLIMITED = -1;
     private const DAY = 86400;
+    /** Valeurs du réglage « allow_user_delete_after_begin » : ce qu'on peut faire d'une réservation commencée. */
+    private const STARTED_CAN_BE_CHANGED_AND_DELETED = 1;
+    private const STARTED_CAN_BE_CHANGED = 2;
 
     /** @param list<int> $visitorRooms ressources que les simples visiteurs peuvent réserver */
     public function __construct(
@@ -51,6 +54,84 @@ final readonly class BookingRules
             && ($level->atLeast(AccessLevel::RoomManager) || $this->isWithinDelays($room, $start));
     }
 
+    /** Cette personne peut-elle ouvrir la fiche de la réservation ? */
+    public function canOpen(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        $room = $booking->room();
+        $level = $access->levelOn($room);
+        if (!$access->canSeeArea($room->area()) || !$this->canSeeDetails($user, $access, $booking)) {
+            return false;
+        }
+
+        return $level->atLeast($this->settings->int('acces_fiche_reservation')) || $booking->isCreatedBy($user);
+    }
+
+    /** Les détails des réservations d'une ressource confidentielle sont réservés à leur bénéficiaire et aux gestionnaires. */
+    public function canSeeDetails(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        $room = $booking->room();
+
+        return !$room->isConfidential() || $booking->isFor($user) || $access->levelOn($room)->atLeast(AccessLevel::RoomManager);
+    }
+
+    public function canChange(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        return $this->mayChange($user, $access, $booking) && $this->isChangeTimely($access, $booking);
+    }
+
+    public function canDelete(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        $isStarted = $booking->start() < $this->now($booking->room()->area())->getTimestamp();
+        $keepsStarted = self::STARTED_CAN_BE_CHANGED === $this->settings->int('allow_user_delete_after_begin');
+
+        return $this->canChange($user, $access, $booking)
+            && (!$isStarted || !$keepsStarted || $this->ignoresPast($access->levelOn($booking->room()), $booking->room()));
+    }
+
+    public function canSeeHistory(UserAccess $access, Booking $booking): bool
+    {
+        return $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
+    }
+
+    public function isUpcoming(Booking $booking): bool
+    {
+        return $booking->start() > $this->localTime()->getTimestamp();
+    }
+
+    /** Droit de modifier, sans regarder la date : gestionnaires, et selon la ressource bénéficiaire ou créateur. */
+    private function mayChange(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        $room = $booking->room();
+        $level = $access->levelOn($room);
+        if ($level->atLeast($this->settings->bool('allow_gestionnaire_modify_del') ? AccessLevel::RoomManager : AccessLevel::AreaAdministrator)) {
+            return true;
+        }
+        if (!$booking->isFor($user) && !$booking->isCreatedBy($user)) {
+            return false;
+        }
+
+        return $level->atLeast(AccessLevel::RoomManager)
+            || ($room->letsUsersChangeBookings()
+                && $access->isOnBookingListOf($room)
+                && ($booking->isFor($user) || $level->atLeast($room->minimumLevelToBookForOthers())));
+    }
+
+    private function isChangeTimely(UserAccess $access, Booking $booking): bool
+    {
+        $room = $booking->room();
+        $level = $access->levelOn($room);
+        $allowsStarted = \in_array($this->settings->int('allow_user_delete_after_begin'), [self::STARTED_CAN_BE_CHANGED_AND_DELETED, self::STARTED_CAN_BE_CHANGED], true);
+        $limit = $allowsStarted ? $booking->end() : $booking->start();
+
+        return ($this->ignoresPast($level, $room) || $limit >= $this->now($room->area())->getTimestamp())
+            && ($level->atLeast(AccessLevel::RoomManager) || $this->respectsMinimumDelay($room, $booking->start()));
+    }
+
+    private function ignoresPast(AccessLevel $level, Room $room): bool
+    {
+        return AccessLevel::Administrator === $level || $room->allowsPast();
+    }
+
     private function isOpenToVisitors(AccessLevel $level, Room $room): bool
     {
         return AccessLevel::Visitor === $level && \in_array($room->id(), $this->visitorRooms, true);
@@ -77,7 +158,7 @@ final readonly class BookingRules
 
     private function isNotPast(AccessLevel $level, Room $room, int $start): bool
     {
-        if (AccessLevel::Administrator === $level || $room->allowsPast()) {
+        if ($this->ignoresPast($level, $room)) {
             return true;
         }
         // Le créneau en cours reste réservable si l'administrateur l'a permis
@@ -93,6 +174,11 @@ final readonly class BookingRules
             return false;
         }
 
+        return $this->respectsMinimumDelay($room, $start);
+    }
+
+    private function respectsMinimumDelay(Room $room, int $start): bool
+    {
         return 0 === $room->minMinutesAhead() || $start >= $this->earliestStart($room, $start);
     }
 

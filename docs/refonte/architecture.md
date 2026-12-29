@@ -47,3 +47,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Année, tous les domaines | restait vide sans le module multisite, et listait des domaines interdits | montre les domaines que la personne peut voir |
 | Plannings, heures débordant sur un autre jour | notées différemment selon la vue | toujours « <== » et « ==> » |
 | Plannings, type supprimé | la réservation disparaissait alors que le créneau restait pris | elle reste visible, sans couleur |
+| Fiche, « effacer les réservations postérieures » | supprimait en réalité toute la série | supprime celles qui commencent après la réservation ouverte |
+| Fiche, champs additionnels confidentiels | visibles de tous s'ils étaient affichés dans les plannings | réservés aux administrateurs, au bénéficiaire et au créateur |
+| Titre et description mis en forme ([b], [url]…) | une adresse « javascript: » était acceptée | seules les adresses web sont des liens |
+| Fiche, copie | proposée à tous ceux qui voient la ressource | proposée à ceux qui peuvent la réserver |

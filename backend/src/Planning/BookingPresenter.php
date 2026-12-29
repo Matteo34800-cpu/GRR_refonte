@@ -6,6 +6,7 @@ namespace App\Planning;
 
 use App\Access\AccessLevel;
 use App\Booking\Booking;
+use App\Booking\BookingRules;
 use App\Booking\CustomField;
 use App\Settings\Settings;
 
@@ -15,7 +16,7 @@ use App\Settings\Settings;
  */
 final readonly class BookingPresenter
 {
-    public function __construct(private Settings $settings)
+    public function __construct(private Settings $settings, private BookingRules $rules)
     {
     }
 
@@ -28,7 +29,7 @@ final readonly class BookingPresenter
     {
         $level = $selection->access->levelOn($booking->room());
         $isManager = $level->atLeast(AccessLevel::RoomManager);
-        $hidesDetails = $booking->room()->isConfidential() && !$isManager && !$booking->isFor($selection->user);
+        $hidesDetails = !$this->rules->canSeeDetails($selection->user, $selection->access, $booking);
         $content = fn (BookingPlacement $placement): array => $this->content($booking, $context, $level, $placement, $hours, $hidesDetails);
 
         return [
@@ -37,7 +38,7 @@ final readonly class BookingPresenter
             'isFull' => $booking->maxParticipants() > 0 && $context->participantCount($booking) >= $booking->maxParticipants(),
             'cell' => $content(BookingPlacement::Cell),
             'tooltip' => $booking->room()->isAvailable() || $isManager ? $content(BookingPlacement::Tooltip) : null,
-            'canOpen' => !$hidesDetails && $level->atLeast($this->settings->int('acces_fiche_reservation')),
+            'canOpen' => $this->rules->canOpen($selection->user, $selection->access, $booking),
             'isBorrowed' => $booking->isBorrowed(),
             'confirmBefore' => $booking->confirmBefore(),
             'awaitsModeration' => $booking->awaitsModeration(),
@@ -72,6 +73,12 @@ final readonly class BookingPresenter
                 : null,
             'customFields' => $hidesDetails ? [] : $this->customFields($booking, $context, $level, $placement),
         ];
+    }
+
+    /** Dans la case d'un planning et sur la fiche, le titre peut être remplacé par le numéro de la réservation. */
+    public function showsTitle(AccessLevel $level): bool
+    {
+        return $level->atLeast(AccessLevel::AreaAdministrator) || BookingPlacement::Cell === $this->placement(BookingField::Title, $level);
     }
 
     /** @return list<array{name: string, value: string}> */
