@@ -1,0 +1,52 @@
+/* Compléments à la feuille de style de Summernote */
+.grr-editor-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.grr-editor-palettes {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.grr-editor-palettes button,
+.grr-editor-table button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #fff;
+  vertical-align: top;
+}
+
+.grr-editor-table {
+  white-space: nowrap;
+}
+
+.grr-editor-table button {
+  border: 1px solid #ccc;
+  background: #fff;
+}
+
+.grr-editor-table button:is(:hover, :focus) {
+  background: #cce5ff;
+}
+
+.grr-editor-buttons {
+  white-space: nowrap;
+}
+
+.grr-editor-question {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 5px;
+  background: #f5f5f5;
+}
+
+.note-editor.note-frame {
+  background: #fff;
+}
