@@ -19,6 +19,7 @@ class Booking
     private const NOT_BORROWED = '-';
     private const CONFIRMED = -1;
     private const ISOLATED = 0;
+    private const IN_SERIES = 1;
     /** Réservation d'une série, modifiée ensuite à part. */
     private const CHANGED_IN_SERIES = 2;
     private const TITLE_LENGTH = 80;
@@ -94,10 +95,10 @@ class Booking
     #[ORM\Column(name: 'supprimer')]
     private bool $deleted = false;
 
-    public function __construct(Room $room, \DateTimeInterface $start, \DateTimeInterface $end, ?User $creator = null)
+    public function __construct(Room $room, \DateTimeInterface $start, \DateTimeInterface $end, string $creatorLogin = '')
     {
         $this->move($room, $start, $end);
-        $this->creator = $creator?->getUserIdentifier() ?? '';
+        $this->creator = $creatorLogin;
         $this->updatedAt = new \DateTimeImmutable();
     }
 
@@ -132,6 +133,13 @@ class Booking
     public function changeAlone(): void
     {
         $this->seriesLink = 0 === $this->seriesId ? self::ISOLATED : self::CHANGED_IN_SERIES;
+    }
+
+    public function joinSeries(BookingSeries $series, int $cycleDay): void
+    {
+        $this->seriesLink = self::IN_SERIES;
+        $this->seriesId = $series->id();
+        $this->cycleDay = $cycleDay;
     }
 
     public function moderate(ModerationState $state): void

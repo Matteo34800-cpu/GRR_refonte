@@ -21,11 +21,32 @@ final readonly class ConflictFinder
     /** @return list<Booking> */
     public function find(Submission $submission): array
     {
-        $range = $submission->range;
+        return array_merge(...array_map(fn (Room $room): array => array_values(array_filter(
+            $this->nearby($submission, $room),
+            static fn (Booking $booking): bool => self::any($submission->occurrences, static fn (TimeRange $occurrence): bool => $occurrence->overlaps($booking)),
+        )), $submission->rooms));
+    }
 
-        return array_merge(...array_map(
-            fn (Room $room): array => $this->bookings->overlapping($room, $range->start->getTimestamp(), $range->end->getTimestamp(), $submission->existing),
-            $submission->rooms,
+    /** @return list<TimeRange> occurrences qui ne gênent aucune réservation de cette ressource */
+    public function freeOccurrences(Submission $submission, Room $room): array
+    {
+        $nearby = $this->nearby($submission, $room);
+
+        return array_values(array_filter(
+            $submission->occurrences,
+            static fn (TimeRange $occurrence): bool => !self::any($nearby, static fn (Booking $booking): bool => $occurrence->overlaps($booking)),
+        ));
+    }
+
+    /** @return list<Booking> réservations posées entre le début et la fin de la série, lues en une fois */
+    private function nearby(Submission $submission, Room $room): array
+    {
+        $first = $submission->occurrences[0];
+        $last = $submission->occurrences[\count($submission->occurrences) - 1];
+
+        return array_values(array_filter(
+            $this->bookings->between([$room], $first->start->getTimestamp(), $last->end->getTimestamp()),
+            static fn (Booking $booking): bool => !\in_array($booking, $submission->freed, true),
         ));
     }
 
@@ -61,5 +82,22 @@ final readonly class ConflictFinder
             'roomId' => $room->id(),
             'areaId' => $room->area()->id(),
         ];
+    }
+
+    /**
+     * @template T
+     *
+     * @param list<T>           $items
+     * @param callable(T): bool $matches
+     */
+    private static function any(array $items, callable $matches): bool
+    {
+        foreach ($items as $item) {
+            if ($matches($item)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
