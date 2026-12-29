@@ -118,3 +118,12 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Tableau de bord : nouvelles et version | Le site grr.devome.com est interrogé à chaque affichage et bloque la page | Réponse gardée une heure, chargée à part |
 | Menu de l'administration | Pas de lien vers le tableau de bord pour un gestionnaire d'utilisateurs, qui y a pourtant accès | Lien affiché |
 | Mode démonstration | Quelques actions seulement sont bridées | Rien ne peut être modifié dans l'administration ni dans les comptes |
+| Multisite | N'importe quel administrateur de domaine peut activer ou désactiver le module | Réservé aux administrateurs généraux |
+| Domaine, avec le module multisite | Un administrateur de domaine ne peut rien enregistrer : aucun site ne lui est proposé | Le site actuel est gardé |
+| Domaine, durée maximale avec créneaux intitulés | Des jours convertis en minutes, puis encore multipliés à la vérification : la limite ne joue jamais | Enregistrée en jours |
+| Domaine, nombre de créneaux intitulés | Toujours 10 à l'ouverture : enregistrer ajoute des créneaux vides | Le nombre réel |
+| Changement du type de créneaux | Fenêtre d'alerte du navigateur | Avertissement dans la page |
+| Suppression d'une ressource | Séries, participants, pièces jointes et ressource par défaut restent en base | Tout est supprimé |
+| Ressource, retour d'un gestionnaire | Vers une page qui lui est refusée | Vers le planning du domaine |
+| Éditeur de texte mis en forme | Summernote et jQuery | Réécrit, avec les mêmes boutons sauf l'aide |
+| Textes mis en forme | Affichés tels quels, scripts compris | Mise en forme, images et vidéos gardées, scripts retirés |
