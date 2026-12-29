@@ -10,6 +10,8 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
@@ -35,6 +37,11 @@ final readonly class ExceptionListener
             ], $exception->getStatusCode()));
         } elseif ($exception instanceof HttpExceptionInterface && $exception->getPrevious() instanceof ValidationFailedException) {
             $event->setResponse(self::refusedPayload($exception->getPrevious()->getViolations()));
+        } elseif ($exception instanceof HttpExceptionInterface && $exception->getPrevious() instanceof AccessDeniedException) {
+            $event->setResponse(new JsonResponse(['error' => 'norights', 'params' => (object) []], $exception->getStatusCode()));
+        } elseif ($exception instanceof NotFoundHttpException) {
+            // Le message de Symfony nomme la classe ou l'adresse cherchée
+            $event->setResponse(new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], 404));
         } elseif ($exception instanceof HttpExceptionInterface) {
             $event->setResponse(new JsonResponse(['error' => $exception->getMessage()], $exception->getStatusCode(), $exception->getHeaders()));
         } elseif ($exception instanceof ConnectionException) {

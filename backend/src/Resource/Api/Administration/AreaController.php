@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resource\Api\Administration;
 
 use App\Access\AccessLevel;
+use App\Access\PlaceVoter;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Booking\BookingPurge;
 use App\Resource\Area;
@@ -20,20 +20,19 @@ use App\Resource\RoomRepository;
 use App\Resource\Site;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/api/admin/areas')]
+#[IsGranted(AdminPage::Rooms->value)]
 final readonly class AreaController
 {
     public function __construct(
-        private AdminGuard $guard,
         private AreaRepository $areas,
         private PeriodNames $periodNames,
         private Multisite $multisite,
@@ -44,23 +43,21 @@ final readonly class AreaController
 
     /** Valeurs proposées pour un nouveau domaine. */
     #[Route('/new', methods: ['GET'])]
-    public function blank(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function blank(Request $request, UserAccess $access): JsonResponse
     {
-        return $this->present($this->guard->open(AdminPage::Rooms, $user), new AreaDetails(), $request->query->getInt('site') ?: null);
+        return $this->present($access, new AreaDetails(), $request->query->getInt('site') ?: null);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:area}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    #[IsGranted(PlaceVoter::ADMINISTER, 'area')]
+    public function show(Area $area, UserAccess $access): JsonResponse
     {
-        [$area, $access] = $this->open($id, $user);
-
         return $this->present($access, $area->details($this->periodNames->of($area)), $area->site()?->id(), $area);
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function create(Request $request, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::Rooms, $user);
         $payload = Payload::of($request);
         $details = AreaDetails::fromPayload($payload);
         $area = new Area($details);
@@ -77,10 +74,10 @@ final readonly class AreaController
         return new JsonResponse(['id' => $area->id()], 201);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user, RoomRepository $rooms, BookingPurge $bookingPurge): JsonResponse
+    #[Route('/{id:area}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    #[IsGranted(PlaceVoter::ADMINISTER, 'area')]
+    public function update(Area $area, Request $request, UserAccess $access, RoomRepository $rooms, BookingPurge $bookingPurge): JsonResponse
     {
-        [$area, $access] = $this->open($id, $user);
         $payload = Payload::of($request);
         $details = AreaDetails::fromPayload($payload);
         $site = $this->multisite->isEnabled() && $payload->int('siteId') === $area->site()?->id() ? $area->site() : $this->chosenSite($payload, $access);
@@ -101,22 +98,13 @@ final readonly class AreaController
         return new JsonResponse(null, 204);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    public function delete(int $id, #[CurrentUser] ?User $user, ResourceDeletion $deletion): JsonResponse
+    #[Route('/{id:area}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    #[IsGranted(PlaceVoter::DELETE_AREA, 'area')]
+    public function delete(Area $area, ResourceDeletion $deletion): JsonResponse
     {
-        [$area] = $this->open($id, $user, AccessLevel::SiteAdministrator);
         $deletion->deleteArea($area);
 
         return new JsonResponse(null, 204);
-    }
-
-    /** @return array{Area, UserAccess} */
-    private function open(int $id, ?User $user, AccessLevel $level = AccessLevel::AreaAdministrator): array
-    {
-        $access = $this->guard->open(AdminPage::Rooms, $user);
-        $area = $this->areas->find($id) ?? throw new ApiProblem(404, 'ressource_ou_domaine_non_defini');
-
-        return $access->levelOnArea($area)->atLeast($level) ? [$area, $access] : throw new ApiProblem(403, 'norights');
     }
 
     /** @return ?Site null sans le module multisite */

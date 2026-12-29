@@ -6,7 +6,6 @@ namespace App\Resource\Api\Administration;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Resource\Area;
 use App\Resource\AreaRepository;
@@ -14,14 +13,14 @@ use App\Resource\Multisite;
 use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Resource\Site;
-use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Domaines et ressources qu'une personne administre, dans un site si le module est activé. */
+#[IsGranted(AdminPage::Rooms->value)]
 final readonly class ResourceTreeController
 {
     public function __construct(
@@ -33,9 +32,8 @@ final readonly class ResourceTreeController
     }
 
     #[Route('/api/admin/resources', methods: ['GET'])]
-    public function __invoke(Request $request, #[CurrentUser] ?User $user, AdminGuard $guard): JsonResponse
+    public function __invoke(Request $request, UserAccess $access): JsonResponse
     {
-        $access = $guard->open(AdminPage::Rooms, $user);
         $isMultisite = $this->multisite->isEnabled();
         $areas = array_filter($this->areas->inDisplayOrder(), static fn (Area $area): bool => $access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator));
         $sites = $isMultisite ? $this->sites($access, $areas) : [];

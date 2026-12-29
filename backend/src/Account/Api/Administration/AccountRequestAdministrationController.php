@@ -6,7 +6,6 @@ namespace App\Account\Api\Administration;
 
 use App\Account\AccountRequest;
 use App\Account\AccountRequests;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
@@ -19,23 +18,23 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Demandes de création de compte en attente. */
 #[Route('/api/admin/account-requests')]
+#[IsGranted(AdminPage::AccountRequests->value)]
 final readonly class AccountRequestAdministrationController
 {
     /** Une demande ne peut pas donner un compte de gestionnaire. */
     private const STATUSES = [UserStatus::Visitor, UserStatus::User];
 
-    public function __construct(private AdminGuard $guard, private AccountRequests $requests, private EntityManagerInterface $entityManager, private Settings $settings)
+    public function __construct(private AccountRequests $requests, private EntityManagerInterface $entityManager, private Settings $settings)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    public function list(): JsonResponse
     {
-        $this->guard->open(AdminPage::AccountRequests, $user);
-
         return new JsonResponse([
             'defaultStatus' => (2 === $this->settings->int('fct_crea_cpt_statut') ? UserStatus::User : UserStatus::Visitor)->value,
             'requests' => array_map(fn (AccountRequest $request): array => [
@@ -52,9 +51,8 @@ final readonly class AccountRequestAdministrationController
     }
 
     #[Route('/{id}/accept', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function accept(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function accept(int $id, Request $request, #[CurrentUser] User $manager): JsonResponse
     {
-        $manager = $this->manager($user);
         $payload = Payload::of($request);
         $status = UserStatus::tryFrom($payload->string('status'));
         if (!\in_array($status, self::STATUSES, true)) {
@@ -66,19 +64,11 @@ final readonly class AccountRequestAdministrationController
     }
 
     #[Route('/{id}/refuse', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function refuse(int $id, #[CurrentUser] ?User $user): JsonResponse
+    public function refuse(int $id, #[CurrentUser] User $manager): JsonResponse
     {
-        $manager = $this->manager($user);
         $this->requests->refuse($this->find($id), $manager);
 
         return new JsonResponse(null, 204);
-    }
-
-    private function manager(?User $user): User
-    {
-        $this->guard->open(AdminPage::AccountRequests, $user);
-
-        return $user ?? throw new ApiProblem(403, 'norights');
     }
 
     private function find(int $id): AccountRequest

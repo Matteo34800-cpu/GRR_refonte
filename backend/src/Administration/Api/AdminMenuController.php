@@ -4,22 +4,20 @@ declare(strict_types=1);
 
 namespace App\Administration\Api;
 
-use App\Access\UserAccessLoader;
+use App\Access\UserAccess;
 use App\Account\AccountRequests;
 use App\Administration\AdminPages;
 use App\Administration\GrrWebsite;
 use App\Shared\Api\ApiProblem;
-use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final readonly class AdminMenuController
 {
+    /** Pages ouvertes à cette personne ; refusé s'il n'y en a aucune. */
     #[Route('/api/admin/menu', methods: ['GET'])]
-    public function __invoke(#[CurrentUser] ?User $user, UserAccessLoader $accessLoader, AdminPages $adminPages, AccountRequests $requests): JsonResponse
+    public function __invoke(UserAccess $access, AdminPages $adminPages, AccountRequests $requests): JsonResponse
     {
-        $access = $accessLoader->load($user);
         $pages = $adminPages->openTo($access);
         if ([] === $pages) {
             throw new ApiProblem(403, 'norights');

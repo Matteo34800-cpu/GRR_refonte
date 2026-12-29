@@ -4,34 +4,31 @@ declare(strict_types=1);
 
 namespace App\Booking\Api\Administration;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Booking\Api\HistoryView;
 use App\Booking\BookingHistory;
 use App\Booking\BookingRepository;
 use App\Booking\BookingTime;
 use App\Shared\Api\ApiProblem;
-use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Toutes les réservations, même supprimées, et ce qui leur est arrivé. */
 #[Route('/api/admin/booking-log')]
+#[IsGranted(AdminPage::BookingLog->value)]
 final readonly class BookingLogController
 {
     private const FORMAT = 'Y-m-d H:i:s';
 
-    public function __construct(private AdminGuard $guard, private BookingHistory $history, private BookingTime $time)
+    public function __construct(private BookingHistory $history, private BookingTime $time)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function all(#[CurrentUser] ?User $user): JsonResponse
+    public function all(): JsonResponse
     {
-        $this->guard->open(AdminPage::BookingLog, $user);
-
         return new JsonResponse(array_map(fn (array $booking): array => [
             ...$booking,
             'start' => $this->time->local($booking['start'])->format(self::FORMAT),
@@ -40,9 +37,8 @@ final readonly class BookingLogController
     }
 
     #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] ?User $user, BookingRepository $bookings, HistoryView $history): JsonResponse
+    public function show(int $id, BookingRepository $bookings, HistoryView $history): JsonResponse
     {
-        $this->guard->open(AdminPage::BookingLog, $user);
         $booking = $bookings->find($id) ?? throw new ApiProblem(404, 'invalid_entry_id');
         $room = $booking->room();
 

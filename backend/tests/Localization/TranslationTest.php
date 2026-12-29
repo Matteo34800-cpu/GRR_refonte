@@ -16,6 +16,6 @@ final class TranslationTest extends DatabaseTestCase
 
     public function testUnknownLocaleIsNotFound(): void
     {
-        self::assertSame(['error' => 'Langue inconnue.'], $this->getJson('/api/translations/xx-xx', 404));
+        self::assertSame('Langue inconnue.', $this->getJson('/api/translations/xx-xx', 404)['error']);
     }
 }

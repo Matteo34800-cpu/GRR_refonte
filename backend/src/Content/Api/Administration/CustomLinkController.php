@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Content\Api\Administration;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Content\ContentPages;
 use App\Content\CustomLinkDetails;
@@ -12,27 +11,25 @@ use App\Content\CustomLinks;
 use App\Content\LinkPlace;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Liens du menu en haut à droite et de la page de connexion. */
 #[Route('/api/admin/links')]
+#[IsGranted(AdminPage::CustomLinks->value)]
 final readonly class CustomLinkController
 {
     private const MAX_ORDER = 32767;
 
-    public function __construct(private AdminGuard $guard, private CustomLinks $links)
+    public function __construct(private CustomLinks $links)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    public function list(): JsonResponse
     {
-        $this->guard->open(AdminPage::CustomLinks, $user);
-
         return new JsonResponse(array_map(fn (LinkPlace $place): array => [
             'place' => $place->value,
             'statuses' => $place->statuses(),
@@ -41,9 +38,8 @@ final readonly class CustomLinkController
     }
 
     #[Route(methods: ['POST'])]
-    public function add(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function add(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::CustomLinks, $user);
         $payload = Payload::of($request);
         $place = LinkPlace::tryFrom($payload->int('place')) ?? throw new ApiProblem(400, 'invalid_parameters');
         $this->links->add($place, self::details($payload, $place));
@@ -52,18 +48,16 @@ final readonly class CustomLinkController
     }
 
     #[Route('/{id}', methods: ['PUT'])]
-    public function change(string $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function change(string $id, Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::CustomLinks, $user);
         $this->links->change($id, self::details(Payload::of($request), $this->placeOf($id)));
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/{id}', methods: ['DELETE'])]
-    public function remove(string $id, #[CurrentUser] ?User $user): JsonResponse
+    public function remove(string $id): JsonResponse
     {
-        $this->guard->open(AdminPage::CustomLinks, $user);
         $this->placeOf($id);
         $this->links->remove($id);
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resource\Api\Administration;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Resource\Multisite;
 use App\Resource\ResourceDeletion;
@@ -12,43 +11,42 @@ use App\Resource\Site;
 use App\Resource\SiteDetails;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/sites')]
 final readonly class SiteController
 {
-    public function __construct(private AdminGuard $guard, private EntityManagerInterface $entityManager)
+    public function __construct(private EntityManagerInterface $entityManager)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(AdminPage::Sites->value)]
+    public function list(): JsonResponse
     {
-        $this->guard->open(AdminPage::Sites, $user);
-
         return new JsonResponse(array_map(
             static fn (Site $site): array => ['id' => $site->id(), ...get_object_vars($site->details())],
             $this->entityManager->getRepository(Site::class)->findBy([], ['name' => 'ASC', 'city' => 'ASC', 'id' => 'ASC']),
         ));
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:site}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    #[IsGranted(AdminPage::Sites->value)]
+    public function show(Site $site): JsonResponse
     {
-        return new JsonResponse($this->open($id, $user)->details());
+        return new JsonResponse($site->details());
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(AdminPage::Sites->value)]
+    public function create(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Sites, $user);
         $site = new Site(SiteDetails::fromPayload(Payload::of($request)));
         $this->entityManager->persist($site);
         $this->save();
@@ -56,38 +54,33 @@ final readonly class SiteController
         return new JsonResponse(['id' => $site->id()], 201);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:site}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    #[IsGranted(AdminPage::Sites->value)]
+    public function update(Site $site, Request $request): JsonResponse
     {
-        $this->open($id, $user)->configure(SiteDetails::fromPayload(Payload::of($request)));
+        $site->configure(SiteDetails::fromPayload(Payload::of($request)));
         $this->save();
 
         return new JsonResponse(null, 204);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    public function delete(int $id, #[CurrentUser] ?User $user, ResourceDeletion $deletion): JsonResponse
+    #[Route('/{id:site}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    #[IsGranted(AdminPage::Sites->value)]
+    public function delete(Site $site, ResourceDeletion $deletion): JsonResponse
     {
-        $deletion->deleteSite($this->open($id, $user));
+        $deletion->deleteSite($site);
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/module', methods: ['PUT'], priority: 1)]
-    public function toggleModule(Request $request, #[CurrentUser] ?User $user, Multisite $multisite): JsonResponse
+    #[IsGranted(AdminPage::GeneralSettings->value)]
+    public function toggleModule(Request $request, Multisite $multisite): JsonResponse
     {
         // Le réglage concerne toute l'application
-        $this->guard->open(AdminPage::GeneralSettings, $user);
         Payload::of($request)->bool('isEnabled') ? $multisite->enable() : $multisite->disable();
 
         return new JsonResponse(null, 204);
-    }
-
-    private function open(int $id, ?User $user): Site
-    {
-        $this->guard->open(AdminPage::Sites, $user);
-
-        return $this->entityManager->find(Site::class, $id) ?? throw new ApiProblem(404, 'invalid_parameters');
     }
 
     private function save(): void

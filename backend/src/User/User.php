@@ -194,6 +194,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return UserStatus::Administrator === $this->status();
     }
 
+    /** Seul un administrateur touche aux comptes des gestionnaires et des administrateurs. */
+    public function canManage(self $user): bool
+    {
+        return $this->canGive($user->status());
+    }
+
+    public function canGive(UserStatus $status): bool
+    {
+        return $this->isAdministrator() || !\in_array($status, [UserStatus::UserManager, UserStatus::Administrator], true);
+    }
+
+    /** @return list<UserStatus> statuts que cette personne peut donner */
+    public function givableStatuses(): array
+    {
+        return array_values(array_filter(UserStatus::cases(), $this->canGive(...)));
+    }
+
     public function getRoles(): array
     {
         return $this->status()->roles();

@@ -6,7 +6,6 @@ namespace App\Booking\Api\Administration;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Booking\BookingPurge;
 use App\Resource\Area;
@@ -14,43 +13,43 @@ use App\Resource\AreaRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Efface définitivement les réservations d'une période, dans les domaines que cette personne administre. */
 #[Route('/api/admin/bulk-deletion')]
+#[IsGranted(AdminPage::BulkDeletion->value)]
 final readonly class BulkDeletionController
 {
-    public function __construct(private AdminGuard $guard, private AreaRepository $areas, private BookingPurge $purge, private Settings $settings)
+    public function __construct(private AreaRepository $areas, private BookingPurge $purge, private Settings $settings)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function areas(#[CurrentUser] ?User $user): JsonResponse
+    public function areas(UserAccess $access): JsonResponse
     {
         return new JsonResponse(array_map(
             static fn (Area $area): array => ['id' => $area->id(), 'name' => $area->name()],
-            $this->administered($this->guard->open(AdminPage::BulkDeletion, $user)),
+            $this->administered($access),
         ));
     }
 
     /** Nombre de réservations qui seraient effacées, par domaine. */
     #[Route('/preview', methods: ['POST'])]
-    public function preview(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function preview(Request $request, UserAccess $access): JsonResponse
     {
-        [$areaIds, $start, $end] = $this->read($request, $user);
+        [$areaIds, $start, $end] = $this->read($request, $access);
         $counts = $this->purge->countBetween($areaIds, $start, $end);
 
         return new JsonResponse(array_map(static fn (int $id): array => ['areaId' => $id, 'count' => $counts[$id] ?? 0], $areaIds));
     }
 
     #[Route(methods: ['POST'])]
-    public function delete(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function delete(Request $request, UserAccess $access): JsonResponse
     {
-        return new JsonResponse(['deleted' => $this->purge->between(...$this->read($request, $user))]);
+        return new JsonResponse(['deleted' => $this->purge->between(...$this->read($request, $access))]);
     }
 
     /**
@@ -58,9 +57,8 @@ final readonly class BulkDeletionController
      *
      * @return array{non-empty-list<int>, ?int, ?int} domaines, puis début et fin de la période
      */
-    private function read(Request $request, ?User $user): array
+    private function read(Request $request, UserAccess $access): array
     {
-        $access = $this->guard->open(AdminPage::BulkDeletion, $user);
         $payload = Payload::of($request);
         $first = $payload->date('firstDay', $this->settings->timezone());
         $last = $payload->date('lastDay', $this->settings->timezone());

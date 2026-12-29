@@ -6,7 +6,6 @@ namespace App\Administration\Api;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Administration\Dashboard\Layouts;
 use App\Administration\Dashboard\Widget;
@@ -18,19 +17,20 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/dashboard')]
+#[IsGranted(AdminPage::Dashboard->value)]
 final readonly class DashboardController
 {
-    public function __construct(private AdminGuard $guard, private Layouts $layouts)
+    public function __construct(private Layouts $layouts)
     {
     }
 
     /** Seulement la disposition : chaque bloc charge ensuite son contenu. */
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] User $user): JsonResponse
+    public function show(#[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::Dashboard, $user);
         $layout = $this->layouts->of($user);
         $open = array_filter(Widget::cases(), static fn (Widget $widget): bool => $widget->isOpenTo($access));
         $openIds = array_column($open, 'value');
@@ -46,9 +46,8 @@ final readonly class DashboardController
     }
 
     #[Route('/widgets/{widget}', methods: ['GET'])]
-    public function widget(Widget $widget, #[CurrentUser] User $user, WidgetData $data): JsonResponse
+    public function widget(Widget $widget, #[CurrentUser] User $user, WidgetData $data, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::Dashboard, $user);
         if (!$widget->isOpenTo($access)) {
             throw new ApiProblem(403, 'norights');
         }
@@ -59,7 +58,6 @@ final readonly class DashboardController
     #[Route(methods: ['PUT'])]
     public function save(Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        $this->guard->open(AdminPage::Dashboard, $user);
         $this->layouts->save($user, self::layout($request));
 
         return new JsonResponse(null, 204);
@@ -68,7 +66,6 @@ final readonly class DashboardController
     #[Route(methods: ['DELETE'])]
     public function reset(#[CurrentUser] User $user): JsonResponse
     {
-        $this->guard->open(AdminPage::Dashboard, $user);
         $this->layouts->save($user, null);
 
         return new JsonResponse(null, 204);
@@ -76,9 +73,8 @@ final readonly class DashboardController
 
     /** Pour toutes les personnes qui n'ont pas choisi leur disposition. */
     #[Route('/default', methods: ['PUT'])]
-    public function saveDefault(Request $request, #[CurrentUser] User $user): JsonResponse
+    public function saveDefault(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::Dashboard, $user);
         $this->denyUnlessAdministrator($access);
         $this->layouts->saveDefault(self::layout($request));
 
