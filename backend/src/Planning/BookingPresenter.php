@@ -20,7 +20,7 @@ final readonly class BookingPresenter
     }
 
     /**
-     * @param array{start: string, end: string}|null $hours null pour des créneaux intitulés
+     * @param array<string, mixed>|null $hours heures affichées, null pour des créneaux intitulés
      *
      * @return array<string, mixed>
      */
@@ -49,7 +49,7 @@ final readonly class BookingPresenter
     }
 
     /**
-     * @param array{start: string, end: string}|null $hours
+     * @param array<string, mixed>|null $hours
      *
      * @return array<string, mixed>
      */
