@@ -110,7 +110,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Mes réservations : couleurs | Les demandes à modérer restent vertes, à cause d'une mauvaise colonne | Orange, comme prévu |
 | Mes réservations : description | Balises de mise en forme affichées telles quelles | Mise en forme appliquée |
 | Mot de passe trop faible | Renvoi vers le changement de mot de passe, contournable selon les pages | Toute l'API est fermée tant qu'il n'est pas changé |
-| Double authentification : méthodes ajoutées par des modules | Points d'accroche PHP | Code par mail seulement, en attendant le portage des modules |
+| Double authentification : méthodes ajoutées par des modules | Points d'accroche PHP | Code par mail seulement, un module ne peut pas en ajouter |
 | Double authentification : secours | `$gc_double_auth_desactive` dans configperso.inc.php | `TWO_FACTOR_DISABLED=1` dans `.env.local` |
 | Tableau de bord : alerte « dossier d'installation » | Affichée tant que `installation/` existe | Supprimée : ce dossier n'est plus accessible par le web |
 | Tableau de bord : journal des mails | Annoncé « désactivé » alors que tous les envois sont notés | Message supprimé |
@@ -167,3 +167,6 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Import d'utilisateurs | Une colonne absente remettait le compte à zéro (actif, local) et un mot de passe vide était enregistré | Le compte garde ce que le fichier ne dit pas ; un compte local sans mot de passe est refusé |
 | Import | Le lien apparaissait aux administrateurs de domaine, à qui la page était refusée | Le lien n'apparaît qu'aux administrateurs |
 | Applications internes : chemin du dossier de GRR | À saisir pour lancer le script en ligne de commande | Supprimé : la commande `app:daily-tasks` n'en a pas besoin |
+| Modules | Fichiers PHP procéduraux, avec un accès libre à tout GRR | Une classe par module, [voir comment en écrire un](modules.md). Les anciens modules sont à réécrire |
+| Modules, import d'un ZIP | L'administrateur envoie du code PHP depuis le navigateur, aussitôt exécuté | Retiré : un compte volé donnait la main sur le serveur. Le dossier se copie sur le serveur |
+| Modules, réglages | Page PHP écrite par le module | Champs décrits par le module, affichés par GRR |
