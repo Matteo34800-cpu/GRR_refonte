@@ -130,7 +130,7 @@ final readonly class EditingForm
         ];
     }
 
-    /** @return array{id: int, name: string, description: string, isModerated: bool, asksDuration: bool, canChooseBeneficiary: bool, canNotify: bool, maxSeriesDays: ?int, confirmationDays: int, asksKey: bool, asksBorrowing: bool, defaultMaxParticipants: ?int} */
+    /** @return array{id: int, name: string, description: string, isModerated: bool, asksDuration: bool, canChooseBeneficiary: bool, canNotify: bool, maxSeriesDays: ?int, confirmationDays: int, asksKey: bool, asksBorrowing: bool, canAttach: bool, defaultMaxParticipants: ?int} */
     private function room(Room $room, FormMode $mode, UserAccess $access): array
     {
         $level = $access->levelOn($room);
@@ -149,6 +149,7 @@ final readonly class EditingForm
             'confirmationDays' => $room->confirmationDays(),
             'asksKey' => $room->tracksKeys(),
             'asksBorrowing' => $isManager && $room->tracksBorrowing(),
+            'canAttach' => $this->rules->canAttachIn($access, $room),
             'defaultMaxParticipants' => $room->acceptsParticipants() && $level->atLeast($room->participantLevel()) ? $room->defaultMaxParticipants() : null,
         ];
     }

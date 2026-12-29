@@ -15,4 +15,10 @@ services:
             # Remplace $gc_id_room_autorise de include/config.inc.php
             $visitorRooms: []
 
+    App\Booking\Attachments:
+        arguments:
+            $directory: '%env(resolve:DOCUMENTS_DIR)%'
+            # Remplace $gc_TailleMaxDocResa de include/config.inc.php
+            $maxBytes: 20971520
+
     Symfony\Component\Translation\TranslatorBagInterface: '@translator'
