@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -28,15 +28,11 @@ final readonly class AttachmentController
 
     /** Formulaire multipart, champ « file ». */
     #[Route(methods: ['POST'])]
-    public function add(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function add(int $id, #[MapUploadedFile] UploadedFile $file, #[CurrentUser] ?User $user): JsonResponse
     {
         [$booking, $access] = $this->opener->open($id, $user);
         if (!$this->rules->canAttach($user, $access, $booking)) {
             throw new ApiProblem(403, 'norights');
-        }
-        $file = $request->files->get('file');
-        if (!$file instanceof UploadedFile) {
-            throw new ApiProblem(400, 'Erreur, aucun fichier transmis');
         }
 
         return new JsonResponse(['id' => $this->attachments->add($booking, $file)->id()], 201);

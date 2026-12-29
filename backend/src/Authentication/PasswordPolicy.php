@@ -10,6 +10,8 @@ use App\Shared\Api\ApiProblem;
 /** Exigences sur les mots de passe, réglées dans l'administration. */
 final readonly class PasswordPolicy
 {
+    public const REFUSAL = 'Le mot de passe ne remplit pas toutes les conditions ci-dessous';
+
     private const COMMON_PASSWORDS_FILE = __DIR__.'/../../../include/most_used_passwords.txt';
     private const GRR_PASSWORDS = [
         'devome', 'grr', 'mygrr', 'grradmin', 'grradmin123', 'grr123', 'admin', 'admin123',
@@ -34,7 +36,7 @@ final readonly class PasswordPolicy
     public function check(#[\SensitiveParameter] string $password): void
     {
         if (!$this->accepts($password)) {
-            throw new ApiProblem(422, 'Le mot de passe ne remplit pas toutes les conditions ci-dessous');
+            throw new ApiProblem(422, self::REFUSAL);
         }
     }
 

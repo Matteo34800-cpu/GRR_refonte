@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Account\Api;
 
-use App\Access\UserAccessLoader;
+use App\Access\UserAccess;
 use App\Account\AccountEditor;
 use App\Account\AccountRights;
 use App\Authentication\PasswordPolicy;
@@ -22,18 +22,20 @@ use App\Resource\Site;
 use App\Settings\Settings;
 use App\Settings\Theme;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\Preferences;
 use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Le compte de la personne connectée. */
 #[Route('/api/account')]
+#[IsGranted('IS_AUTHENTICATED')]
 final readonly class AccountController
 {
     public function __construct(private AccountRights $rights, private AccountEditor $editor, private Settings $settings)
@@ -41,10 +43,8 @@ final readonly class AccountController
     }
 
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] ?User $user, PasswordPolicy $policy, UserAccessLoader $accessLoader, AreaRepository $areas, RoomRepository $rooms, EntityManagerInterface $entityManager): JsonResponse
+    public function show(#[CurrentUser] User $user, PasswordPolicy $policy, UserAccess $access, AreaRepository $areas, RoomRepository $rooms, EntityManagerInterface $entityManager): JsonResponse
     {
-        $user = self::signedIn($user);
-        $access = $accessLoader->load($user);
         $preferences = $user->preferences();
         $isMultisite = $this->settings->bool('module_multisite');
         $room = static fn (Room $room): array => ['id' => $room->id(), 'name' => $room->name()];
@@ -94,20 +94,16 @@ final readonly class AccountController
     }
 
     #[Route(methods: ['PUT'])]
-    public function update(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function update(#[MapRequestPayload] Profile $profile, #[CurrentUser] User $user): JsonResponse
     {
-        $user = self::signedIn($user);
-        $payload = Payload::of($request);
-        $preferences = $payload->child('preferences');
-        $this->editor->rename($user, $payload->string('lastName'), $payload->string('firstName'));
-        $this->editor->changeEmail($user, $payload->string('email'));
-        $this->editor->changePhones($user, $payload->string('mobilePhone'), $payload->string('landlinePhone'));
-        if (null !== $preferences) {
-            $this->editor->prefer($user, Preferences::fromPayload($preferences));
+        $this->editor->rename($user, $profile->lastName, $profile->firstName);
+        $this->editor->changeEmail($user, $profile->email);
+        $this->editor->changePhones($user, $profile->mobilePhone, $profile->landlinePhone);
+        if (null !== $profile->preferences) {
+            $this->editor->prefer($user, $profile->preferences);
         }
-        $password = $payload->child('password');
-        if (null !== $password) {
-            $this->editor->changePassword($user, $password->password('current'), $password->password('new'));
+        if (null !== $profile->password) {
+            $this->editor->changePassword($user, $profile->password->current, $profile->password->new);
         }
         $this->editor->save();
 
@@ -115,10 +111,9 @@ final readonly class AccountController
     }
 
     #[Route('/password', methods: ['PUT'])]
-    public function changePassword(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function changePassword(#[MapRequestPayload] PasswordChange $password, #[CurrentUser] User $user): JsonResponse
     {
-        $payload = Payload::of($request);
-        $this->editor->changePassword(self::signedIn($user), $payload->password('current'), $payload->password('new'));
+        $this->editor->changePassword($user, $password->current, $password->new);
         $this->editor->save();
 
         return new JsonResponse(null, 204);
@@ -126,9 +121,9 @@ final readonly class AccountController
 
     /** Revient aux choix de l'administrateur. */
     #[Route('/preferences', methods: ['DELETE'])]
-    public function resetPreferences(#[CurrentUser] ?User $user): JsonResponse
+    public function resetPreferences(#[CurrentUser] User $user): JsonResponse
     {
-        $this->editor->prefer(self::signedIn($user), new Preferences());
+        $this->editor->prefer($user, new Preferences());
         $this->editor->save();
 
         return new JsonResponse(null, 204);
@@ -136,9 +131,8 @@ final readonly class AccountController
 
     /** Réservations dont la personne est bénéficiaire, y compris supprimées ; seulement en cours et à venir, sauf si « all » est présent. */
     #[Route('/bookings', methods: ['GET'])]
-    public function bookings(Request $request, #[CurrentUser] ?User $user, BookingRepository $bookings, BookingTypeRepository $types, BookingTime $time, ClockInterface $clock): JsonResponse
+    public function bookings(Request $request, #[CurrentUser] User $user, BookingRepository $bookings, BookingTypeRepository $types, BookingTime $time, ClockInterface $clock): JsonResponse
     {
-        $user = self::signedIn($user);
         $this->denyUnlessOpen('allow_my_reservations');
         $now = $clock->now()->getTimestamp();
 
@@ -169,17 +163,11 @@ final readonly class AccountController
     }
 
     #[Route('/connections', methods: ['GET'])]
-    public function connections(#[CurrentUser] ?User $user, SessionLog $log): JsonResponse
+    public function connections(#[CurrentUser] User $user, SessionLog $log): JsonResponse
     {
-        $user = self::signedIn($user);
         $this->denyUnlessOpen('allow_my_connections');
 
         return new JsonResponse($log->sessionsOf($user));
-    }
-
-    private static function signedIn(?User $user): User
-    {
-        return $user ?? throw new ApiProblem(401, 'norights');
     }
 
     private function denyUnlessOpen(string $setting): void

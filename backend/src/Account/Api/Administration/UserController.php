@@ -16,13 +16,12 @@ use App\Mail\MailQueue;
 use App\Mail\MailTemplates;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use App\User\UserDetails;
 use App\User\UserRepository;
 use App\User\UserVoter;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -89,14 +88,11 @@ final readonly class UserController
         ]);
     }
 
-    /** « sendsMail » : envoyer son identifiant et son mot de passe à la personne. */
     #[Route(methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] User $manager, MailTemplates $templates, MailQueue $mails, Locales $locales, TranslatorInterface $translator): JsonResponse
+    public function create(#[MapRequestPayload] UserDetails $details, #[MapRequestPayload] AccountForm $form, #[CurrentUser] User $manager, MailTemplates $templates, MailQueue $mails, Locales $locales, TranslatorInterface $translator): JsonResponse
     {
-        $payload = Payload::of($request);
-        $details = UserDetails::fromPayload($payload);
-        $created = $this->accounts->create($payload->string('login'), $details, $payload->ints('groups'), $this->hash($payload, $details), $manager);
-        if ($payload->bool('sendsMail') && '' !== $details->email) {
+        $created = $this->accounts->create($form->login, $details, array_values(array_unique($form->groups)), $this->hash($form, $details), $manager);
+        if ($form->sendsMail && '' !== $details->email) {
             $locale = $locales->orDefault($details->preferences->locale);
             $message = $templates->fill('creationcompte', $locale, [
                 'identifiant' => $created->getUserIdentifier(),
@@ -105,7 +101,7 @@ final readonly class UserController
                 'formnom' => $created->lastName(),
                 'formprenom' => $created->firstName(),
                 'formemail' => $created->email(),
-                'motdepasse' => $details->isLocal ? $payload->password() : $translator->trans('mail_compte_mdp_externe', locale: $locale),
+                'motdepasse' => $details->isLocal ? $form->password : $translator->trans('mail_compte_mdp_externe', locale: $locale),
             ]);
             if (null !== $message) {
                 $mails->add($message, [$created->email()]);
@@ -117,12 +113,10 @@ final readonly class UserController
 
     #[Route('/{login:user}', methods: ['PUT'])]
     #[IsGranted(UserVoter::MANAGE, 'user')]
-    public function update(User $user, Request $request, #[CurrentUser] User $manager): JsonResponse
+    public function update(User $user, #[MapRequestPayload] UserDetails $details, #[MapRequestPayload] AccountForm $form, #[CurrentUser] User $manager): JsonResponse
     {
-        $payload = Payload::of($request);
-        $details = UserDetails::fromPayload($payload);
-        $this->accounts->update($user, $details, $payload->ints('groups'), $this->hash($payload, $details), $manager);
-        if ($payload->bool('resetsTwoFactor')) {
+        $this->accounts->update($user, $details, array_values(array_unique($form->groups)), $this->hash($form, $details), $manager);
+        if ($form->resetsTwoFactor) {
             $this->accounts->resetTwoFactor($user);
         }
 
@@ -143,17 +137,15 @@ final readonly class UserController
 
     /** Les comptes sur lesquels cette personne n'a pas la main, dont le sien, sont ignorés. */
     #[Route('/bulk', methods: ['POST'], priority: 1)]
-    public function bulk(Request $request, #[CurrentUser] User $manager): JsonResponse
+    public function bulk(#[MapRequestPayload] BulkChange $change, #[CurrentUser] User $manager): JsonResponse
     {
-        $payload = Payload::of($request);
-        $apply = match ($payload->string('action')) {
-            'activate' => fn (User $chosen) => $this->accounts->activate($chosen, true),
-            'deactivate' => fn (User $chosen) => $this->accounts->activate($chosen, false),
-            'delete' => $this->accounts->remove(...),
-            default => throw new ApiProblem(400, 'invalid_parameters'),
+        $apply = match ($change->action) {
+            BulkAction::Activate => fn (User $chosen) => $this->accounts->activate($chosen, true),
+            BulkAction::Deactivate => fn (User $chosen) => $this->accounts->activate($chosen, false),
+            BulkAction::Delete => $this->accounts->remove(...),
         };
         $chosen = array_filter(
-            $this->users->findBy(['login' => $payload->strings('logins')]),
+            $this->users->findBy(['login' => $change->logins]),
             static fn (User $candidate): bool => $candidate !== $manager && $manager->canManage($candidate),
         );
         array_walk($chosen, static fn (User $candidate) => $apply($candidate));
@@ -162,15 +154,14 @@ final readonly class UserController
     }
 
     /** Nul si aucun mot de passe n'est saisi, ou s'il est vérifié ailleurs. */
-    private function hash(Payload $payload, UserDetails $details): ?string
+    private function hash(AccountForm $form, UserDetails $details): ?string
     {
-        $password = $payload->password();
-        if ('' === $password || !$details->isLocal) {
+        if ('' === $form->password || !$details->isLocal) {
             return null;
         }
-        $this->passwords->check($password);
+        $this->passwords->check($form->password);
 
-        return $this->hashers->getPasswordHasher(User::class)->hash($password);
+        return $this->hashers->getPasswordHasher(User::class)->hash($form->password);
     }
 
     /** @return array{details: array<string, mixed>} */

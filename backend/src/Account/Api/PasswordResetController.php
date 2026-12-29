@@ -8,11 +8,10 @@ use App\Account\PasswordReset;
 use App\Authentication\PasswordPolicy;
 use App\Localization\Locales;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\Shared\Captcha\Captcha;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 /** Mot de passe oublié : demande du lien, puis choix du nouveau mot de passe avec le jeton qu'il contient. */
@@ -37,33 +36,28 @@ final readonly class PasswordResetController
     }
 
     #[Route(methods: ['POST'])]
-    public function request(Request $request, Captcha $captcha, Locales $locales): JsonResponse
+    public function request(#[MapRequestPayload] ResetRequest $request, Captcha $captcha, Locales $locales): JsonResponse
     {
         $this->denyUnlessEnabled();
-        $payload = Payload::of($request);
-        if ($this->reset->needsCaptcha() && !$captcha->isSolvedBy($payload->string('captcha'))) {
+        if ($this->reset->needsCaptcha() && !$captcha->isSolvedBy($request->captcha)) {
             throw new ApiProblem(422, 'captcha_incorrect');
         }
-        $this->reset->sendLink($payload->string('loginOrEmail'), $locales->orDefault($payload->string('locale')));
+        $this->reset->sendLink($request->loginOrEmail, $locales->orDefault($request->locale));
 
         return new JsonResponse(null, 204);
     }
 
     /** Le jeton n'est pas dans l'adresse, que les serveurs gardent dans leurs journaux. */
     #[Route('/account', methods: ['POST'])]
-    public function account(Request $request): JsonResponse
+    public function account(#[MapRequestPayload] ResetToken $link): JsonResponse
     {
-        return new JsonResponse(['login' => $this->userOf(Payload::of($request))->getUserIdentifier()]);
+        return new JsonResponse(['login' => $this->userOf($link)->getUserIdentifier()]);
     }
 
     #[Route('/password', methods: ['POST'])]
-    public function changePassword(Request $request): JsonResponse
+    public function changePassword(#[MapRequestPayload] ResetToken $link, #[MapRequestPayload] ResetPassword $chosen): JsonResponse
     {
-        $payload = Payload::of($request);
-        $user = $this->userOf($payload);
-        $password = $payload->password();
-        $this->policy->check($password);
-        $this->reset->changePassword($user, $password);
+        $this->reset->changePassword($this->userOf($link), $chosen->password);
 
         return new JsonResponse(null, 204);
     }
@@ -75,10 +69,10 @@ final readonly class PasswordResetController
         }
     }
 
-    private function userOf(Payload $payload): User
+    private function userOf(ResetToken $link): User
     {
         $this->denyUnlessEnabled();
 
-        return $this->reset->userOf($payload->string('token')) ?? throw new ApiProblem(404, 'reinit_mdp_lien_invalide');
+        return $this->reset->userOf($link->token) ?? throw new ApiProblem(404, 'reinit_mdp_lien_invalide');
     }
 }

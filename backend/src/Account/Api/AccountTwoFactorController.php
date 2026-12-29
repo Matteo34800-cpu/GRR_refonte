@@ -5,20 +5,23 @@ declare(strict_types=1);
 namespace App\Account\Api;
 
 use App\Authentication\TwoFactor\CodeRequests;
+use App\Authentication\TwoFactor\ReceivedCode;
 use App\Authentication\TwoFactor\TrustedDevices;
 use App\Authentication\TwoFactor\TwoFactor;
 use App\Authentication\TwoFactor\TwoFactorMode;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Chacun active la double authentification après avoir prouvé qu'il reçoit bien les codes. */
 #[Route('/api/account/two-factor')]
+#[IsGranted('IS_AUTHENTICATED')]
 final readonly class AccountTwoFactorController
 {
     private const SESSION_KEY = 'two_factor_activation';
@@ -32,7 +35,7 @@ final readonly class AccountTwoFactorController
     }
 
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] ?User $user): JsonResponse
+    public function show(#[CurrentUser] User $user): JsonResponse
     {
         $user = $this->allowed($user);
 
@@ -50,7 +53,7 @@ final readonly class AccountTwoFactorController
     }
 
     #[Route('/code', methods: ['POST'])]
-    public function sendCode(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function sendCode(Request $request, #[CurrentUser] User $user): JsonResponse
     {
         $request->getSession()->set(self::SESSION_KEY, $this->codes->start($this->allowed($user)));
 
@@ -58,11 +61,11 @@ final readonly class AccountTwoFactorController
     }
 
     #[Route(methods: ['POST'])]
-    public function activate(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function activate(#[MapRequestPayload] ReceivedCode $received, Request $request, #[CurrentUser] User $user): JsonResponse
     {
         $user = $this->allowed($user);
         $key = $request->getSession()->get(self::SESSION_KEY);
-        if ($user !== $this->codes->verify(\is_string($key) ? $key : '', Payload::of($request)->string('code'), (string) $request->getClientIp())) {
+        if ($user !== $this->codes->verify(\is_string($key) ? $key : '', $received->code, (string) $request->getClientIp())) {
             throw new ApiProblem(410, 'double_auth_expire');
         }
         $request->getSession()->remove(self::SESSION_KEY);
@@ -73,7 +76,7 @@ final readonly class AccountTwoFactorController
     }
 
     #[Route(methods: ['DELETE'])]
-    public function deactivate(#[CurrentUser] ?User $user): JsonResponse
+    public function deactivate(#[CurrentUser] User $user): JsonResponse
     {
         $user = $this->allowed($user);
         if ($this->twoFactor->isMandatoryFor($user)) {
@@ -87,16 +90,16 @@ final readonly class AccountTwoFactorController
     }
 
     #[Route('/devices', methods: ['DELETE'])]
-    public function forgetDevices(#[CurrentUser] ?User $user): JsonResponse
+    public function forgetDevices(#[CurrentUser] User $user): JsonResponse
     {
         $this->devices->forget($this->allowed($user));
 
         return new JsonResponse(null, 204);
     }
 
-    private function allowed(?User $user): User
+    private function allowed(User $user): User
     {
-        if (null === $user || TwoFactorMode::Off === $this->twoFactor->mode()) {
+        if (TwoFactorMode::Off === $this->twoFactor->mode()) {
             throw new ApiProblem(403, 'norights');
         }
 

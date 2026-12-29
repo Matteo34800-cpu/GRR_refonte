@@ -9,12 +9,11 @@ use App\Account\AccountRequests;
 use App\Administration\AdminPage;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use App\User\UserStatus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -25,9 +24,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AdminPage::AccountRequests->value)]
 final readonly class AccountRequestAdministrationController
 {
-    /** Une demande ne peut pas donner un compte de gestionnaire. */
-    private const STATUSES = [UserStatus::Visitor, UserStatus::User];
-
     public function __construct(private AccountRequests $requests, private EntityManagerInterface $entityManager, private Settings $settings)
     {
     }
@@ -51,14 +47,9 @@ final readonly class AccountRequestAdministrationController
     }
 
     #[Route('/{id}/accept', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function accept(int $id, Request $request, #[CurrentUser] User $manager): JsonResponse
+    public function accept(int $id, #[MapRequestPayload] RequestAcceptance $acceptance, #[CurrentUser] User $manager): JsonResponse
     {
-        $payload = Payload::of($request);
-        $status = UserStatus::tryFrom($payload->string('status'));
-        if (!\in_array($status, self::STATUSES, true)) {
-            throw new ApiProblem(422, 'erreur_choix_statut');
-        }
-        $this->requests->accept($this->find($id), $payload->string('login'), $status, $manager);
+        $this->requests->accept($this->find($id), $acceptance->login, $acceptance->status, $manager);
 
         return new JsonResponse(null, 204);
     }
