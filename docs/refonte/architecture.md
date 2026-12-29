@@ -112,3 +112,9 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Mot de passe trop faible | Renvoi vers le changement de mot de passe, contournable selon les pages | Toute l'API est fermée tant qu'il n'est pas changé |
 | Double authentification : méthodes ajoutées par des modules | Points d'accroche PHP | Code par mail seulement, en attendant le portage des modules |
 | Double authentification : secours | `$gc_double_auth_desactive` dans configperso.inc.php | `TWO_FACTOR_DISABLED=1` dans `.env.local` |
+| Tableau de bord : alerte « dossier d'installation » | Affichée tant que `installation/` existe | Supprimée : ce dossier n'est plus accessible par le web |
+| Tableau de bord : journal des mails | Annoncé « désactivé » alors que tous les envois sont notés | Message supprimé |
+| Tableau de bord : réservations à modérer | Toujours vide pour un administrateur de domaine ou de site | Celles des ressources qu'il gère |
+| Tableau de bord : nouvelles et version | Le site grr.devome.com est interrogé à chaque affichage et bloque la page | Réponse gardée une heure, chargée à part |
+| Menu de l'administration | Pas de lien vers le tableau de bord pour un gestionnaire d'utilisateurs, qui y a pourtant accès | Lien affiché |
+| Mode démonstration | Quelques actions seulement sont bridées | Rien ne peut être modifié dans l'administration ni dans les comptes |
