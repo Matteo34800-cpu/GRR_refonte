@@ -1,5 +1,9 @@
-// Le frontend est compilé à côté de index.php : on n'enlève que les fichiers de la compilation précédente.
-import { rmSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// Le frontend est compilé à côté des fichiers de Symfony : on n'enlève que ceux de la compilation précédente.
+import { readdirSync, rmSync } from 'node:fs';
 
-rmSync(fileURLToPath(new URL('../../backend/public/assets', import.meta.url)), { recursive: true, force: true });
+const target = new URL('../../backend/public/', import.meta.url);
+const KEPT = ['.htaccess', 'index.php', 'bundles'];
+
+for (const name of readdirSync(target).filter((file) => !KEPT.includes(file))) {
+  rmSync(new URL(name, target), { recursive: true, force: true });
+}

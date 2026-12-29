@@ -29,7 +29,7 @@ export function InstallationFrame({ installation, step, children }: { installati
         <ul className="navbar-nav ml-auto">
           <li className="nav-item">
             <span className="nav-link" title={t('langue_titre')}>
-              <img src={`/legacy/images/drapeaux/${locale}_dp.png`} alt="" width="20" height="13" /> {locales.find(({ code }) => code === locale)?.name}
+              <img src={`/images/flags/${locale}.png`} alt="" width="20" height="13" /> {locales.find(({ code }) => code === locale)?.name}
             </span>
           </li>
           <li className="nav-item">

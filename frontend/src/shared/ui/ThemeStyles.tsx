@@ -1,9 +1,9 @@
 import { useLocation } from 'react-router';
 
-const BOOTSTRAP = 'jslib/bootstrap/css/bootstrap.min.css';
-const FONT_AWESOME = 'jslib/fontawesome-free/css/all.min.css';
-const DEFAULT_THEME = 'css/themes/default/css/style.css';
-const ADMINISTRATION = [FONT_AWESOME, 'jslib/toastr/toastr.min.css', 'jslib/summernote/summernote-lite.min.css', 'css/adminlte/adminlte.min.css'];
+const BOOTSTRAP = '/libraries/bootstrap.min.css';
+const FONT_AWESOME = '/libraries/fontawesome-free/css/all.min.css';
+const DEFAULT_THEME = '/styles/themes/default.css';
+const ADMINISTRATION = [FONT_AWESOME, '/libraries/toastr.min.css', '/libraries/summernote/summernote-lite.min.css', '/libraries/adminlte.min.css'];
 
 /** L'administration a son propre habillage : on y entre et on en sort par un chargement complet de la page. */
 export const isAdministration = (pathname: string) => /^\/admin(\/|$)/.test(pathname);
@@ -20,18 +20,16 @@ interface Props {
  */
 function sheetsFor(pathname: string, { theme, customColors, customCss }: Props): string[] {
   return [
-    ...(pathname === '/login' ? [] : [legacy(BOOTSTRAP)]),
-    legacy(DEFAULT_THEME),
-    ...(theme === 'default' ? [] : [legacy(`css/themes/${theme}/css/style.css`)]),
-    legacy('css/grr-header.css'),
+    ...(pathname === '/login' ? [] : [BOOTSTRAP]),
+    DEFAULT_THEME,
+    ...(theme === 'default' ? [] : [`/styles/themes/${theme}.css`]),
+    '/styles/header.css',
     ...(theme === 'perso' && customColors ? [customColors] : []),
-    legacy('jslib/select2/css/select2.min.css'),
-    legacy(FONT_AWESOME),
+    '/libraries/select2.min.css',
+    FONT_AWESOME,
     ...(customCss ? [customCss] : []),
   ];
 }
-
-const legacy = (path: string) => `/legacy/${path}`;
 
 export function ThemeStyles(props: Props) {
   const { pathname } = useLocation();
@@ -39,14 +37,14 @@ export function ThemeStyles(props: Props) {
 }
 
 export function AdministrationStyles() {
-  return <Sheets paths={ADMINISTRATION.map(legacy)} />;
+  return <Sheets paths={ADMINISTRATION} />;
 }
 
 /** Habillage de base, avant de connaître le thème choisi. */
 export function DefaultStyles() {
-  return <Sheets paths={[legacy(DEFAULT_THEME)]} />;
+  return <Sheets paths={[DEFAULT_THEME]} />;
 }
 
 function Sheets({ paths }: { paths: string[] }) {
-  return paths.map((sheet) => <link key={sheet} rel="stylesheet" href={sheet} precedence="legacy" />);
+  return paths.map((sheet) => <link key={sheet} rel="stylesheet" href={sheet} precedence="grr" />);
 }

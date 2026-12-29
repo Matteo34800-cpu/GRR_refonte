@@ -3,9 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "assets": "node scripts/sync-legacy-assets.mjs",
-    "dev": "npm run assets && vite",
-    "build": "npm run assets && tsc --noEmit && node scripts/clean-build.mjs && vite build",
+    "dev": "vite",
+    "build": "tsc --noEmit && node scripts/clean-build.mjs && vite build",
     "lint": "tsc --noEmit && eslint src",
     "test": "vitest run"
   },

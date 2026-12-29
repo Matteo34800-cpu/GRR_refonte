@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-/** Feuilles de style proposées. La valeur est le nom du dossier dans css/themes. */
+/** Feuilles de style proposées. La valeur est le nom du fichier dans frontend/public/styles/themes. */
 enum Theme: string
 {
     case Standard = 'default';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const ACE = '/legacy/jslib/ace-editor';
+const ACE = '/libraries/ace-editor';
 
 /** Ce que l'on utilise de l'éditeur Ace, fourni avec GRR. */
 interface Ace {

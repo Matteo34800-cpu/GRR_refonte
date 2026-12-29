@@ -62,4 +62,4 @@ export const isValid = (row: CheckedRow) => Object.keys(row.errors).length === 0
 
 export const formatName = (format: string, t: (key: string) => string) => FORMAT_NAMES[format] ?? t(`admin_import_format_${format}`);
 
-export const exampleUrl = ({ type, format }: ImportFormat) => `/legacy/admin/ressources/import-${type}${format === GRR_FORMAT ? '' : `-${format}`}.csv`;
+export const exampleUrl = ({ type, format }: ImportFormat) => `/import-examples/${type}${format === GRR_FORMAT ? '' : `-${format}`}.csv`;
