@@ -46,6 +46,17 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         return $users;
     }
 
+    public function hasDuplicateEmails(): bool
+    {
+        return [] !== $this->createQueryBuilder('user')
+            ->select('user.email')
+            ->where("user.email != ''")
+            ->groupBy('user.email')
+            ->having('COUNT(user.login) > 1')
+            ->setMaxResults(1)
+            ->getQuery()->getArrayResult();
+    }
+
     /** @return list<string> adresses des comptes actifs qui ont ce statut */
     public function emailsOf(UserStatus $status): array
     {

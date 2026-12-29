@@ -66,6 +66,12 @@ final readonly class Attachments
         $this->entityManager->flush();
     }
 
+    /** @param list<int> $bookingIds */
+    public function removeOf(array $bookingIds): void
+    {
+        array_map($this->remove(...), $this->entityManager->getRepository(Attachment::class)->findBy(['bookingId' => $bookingIds]));
+    }
+
     /** @param list<int> $roomIds */
     public function removeAllOf(array $roomIds): void
     {

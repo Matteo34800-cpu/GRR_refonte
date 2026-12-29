@@ -27,6 +27,12 @@ final readonly class Locales
         return isset(self::NAMES[$locale]);
     }
 
+    /** @return non-empty-list<string> */
+    public static function codes(): array
+    {
+        return array_keys(self::NAMES);
+    }
+
     /** Langue demandée si elle existe, sinon celle du site. */
     public function orDefault(string $locale): string
     {

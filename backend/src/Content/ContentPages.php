@@ -31,6 +31,12 @@ final readonly class ContentPages
         return $page ? ['title' => StoredText::decode($page['titre']), 'html' => $this->htmlSanitizer->sanitize($page['valeur'])] : null;
     }
 
+    /** Change le contenu d'une page fournie avec GRR. */
+    public function write(string $name, string $html): void
+    {
+        $this->connection->update($this->tables->name('page'), ['valeur' => $html], ['nom' => $name]);
+    }
+
     /** @return list<array{label: string, url: string, opensNewTab: bool}> */
     public function links(LinkPlace $place, AccessLevel $level): array
     {

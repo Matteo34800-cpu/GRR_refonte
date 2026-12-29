@@ -24,6 +24,17 @@ final readonly class Payload
         }
     }
 
+    public function has(string $key): bool
+    {
+        return \array_key_exists($key, $this->values);
+    }
+
+    /** Valeur dont le type reste à vérifier. */
+    public function raw(string $key): mixed
+    {
+        return $this->values[$key] ?? null;
+    }
+
     public function string(string $key, string $default = ''): string
     {
         $value = $this->values[$key] ?? $default;
