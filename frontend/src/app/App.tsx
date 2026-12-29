@@ -18,7 +18,7 @@ function ConfiguredApp() {
   return (
     <I18nProvider defaultLocale={user?.locale ?? config.defaultLocale} available={config.locales.map(({ code }) => code)}>
       <title>{`GRR - ${config.company}`}</title>
-      <ThemeStyles theme={user?.theme ?? config.theme} />
+      <ThemeStyles theme={user?.theme ?? config.theme} customColors={config.customColors} customCss={config.customCss} />
       <RouterProvider router={router} />
     </I18nProvider>
   );

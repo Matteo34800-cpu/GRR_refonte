@@ -9,6 +9,7 @@ use App\Account\PasswordReset;
 use App\Content\ContentPages;
 use App\Content\LinkPlace;
 use App\Localization\Locales;
+use App\Settings\CustomStyles;
 use App\Settings\PublicImage;
 use App\Settings\PublicImages;
 use App\Settings\Settings;
@@ -26,6 +27,7 @@ final readonly class ConfigController
         private HtmlSanitizerInterface $htmlSanitizer,
         private ContentPages $pages,
         private PasswordReset $passwordReset,
+        private CustomStyles $styles,
     ) {
     }
 
@@ -41,6 +43,8 @@ final readonly class ConfigController
             'logo' => $this->images->path(PublicImage::Logo) ? '/api/images/logo' : null,
             'loginImage' => $this->images->path(PublicImage::Login) ? '/api/images/login' : null,
             'theme' => $this->settings->string('default_css', 'default') ?: 'default',
+            'customColors' => '' === $this->styles->colorSheet() ? null : '/api/styles/colors.css?'.$this->styles->version(),
+            'customCss' => '' === $this->styles->css() ? null : '/api/styles/custom.css?'.$this->styles->version(),
             'loginTemplate' => 2 === $this->settings->int('login_template') ? 2 : 1,
             'loginShowsLogo' => $this->settings->bool('login_logo'),
             'loginShowsCompany' => $this->settings->bool('login_nom'),

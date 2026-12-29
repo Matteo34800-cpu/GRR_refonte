@@ -46,7 +46,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 ## Administration
 - [x] Cadre, menu, recherche et tableau de bord
 - [x] Réglages : général, connexion, comptes, réservations et recherche
-- [ ] Couleurs, pages et conditions d'utilisation
+- [x] Couleurs, pages et conditions d'utilisation
 - [x] Sites, domaines et ressources
 - [x] Types de réservation et champs additionnels
 - [x] Groupes et droits d'accès

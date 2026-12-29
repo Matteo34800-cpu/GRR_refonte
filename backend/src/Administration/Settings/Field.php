@@ -71,6 +71,19 @@ final readonly class Field
         );
     }
 
+    /** Couleur « #RRVVBB ». Celles à trois chiffres sont développées : les navigateurs ne proposent pas les autres. */
+    public static function color(string $default): self
+    {
+        $normalize = static fn (string $color): ?string => 1 === preg_match('/^#([0-9a-f]{3}){1,2}$/i', $color)
+            ? (4 === \strlen($color) ? (string) preg_replace('/[0-9a-f]/i', '$0$0', $color) : $color)
+            : null;
+
+        return new self(
+            static fn (?string $stored): string => $normalize($stored ?? '') ?? $default,
+            static fn (mixed $value): ?string => \is_string($value) ? $normalize(trim($value)) : null,
+        );
+    }
+
     /** Texte mis en forme : nettoyé à l'affichage. */
     public static function html(): self
     {

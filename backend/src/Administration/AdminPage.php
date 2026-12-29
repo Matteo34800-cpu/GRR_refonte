@@ -46,8 +46,8 @@ enum AdminPage: string
     case MailTemplates = 'admin_mails';
     case MailLog = 'admin_view_emails';
     case Colors = 'admin_couleurs';
-    case ContentPages = 'admin_page';
-    case LegalNotice = 'admin_cgu';
+    case CustomLinks = 'admin_page';
+    case Terms = 'admin_cgu';
     case LoginSettings = 'admin_page_connexion';
     case Ldap = 'admin_config_ldap';
     case SingleSignOn = 'admin_config_sso';
