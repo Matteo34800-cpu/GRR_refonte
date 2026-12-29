@@ -54,9 +54,8 @@ services:
         arguments:
             $isEnabled: '%env(bool:GRR_WEBSITE_ENABLED)%'
 
-    App\Maintenance\ServerInformation:
+    App\Installation\Requirements:
         arguments:
-            $isShown: '%env(bool:SERVER_INFORMATION_SHOWN)%'
             $folders:
                 - '%env(resolve:DOCUMENTS_DIR)%'
                 - '%env(resolve:ROOM_PICTURES_DIR)%'
@@ -64,6 +63,10 @@ services:
                 - '%env(resolve:CUSTOM_CSS_DIR)%'
                 - '%kernel.cache_dir%'
                 - '%kernel.logs_dir%'
+
+    App\Maintenance\ServerInformation:
+        arguments:
+            $isShown: '%env(bool:SERVER_INFORMATION_SHOWN)%'
             # Réglages du serveur montrés à l'administrateur : jamais les mots de passe ni les clés
             $configuration:
                 TABLE_PREFIX: '%env(TABLE_PREFIX)%'

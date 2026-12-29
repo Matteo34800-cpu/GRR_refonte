@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Demo;
 
+use App\Installation\NewSite;
+use App\Installation\Schema;
 use App\Shared\Database\Tables;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -14,11 +16,13 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 final class InstallDemoCommand extends Command
 {
     private const DEMO_PASSWORD = 'Demo-1234';
-    private const SETTINGS_FILE = __DIR__.'/../../../include/misc.inc.php';
+    // Les mails sont bloqués par défaut : aucun message ne part d'une base de démonstration
+    private const SETTINGS = ['langues_dispo' => 'fr-fr;en-gb;es-es', 'legend' => '0', 'legend_icones' => '0'];
 
     public function __construct(
         private readonly Connection $connection,
         private readonly Tables $tables,
+        private readonly Schema $schema,
         private readonly string $tablePrefix,
     ) {
         parent::__construct();
@@ -33,40 +37,13 @@ final class InstallDemoCommand extends Command
             return Command::SUCCESS;
         }
 
-        InstallationScript::run($this->connection, $this->tablePrefix, [
-            'VariableInstal01' => 'GRR démo',
-            'VariableInstal02' => 'http://localhost:8100/',
-            'VariableInstal03' => 'webmestre@example.test',
-            'VariableInstal04' => 'support@example.test',
-            'VariableInstal05' => password_hash(self::DEMO_PASSWORD, \PASSWORD_DEFAULT),
-            'VariableInstal06' => 'admin@example.test',
-            'VariableInstal07' => '5.0.0a',
-            'VariableInstal08' => 'fr-fr',
-        ]);
-        $this->insertDefaultSettings();
+        $site = new NewSite('fr-fr', self::DEMO_PASSWORD, 'admin@example.test', 'GRR démo', 'http://localhost:8100/', 'webmestre@example.test', 'support@example.test', 'Europe/Paris');
+        $this->schema->createTables($this->connection, $this->tablePrefix, $site);
+        $this->schema->insertSettings($this->connection, $this->tablePrefix, $site, self::SETTINGS);
         $this->insertDemoData();
         $io->success(\sprintf('Base créée. Comptes : ADMINISTRATEUR, ALICE et VISITEUR, mot de passe « %s ».', self::DEMO_PASSWORD));
 
         return Command::SUCCESS;
-    }
-
-    private function insertDefaultSettings(): void
-    {
-        /** @var array<string, scalar> $defaults */
-        $defaults = (static function (): array {
-            include self::SETTINGS_FILE;
-
-            return $gm_liste_settings ?? [];
-        })();
-        $settings = [...$defaults, 'fuseau_horaire' => 'Europe/Paris', 'langues_dispo' => 'fr-fr;en-gb;es-es', 'legend' => '0', 'legend_icones' => '0'];
-        // L'ancienne version bloque l'envoi de mails : aucun message ne doit partir d'une base de démonstration
-        $settings['grr_mail_method'] = 'bloque';
-        foreach ($settings as $name => $value) {
-            $this->connection->executeStatement(
-                \sprintf('INSERT IGNORE INTO %s (NAME, VALUE) VALUES (?, ?)', $this->tables->name('setting')),
-                [$name, (string) $value],
-            );
-        }
     }
 
     private function insertDemoData(): void

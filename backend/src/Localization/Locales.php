@@ -44,6 +44,12 @@ final readonly class Locales
         return array_keys(self::NAMES);
     }
 
+    /** @return list<array{code: string, name: string}> toutes les langues dans lesquelles GRR est traduit */
+    public static function all(): array
+    {
+        return self::named(self::codes());
+    }
+
     /** Langue demandée si elle existe, sinon celle du site. */
     public function orDefault(string $locale): string
     {
@@ -63,6 +69,16 @@ final readonly class Locales
         $codes = preg_split('/[^a-z-]+/', $this->settings->string('langues_dispo'), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
         $codes = array_values(array_unique(array_filter([...$codes, $this->default()], self::exists(...))));
 
+        return self::named($codes);
+    }
+
+    /**
+     * @param list<string> $codes
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    private static function named(array $codes): array
+    {
         return array_map(static fn (string $code): array => ['code' => $code, 'name' => self::NAMES[$code]], $codes);
     }
 }

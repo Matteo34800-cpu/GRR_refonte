@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
@@ -14,10 +14,8 @@ import { useAdminMenu } from './menu';
 import { ADMIN_PAGES } from './pages';
 import { SubtitleSlot } from './Subtitle';
 import { ToastProvider } from './toast';
+import { useAdminBody } from './useAdminBody';
 
-const BODY_CLASSES = ['sidebar-mini', 'layout-fixed'];
-/** En dessous, le menu recouvre la page au lieu de la décaler. */
-const NARROW_SCREEN = 992;
 const DEFAULT_PAGE = 'admin_accueil';
 
 /** Cadre de l'administration : bandeau, menu et page demandée par « ?p= ». */
@@ -32,15 +30,7 @@ export function AdminLayout() {
   const page = ADMIN_PAGES[name];
   const menuPage = page?.menuPage ?? name;
 
-  useEffect(() => {
-    document.body.classList.add(...BODY_CLASSES);
-    return () => document.body.classList.remove(...BODY_CLASSES);
-  }, []);
-  useEffect(() => {
-    const isNarrow = window.innerWidth < NARROW_SCREEN;
-    document.body.classList.toggle('sidebar-collapse', isNarrow !== isMenuToggled);
-    document.body.classList.toggle('sidebar-open', isNarrow && isMenuToggled);
-  }, [isMenuToggled]);
+  useAdminBody(isMenuToggled);
 
   return (
     <ToastProvider>

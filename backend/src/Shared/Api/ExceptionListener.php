@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shared\Api;
 
+use Doctrine\DBAL\Exception\ConnectionException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Validator\ConstraintViolationListInterface;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 /** Toutes les erreurs de l'API ont la même forme : {"error": "…", "params": {…}, "details": {…}}, avec des paramètres et des détails facultatifs. */
 #[AsEventListener]
@@ -30,10 +33,27 @@ final readonly class ExceptionListener
                 'params' => (object) $exception->params,
                 ...null !== $exception->details ? ['details' => $exception->details] : [],
             ], $exception->getStatusCode()));
+        } elseif ($exception instanceof HttpExceptionInterface && $exception->getPrevious() instanceof ValidationFailedException) {
+            $event->setResponse(self::refusedPayload($exception->getPrevious()->getViolations()));
         } elseif ($exception instanceof HttpExceptionInterface) {
             $event->setResponse(new JsonResponse(['error' => $exception->getMessage()], $exception->getStatusCode(), $exception->getHeaders()));
+        } elseif ($exception instanceof ConnectionException) {
+            $event->setResponse(new JsonResponse(['error' => 'database_unreachable'], 503));
         } elseif (!$this->debug) {
             $event->setResponse(new JsonResponse(['error' => 'Erreur interne.'], 500));
         }
+    }
+
+    /** Donnée du mauvais type, ou qui ne respecte pas une contrainte : le message de la contrainte est une clé de traduction. */
+    private static function refusedPayload(ConstraintViolationListInterface $violations): JsonResponse
+    {
+        foreach ($violations as $violation) {
+            if (null === $violation->getConstraint()) {
+                return new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], 400);
+            }
+        }
+        $first = $violations->get(0);
+
+        return new JsonResponse(['error' => $first->getMessage(), 'params' => (object) $first->getParameters()], 422);
     }
 }

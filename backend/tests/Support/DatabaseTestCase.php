@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
-use App\Demo\InstallationScript;
+use App\Installation\NewSite;
+use App\Installation\Schema;
 use App\Settings\Settings;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,7 +30,7 @@ abstract class DatabaseTestCase extends WebTestCase
         $this->client->disableReboot();
         $this->connection = static::getContainer()->get(Connection::class);
         if (!self::$schemaLoaded) {
-            InstallationScript::run($this->connection, 'grr', ['VariableInstal08' => 'fr-fr']);
+            (new Schema())->createTables($this->connection, 'grr', new NewSite('fr-fr', ''));
             self::$schemaLoaded = true;
         }
         $this->connection->beginTransaction();

@@ -22,6 +22,7 @@ services:
     working_dir: /app/backend
     environment: &database
       DATABASE_URL: mysql://grr:grr@db:3306/grr?serverVersion=10.11.2-MariaDB&charset=utf8mb4
+      TABLE_PREFIX: grr
       # Sans le mode débogage, Symfony ne relit pas tous ses fichiers à chaque requête, ce qui est lent depuis Windows
       APP_DEBUG: ${APP_DEBUG:-0}
     volumes:
