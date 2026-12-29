@@ -3,6 +3,7 @@ import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import { ModuleContent } from '../modules/ModuleContent';
 import { AboutGrr, LoginLinks, LoginMessages, PreviousPageLink } from './LoginParts';
+import { SingleSignOnButton } from './SingleSignOnButton';
 import { useLoginForm } from './useLoginForm';
 
 const labelCell = { textAlign: 'right', width: '40%', fontVariant: 'small-caps' } as const;
@@ -28,6 +29,21 @@ export function ClassicLoginPage() {
           <ModuleContent place="login-page" />
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 10 }} cellPadding={5}>
             <tbody>
+              {config.singleSignOn && (
+                <>
+                  <tr>
+                    <td colSpan={2}>
+                      <SingleSignOnButton />
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={2}>
+                      {t('connect_local')}
+                      {t('deux_points')}
+                    </td>
+                  </tr>
+                </>
+              )}
               <tr>
                 <td style={labelCell}>
                   <label htmlFor="login" style={labelText}>{t('login')}</label>

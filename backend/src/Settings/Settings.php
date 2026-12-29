@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Shared\Database\Tables;
+use App\Shared\Text\StoredText;
 use Doctrine\DBAL\Connection;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -29,6 +30,12 @@ final class Settings implements ResetInterface
     public function string(string $name, string $default = ''): string
     {
         return $this->all()[$name] ?? $default;
+    }
+
+    /** Texte saisi dans l'administration, enregistré échappé. */
+    public function text(string $name, string $default = ''): string
+    {
+        return StoredText::decode($this->string($name, $default));
     }
 
     public function int(string $name, int $default = 0): int
@@ -77,6 +84,12 @@ final class Settings implements ResetInterface
                 $this->write($name, $value);
             }
         });
+    }
+
+    /** @param array<string, string> $values textes non échappés, par nom */
+    public function writeTexts(array $values): void
+    {
+        $this->writeAll(array_map(StoredText::encode(...), $values));
     }
 
     /** Garde la valeur déjà enregistrée par une autre requête au même moment. */

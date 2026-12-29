@@ -103,6 +103,23 @@ final readonly class BookingPurge
         $this->remove($this->connection->fetchAllKeyValue("SELECT id, repeat_id FROM {$this->tables->name('entry')} WHERE supprimer = 1"));
     }
 
+    /**
+     * Réservations créées par ces personnes, ou pour elles.
+     *
+     * @param list<string> $logins
+     */
+    public function ofPeople(array $logins): int
+    {
+        $bookings = $this->connection->fetchAllKeyValue(
+            "SELECT id, repeat_id FROM {$this->tables->name('entry')} WHERE create_by IN (?) OR beneficiaire IN (?)",
+            [$logins, $logins],
+            [ArrayParameterType::STRING, ArrayParameterType::STRING],
+        );
+        $this->remove($bookings);
+
+        return \count($bookings);
+    }
+
     public function all(): void
     {
         $this->remove($this->connection->fetchAllKeyValue("SELECT id, repeat_id FROM {$this->tables->name('entry')}"));

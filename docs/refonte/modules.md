@@ -9,6 +9,7 @@ La classe implémente `App\Module\Module` et, selon ses besoins, une ou plusieur
 | `App\Module\ShowsContent` | Ajouter du contenu à un endroit de `App\Module\Place` | `hookLienConnexion1`, `2` et `3`, `hookEditRoom1`, `hookPlanning1` |
 | `App\Module\ObservesBookings` | Réagir aux réservations créées, modifiées, acceptées, refusées ou supprimées | `hookReservation` |
 | `App\Task\DailyTask` | Travailler une fois par jour | `hookTachesAuto` |
+| `App\Module\AcceptsPasswords` | Reconnaître un identifiant et un mot de passe, avant l'annuaire et la boîte aux lettres | `hookAuthentification` |
 | `App\Module\HasSettings` | Avoir une page de réglages, sans écrire de formulaire | `admin.php` du module |
 
 Le constructeur reçoit tous les services de Symfony et de GRR dont le module a besoin. Un module en erreur est noté dans le journal et n'empêche jamais de réserver.

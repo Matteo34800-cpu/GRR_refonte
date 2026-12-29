@@ -79,6 +79,9 @@
             "require": "7.4.*"
         }
     },
+    "suggest": {
+        "ext-ldap": "Connexion par un annuaire LDAP"
+    },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.4",

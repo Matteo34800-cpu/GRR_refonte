@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 import { forgetChosenLocale } from '../../shared/i18n/i18n';
 import type { CustomLink } from '../../shared/ui/CustomLinks';
+import { skipAutomaticSignOn } from './singleSignOn';
 import { showAnnouncementAgain } from '../content/closedAnnouncement';
 
 export interface CurrentUser {
@@ -18,6 +19,8 @@ export interface CurrentUser {
 export interface Session {
   user: CurrentUser | null;
   permissions: { administrate: boolean; search: boolean; requestBooking: boolean; twoFactor: boolean; myConnections: boolean; myBookings: boolean };
+  /** Lien de déconnexion, que l'adresse d'un portail peut remplacer. */
+  signOut: { isOffered: boolean; portalUrl: string | null };
   /** Liens ajoutés au bandeau par l'administrateur. */
   headerLinks: CustomLink[];
   hasAnnouncement: boolean;
@@ -62,6 +65,8 @@ function forgetPreviousSession(): void {
 
 /** Ferme la session et renvoie l'adresse à ouvrir ensuite. */
 export async function signOut(authenticationRequired: boolean): Promise<string> {
+  // Sinon, la connexion unique reconnecterait aussitôt
+  skipAutomaticSignOn();
   const { redirectUrl } = await api.post<{ redirectUrl: string | null }>('/logout');
   forgetChosenLocale();
   return redirectUrl ?? (authenticationRequired ? '/deconnexion' : '/');

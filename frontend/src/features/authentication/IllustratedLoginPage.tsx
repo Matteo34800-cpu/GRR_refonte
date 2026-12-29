@@ -4,6 +4,7 @@ import { useI18n } from '../../shared/i18n/i18n';
 import { ModuleContent } from '../modules/ModuleContent';
 import './illustrated-login.css';
 import { AboutGrr, LoginLinks, LoginMessages, PreviousPageLink } from './LoginParts';
+import { SingleSignOnButton } from './SingleSignOnButton';
 import { useLoginForm } from './useLoginForm';
 
 export function IllustratedLoginPage() {
@@ -26,6 +27,7 @@ export function IllustratedLoginPage() {
           {config.loginShowsCompany && <h4>{config.company}</h4>}
           <LoginMessages error={error} />
           <ModuleContent place="login-page" />
+          <SingleSignOnButton />
           <hr />
           <form onSubmit={onSubmit} style={{ marginTop: 24 }}>
             <p>

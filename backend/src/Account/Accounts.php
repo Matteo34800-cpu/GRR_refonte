@@ -65,6 +65,19 @@ final readonly class Accounts
         return $user;
     }
 
+    /** Compte d'une personne reconnue par un service extérieur, sans gestionnaire pour le créer. */
+    public function import(string $login, UserDetails $details): User
+    {
+        $user = new User($login);
+        $this->entityManager->wrapInTransaction(function () use ($user, $details): void {
+            $this->forgetLinks($user);
+            $user->configure($details);
+            $this->entityManager->persist($user);
+        });
+
+        return $user;
+    }
+
     /**
      * @param list<int> $groups
      * @param ?string   $passwordHash nul pour garder l'ancien

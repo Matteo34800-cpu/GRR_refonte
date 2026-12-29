@@ -8,6 +8,8 @@ use App\Access\AccessLevel;
 use App\Account\PasswordReset;
 use App\Content\ContentPages;
 use App\Content\LinkPlace;
+use App\ExternalLogin\SingleSignOn\SingleSignOn;
+use App\ExternalLogin\SingleSignOn\SsoKind;
 use App\Localization\Locales;
 use App\Settings\CustomStyles;
 use App\Settings\PublicImage;
@@ -28,6 +30,7 @@ final readonly class ConfigController
         private ContentPages $pages,
         private PasswordReset $passwordReset,
         private CustomStyles $styles,
+        private SingleSignOn $singleSignOn,
     ) {
     }
 
@@ -53,12 +56,21 @@ final readonly class ConfigController
             'accountRequestsEnabled' => $this->settings->bool('fct_crea_cpt'),
             'bookingRequestsEnabled' => $this->settings->bool('mail_etat_destinataire'),
             'bookingsOpenInPopup' => !$this->settings->bool('display_level_view_entry'),
+            'singleSignOn' => $this->singleSignOn(),
             'loginLinks' => $this->pages->links(LinkPlace::LoginPage, AccessLevel::Anonymous),
             'administratorContactUrl' => $this->administratorContactUrl(),
             'authenticationRequired' => $this->settings->bool('authentification_obli', true),
             'defaultLocale' => $this->locales->default(),
             'locales' => $this->locales->available(),
         ]);
+    }
+
+    /** @return ?array{label: string, isCas: bool, isOptional: bool} */
+    private function singleSignOn(): ?array
+    {
+        $kind = $this->singleSignOn->kind();
+
+        return null === $kind ? null : ['label' => $kind->label(), 'isCas' => SsoKind::Cas === $kind, 'isOptional' => $this->singleSignOn->isOptional()];
     }
 
     private function administratorContactUrl(): ?string

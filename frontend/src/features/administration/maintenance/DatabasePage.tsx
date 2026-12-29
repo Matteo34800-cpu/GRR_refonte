@@ -1,14 +1,17 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { Card } from '../form/Card';
+import { adminUrl, useAdminMenu } from '../menu';
 import { useToasts } from '../toast';
 import { CleaningBeforeDate, FullCleaning } from './CleaningForms';
 import { RestorationForm } from './RestorationForm';
 import { RestorationSteps, type CheckedBackup } from './RestorationSteps';
 
+const PURGE_PAGE = 'admin_purge_accounts';
 const BACKUP_URL = '/api/admin/backup';
 
 interface Database {
@@ -21,6 +24,7 @@ interface Database {
 export function DatabasePage() {
   const { t } = useI18n();
   const { data } = useSuspenseQuery({ queryKey: ['admin', 'maintenance'], queryFn: () => api.get<Database>('/admin/maintenance') });
+  const { pages } = useAdminMenu();
   const [backup, setBackup] = useState<CheckedBackup | null>(null);
 
   if (backup) {
@@ -73,6 +77,11 @@ export function DatabasePage() {
               {data.canRestore && <RestorationForm onChecked={setBackup} />}
               <Card className="card-warning" title={t('action')}>
                 <AcceptBookingsButton />
+                {pages.includes(PURGE_PAGE) && (
+                  <Link to={adminUrl(PURGE_PAGE)} className="btn btn-primary btn-block">
+                    {t('admin_purge_accounts')}
+                  </Link>
+                )}
               </Card>
               <CleaningBeforeDate />
               <FullCleaning groups={data.groups} />

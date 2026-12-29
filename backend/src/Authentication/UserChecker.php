@@ -40,7 +40,9 @@ final readonly class UserChecker implements UserCheckerInterface
         if (self::PASSWORD_ROUTE !== $request->attributes->get('_route')) {
             return;
         }
-        $this->weakPasswords->flag($user, $request->getPayload()->getString('password'));
+        if ($user->isLocal()) {
+            $this->weakPasswords->flag($user, $request->getPayload()->getString('password'));
+        }
         if ($this->twoFactor->isRequiredFor($user, $request)) {
             throw new TwoFactorRequired($user);
         }

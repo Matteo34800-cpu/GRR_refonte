@@ -53,6 +53,7 @@ enum AdminPage: string
     case SingleSignOn = 'admin_config_sso';
     case Imap = 'admin_config_imap';
     case StatusMapping = 'admin_corresp_statut';
+    case AccountPurge = 'admin_purge_accounts';
     case ConnectionLog = 'admin_view_connexions';
     case Modules = 'admin_module';
     case InternalApplications = 'admin_application_interne';
@@ -72,6 +73,8 @@ enum AdminPage: string
             self::StatusMapping => $level->atLeast(AccessLevel::SiteAdministrator) && $settings->bool('sso_ac_corr_profil_statut'),
             self::Users, self::Groups, self::ConnectionLog => $managesUsers,
             self::AccountRequests => $managesUsers && $settings->bool('fct_crea_cpt'),
+            // Sans connexion externe, il n'y a rien à purger
+            self::AccountPurge => $managesUsers && ('' !== $settings->string('ldap_statut') || '' !== $settings->string('sso_statut') || !\in_array($settings->string('imap_statut'), ['', 'no_imap'], true)),
             self::Sites, self::SiteAdministrators, self::SiteAccess => AccessLevel::Administrator === $level && $settings->bool('module_multisite'),
             self::CycleDays => AccessLevel::Administrator === $level && $settings->bool('jours_cycles_actif'),
             default => AccessLevel::Administrator === $level,
