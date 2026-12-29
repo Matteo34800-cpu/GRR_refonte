@@ -33,4 +33,19 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         $user->setPassword($newHashedPassword);
         $this->getEntityManager()->flush();
     }
+
+    /**
+     * @param list<string> $logins
+     *
+     * @return array<string, string> « prénom nom » par identifiant en majuscules
+     */
+    public function fullNames(array $logins): array
+    {
+        $names = [];
+        foreach ($this->findBy(['login' => $logins]) as $user) {
+            $names[$user->getUserIdentifier()] = $user->firstName().' '.$user->lastName();
+        }
+
+        return $names;
+    }
 }

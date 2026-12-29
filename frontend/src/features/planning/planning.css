@@ -1,0 +1,79 @@
+/* Compléments aux feuilles de style de l'ancienne version, qui plaçait ces éléments en JavaScript. */
+.planning-page > #menuHaut,
+.planning-page > #planning2 {
+  display: inline-block;
+  width: 100%;
+}
+
+@media (min-width: 992px) {
+  .planning-page.has-left-menu > #menuGauche2 {
+    width: 25%;
+  }
+
+  .planning-page.has-left-menu > #planning2 {
+    width: 75%;
+  }
+}
+
+@media (min-width: 1240px) {
+  .planning-page.has-left-menu > #menuGauche2 {
+    width: 20%;
+  }
+
+  .planning-page.has-left-menu > #planning2 {
+    width: 80%;
+  }
+}
+
+.planning-date-field input[type='date'] {
+  height: 30px;
+  padding: 4px 8px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+#menuGauche2 .planning-date-field {
+  text-align: center;
+}
+
+#menuHaut .planning-date-field {
+  text-align: left;
+}
+
+/* L'en-tête reste visible quand on fait défiler le planning */
+.floatthead > thead > tr > * {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* Toute la case est cliquable et son contenu centré, quelle que soit la hauteur de la ligne */
+.floatthead > tbody > tr > td.dragdrop,
+.floatthead > tbody > tr > td.resadrag {
+  position: relative;
+  vertical-align: middle;
+}
+
+.floatthead > tbody > tr > td.dragdrop > a::after,
+.floatthead > tbody > tr > td.resadrag > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.planning-icon-option {
+  color: yellow;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+}
+
+.planning-icon-closed {
+  color: red;
+}
+
+.planning-room-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #337ab7;
+  font-weight: inherit;
+}

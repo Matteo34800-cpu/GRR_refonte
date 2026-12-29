@@ -1,0 +1,136 @@
+import { useEffect, useState, type ReactNode } from 'react';
+
+import type { CalendarDate } from '../../shared/date';
+import { useI18n } from '../../shared/i18n/i18n';
+import { useNavigation, type Navigation } from './api';
+import { usePlanningAddress } from './address';
+import { DateField } from './menu/DateField';
+import { IconLegend, TypeLegend } from './menu/Legends';
+import { MiniCalendars } from './menu/MiniCalendar';
+import { ResourceSelector } from './menu/ResourceSelector';
+import './planning.css';
+import { PlanningColors } from './PlanningColors';
+
+interface Props {
+  view: string;
+  areaView: string;
+  date: CalendarDate;
+  room: number | null;
+  children: (controls: { menuButton: ReactNode; printOpensNewWindow: boolean }) => ReactNode;
+}
+
+/** Cadre commun aux plannings : menu à gauche ou en haut, que chacun peut cacher, puis le planning. */
+export function PlanningLayout({ children, ...view }: Props) {
+  const { t } = useI18n();
+  const { selection, isPrinted } = usePlanningAddress();
+  const navigation = useNavigation(selection);
+  const [isMenuHidden, setMenuHidden] = useState(navigation.menuStartsHidden);
+  const { printOpensNewWindow, menuPosition, colors } = navigation;
+
+  if (isPrinted) {
+    return (
+      <div id="print_planning">
+        <PlanningColors colors={colors} />
+        {children({ menuButton: null, printOpensNewWindow })}
+      </div>
+    );
+  }
+
+  const menuButton = (
+    <button
+      type="button"
+      className="btn btn-default btn-sm"
+      title={t(isMenuHidden ? 'show_left_menu' : 'hide_left_menu')}
+      aria-expanded={!isMenuHidden}
+      onClick={() => setMenuHidden(!isMenuHidden)}
+    >
+      <i className="fas fa-bars" aria-hidden="true" />
+    </button>
+  );
+  const Menu = menuPosition === 'top' ? TopMenu : LeftMenu;
+  return (
+    <div className={`planning-page ${menuPosition === 'left' && !isMenuHidden ? 'has-left-menu' : ''}`}>
+      <PlanningColors colors={colors} />
+      {!isMenuHidden && <Menu {...view} navigation={navigation} />}
+      <div id="planning2">
+        {children({ menuButton, printOpensNewWindow })}
+        <BackToTop />
+      </div>
+    </div>
+  );
+}
+
+type MenuProps = Omit<Props, 'children'> & { navigation: Navigation };
+
+function LeftMenu(props: MenuProps) {
+  const { date, room, navigation } = props;
+  const { showsDateField, area, typeLegend, iconLegend } = navigation;
+  return (
+    <div id="menuGauche2">
+      {showsDateField && <DateField date={date} area={area} room={room} />}
+      <div id="calendriersG">
+        <MiniCalendars date={date} room={room} navigation={navigation} />
+      </div>
+      <div className="col-lg-12 col-md-12 col-xs-12">
+        <div id="resource_selectorG">
+          <ResourceSelector {...props} />
+        </div>
+        {typeLegend && (
+          <div id="legendeG">
+            <TypeLegend types={typeLegend} />
+          </div>
+        )}
+        {iconLegend && (
+          <div id="legendeIconesG">
+            <IconLegend icons={iconLegend} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TopMenu(props: MenuProps) {
+  const { date, room, navigation } = props;
+  const { showsDateField, area, typeLegend, iconLegend } = navigation;
+  return (
+    <div id="menuHaut" className="row">
+      <div id="resource_selectorH" className="col-lg-2 col-md-3 col-xs-12">
+        <ResourceSelector {...props} />
+      </div>
+      {showsDateField && <DateField date={date} area={area} room={room} />}
+      <div id="calendriersH" className="col-lg-8 col-md-6 col-xs-12">
+        <MiniCalendars date={date} room={room} navigation={navigation} />
+      </div>
+      {typeLegend && (
+        <div id="legendeH" className="col-lg-2 col-md-3 col-xs-12">
+          <TypeLegend types={typeLegend} />
+        </div>
+      )}
+      {iconLegend && (
+        <div id="legendeIconesH" className="col-lg-2 col-md-3 col-xs-12">
+          <IconLegend icons={iconLegend} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BackToTop() {
+  const { t } = useI18n();
+  const [isScrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    isScrolled && (
+      <button type="button" id="toTop" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <b>{t('top_of_page')}</b>
+      </button>
+    )
+  );
+}

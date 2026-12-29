@@ -1,12 +1,14 @@
 import { Suspense } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useSearchParams } from 'react-router';
 
 import { Header } from './Header';
 
+/** Le bandeau disparaît dans les versions à imprimer (« pview=1 »). */
 export function MainLayout() {
+  const [query] = useSearchParams();
   return (
     <>
-      <Header />
+      {query.get('pview') !== '1' && <Header />}
       <section>
         <Suspense fallback={null}>
           <Outlet />
