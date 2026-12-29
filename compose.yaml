@@ -27,7 +27,7 @@ services:
       - backend_vendor:/app/backend/vendor
       - backend_var:/app/backend/var
     command: sh -c "composer install --no-interaction && php bin/console app:demo:install && php -S 0.0.0.0:8000 -t public public/index.php"
-    ports: ['8000:8000']
+    ports: ['127.0.0.1:8000:8000']
     depends_on:
       db: { condition: service_healthy }
 
@@ -40,7 +40,7 @@ services:
       - .:/app
       - frontend_modules:/app/frontend/node_modules
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
-    ports: ['5173:5173']
+    ports: ['127.0.0.1:5173:5173']
 
   legacy:
     profiles: [legacy]
@@ -50,7 +50,7 @@ services:
       - .:/app
       - ./docker/legacy-connect.php:/app/personnalisation/connect.inc.php:ro
     command: php -S 0.0.0.0:8100 -t /app docker/legacy-router.php
-    ports: ['8100:8100']
+    ports: ['127.0.0.1:8100:8100']
     depends_on: [backend]
 
 volumes:
