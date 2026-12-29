@@ -1,37 +1,19 @@
+import type { ReactNode } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 
-import { AccountPage } from '../features/account/AccountPage';
-import { AccountRequestPage } from '../features/account/AccountRequestPage';
-import { PasswordResetPage } from '../features/account/PasswordResetPage';
-import { LoggedOutPage } from '../features/authentication/LoggedOutPage';
-import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
-import { TwoFactorPage } from '../features/authentication/TwoFactorPage';
-import { BookingRequestPage } from '../features/booking-requests/BookingRequestPage';
-import { BookingHistoryPage } from '../features/bookings/BookingHistoryPage';
-import { BookingSheetPage } from '../features/bookings/BookingSheetPage';
-import { ConfirmationLetterPage } from '../features/bookings/ConfirmationLetterPage';
-import { BookingFormPage } from '../features/bookings/editing/BookingFormPage';
-import { ExchangePage } from '../features/bookings/exchange/ExchangePage';
-import { ModerationPage } from '../features/bookings/moderation/ModerationPage';
-import { ContactPage } from '../features/contact/ContactPage';
-import { ContentPage } from '../features/content/ContentPage';
-import { UnsubscribePage } from '../features/mail/UnsubscribePage';
-import { DayPlanningPage } from '../features/planning/day/DayPlanningPage';
 import { HomeRedirect } from '../features/planning/HomeRedirect';
-import { CompactMonthPage } from '../features/planning/month/CompactMonthPage';
-import { MonthPage } from '../features/planning/month/MonthPage';
 import { PlanningError } from '../features/planning/PlanningError';
 import { RoomRequired } from '../features/planning/RoomRequired';
-import { AreaWeekPage } from '../features/planning/week/AreaWeekPage';
-import { RoomWeekPage } from '../features/planning/week/RoomWeekPage';
-import { YearPage } from '../features/planning/year/YearPage';
-import { ReportPage } from '../features/report/ReportPage';
-import { AreaAccessPage, RoomAccessPage } from '../features/rooms/AccessPages';
-import { RoomSheetPage } from '../features/rooms/RoomSheetPage';
 import { ApiError } from '../shared/api/client';
 import { NOT_FOUND, PageError, RouteError } from '../shared/ui/PageError';
 import { MainLayout } from './layout/MainLayout';
+
+/** Page dont le code n'est chargé qu'au moment de l'ouvrir. */
+const page = <Module,>(path: string, load: () => Promise<Module>, render: (module: Module) => ReactNode): RouteObject => ({
+  path,
+  lazy: async () => ({ element: render(await load()) }),
+});
 
 /** Les adresses sont celles de l'ancienne version : les liens et favoris existants restent valables. */
 export const routes: RouteObject[] = [
@@ -39,21 +21,21 @@ export const routes: RouteObject[] = [
   {
     errorElement: <RouteError />,
     children: [
-      { path: 'login', element: <LoginPage /> },
-      { path: 'deconnexion', element: <LoggedOutPage /> },
-      { path: 'contact', element: <ContactPage /> },
+      page('login', () => import('../features/authentication/LoginPage'), ({ LoginPage }) => <LoginPage />),
+      page('deconnexion', () => import('../features/authentication/LoggedOutPage'), ({ LoggedOutPage }) => <LoggedOutPage />),
+      page('contact', () => import('../features/contact/ContactPage'), ({ ContactPage }) => <ContactPage />),
       {
         element: <MainLayout />,
         children: [
           {
             errorElement: <RouteError />,
             children: [
-              { path: 'contactresa', element: <BookingRequestPage /> },
-              { path: 'page', element: <ContentPage /> },
-              { path: 'doubleauth', element: <TwoFactorPage /> },
-              { path: 'reinitmdp', element: <PasswordResetPage /> },
-              { path: 'creationcompte', element: <AccountRequestPage /> },
-              { path: 'desinscription', element: <UnsubscribePage /> },
+              page('contactresa', () => import('../features/booking-requests/BookingRequestPage'), ({ BookingRequestPage }) => <BookingRequestPage />),
+              page('page', () => import('../features/content/ContentPage'), ({ ContentPage }) => <ContentPage />),
+              page('doubleauth', () => import('../features/authentication/TwoFactorPage'), ({ TwoFactorPage }) => <TwoFactorPage />),
+              page('reinitmdp', () => import('../features/account/PasswordResetPage'), ({ PasswordResetPage }) => <PasswordResetPage />),
+              page('creationcompte', () => import('../features/account/AccountRequestPage'), ({ AccountRequestPage }) => <AccountRequestPage />),
+              page('desinscription', () => import('../features/mail/UnsubscribePage'), ({ UnsubscribePage }) => <UnsubscribePage />),
             ],
           },
         ],
@@ -61,13 +43,12 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAccess />,
         children: [
-          { path: 'pdfgenerator', element: <ConfirmationLetterPage /> },
+          page('pdfgenerator', () => import('../features/bookings/ConfirmationLetterPage'), ({ ConfirmationLetterPage }) => <ConfirmationLetterPage />),
           { path: 'admin', element: <Navigate to="/admin/admin.php" replace /> },
-          // Chargée à part : la plupart des visiteurs n'y vont jamais
-          { path: 'admin/admin.php', lazy: async () => ({ Component: (await import('../features/administration/AdminLayout')).AdminLayout }) },
-          { path: 'ressourcefiche', element: <RoomSheetPage /> },
-          { path: 'vuedroitsressource', element: <RoomAccessPage /> },
-          { path: 'vuedroitsdomaine', element: <AreaAccessPage /> },
+          page('admin/admin.php', () => import('../features/administration/AdminLayout'), ({ AdminLayout }) => <AdminLayout />),
+          page('ressourcefiche', () => import('../features/rooms/RoomSheetPage'), ({ RoomSheetPage }) => <RoomSheetPage />),
+          page('vuedroitsressource', () => import('../features/rooms/AccessPages'), ({ RoomAccessPage }) => <RoomAccessPage />),
+          page('vuedroitsdomaine', () => import('../features/rooms/AccessPages'), ({ AreaAccessPage }) => <AreaAccessPage />),
           {
             element: <MainLayout />,
             children: [
@@ -75,25 +56,31 @@ export const routes: RouteObject[] = [
                 errorElement: <PlanningError />,
                 children: [
                   { index: true, element: <HomeRedirect /> },
-                  { path: 'jour', element: <DayPlanningPage /> },
-                  { element: <RoomRequired />, children: [{ path: 'semaine', element: <RoomWeekPage /> }, { path: 'mois', element: <MonthPage view="mois" /> }] },
-                  { path: 'semaine_all', element: <AreaWeekPage /> },
-                  { path: 'mois_all', element: <MonthPage view="mois_all" /> },
-                  { path: 'mois2_all', element: <CompactMonthPage /> },
-                  { path: 'annee', element: <YearPage view="annee" /> },
-                  { path: 'annee_all', element: <YearPage view="annee_all" /> },
+                  page('jour', () => import('../features/planning/day/DayPlanningPage'), ({ DayPlanningPage }) => <DayPlanningPage />),
+                  {
+                    element: <RoomRequired />,
+                    children: [
+                      page('semaine', () => import('../features/planning/week/RoomWeekPage'), ({ RoomWeekPage }) => <RoomWeekPage />),
+                      page('mois', () => import('../features/planning/month/MonthPage'), ({ MonthPage }) => <MonthPage view="mois" />),
+                    ],
+                  },
+                  page('semaine_all', () => import('../features/planning/week/AreaWeekPage'), ({ AreaWeekPage }) => <AreaWeekPage />),
+                  page('mois_all', () => import('../features/planning/month/MonthPage'), ({ MonthPage }) => <MonthPage view="mois_all" />),
+                  page('mois2_all', () => import('../features/planning/month/CompactMonthPage'), ({ CompactMonthPage }) => <CompactMonthPage />),
+                  page('annee', () => import('../features/planning/year/YearPage'), ({ YearPage }) => <YearPage view="annee" />),
+                  page('annee_all', () => import('../features/planning/year/YearPage'), ({ YearPage }) => <YearPage view="annee_all" />),
                 ],
               },
               {
                 errorElement: <RouteError />,
                 children: [
-                  { path: 'vuereservation', element: <BookingSheetPage /> },
-                  { path: 'editentree', element: <BookingFormPage /> },
-                  { path: 'echangeresa', element: <ExchangePage /> },
-                  { path: 'moderationsliste', element: <ModerationPage /> },
-                  { path: 'account', element: <AccountPage /> },
-                  { path: 'report', element: <ReportPage /> },
-                  { path: 'resahistorique', element: <BookingHistoryPage /> },
+                  page('vuereservation', () => import('../features/bookings/BookingSheetPage'), ({ BookingSheetPage }) => <BookingSheetPage />),
+                  page('editentree', () => import('../features/bookings/editing/BookingFormPage'), ({ BookingFormPage }) => <BookingFormPage />),
+                  page('echangeresa', () => import('../features/bookings/exchange/ExchangePage'), ({ ExchangePage }) => <ExchangePage />),
+                  page('moderationsliste', () => import('../features/bookings/moderation/ModerationPage'), ({ ModerationPage }) => <ModerationPage />),
+                  page('account', () => import('../features/account/AccountPage'), ({ AccountPage }) => <AccountPage />),
+                  page('report', () => import('../features/report/ReportPage'), ({ ReportPage }) => <ReportPage />),
+                  page('resahistorique', () => import('../features/bookings/BookingHistoryPage'), ({ BookingHistoryPage }) => <BookingHistoryPage />),
                   { path: '*', element: <PageError error={new ApiError(404, NOT_FOUND)} /> },
                 ],
               },
