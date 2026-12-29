@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 export interface Column<Row> {
   /** Sert aussi de titre dans les exports et le choix des colonnes. */
@@ -11,6 +11,7 @@ export interface Column<Row> {
   text: (row: Row) => string;
   render?: (row: Row) => ReactNode;
   tooltip?: (row: Row) => string;
+  style?: (row: Row) => CSSProperties;
 }
 
 export interface Sorting {

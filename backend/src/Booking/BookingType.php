@@ -39,9 +39,25 @@ class BookingType
     #[ORM\Column(name: 'couleuricone', length: 10)]
     private string $iconColor = '';
 
-    public function __construct(string $letter)
+    public function __construct(BookingTypeDetails $details)
     {
-        $this->letter = $letter;
+        $this->configure($details);
+    }
+
+    public function configure(BookingTypeDetails $details): void
+    {
+        $this->name = StoredText::encode($details->name, 30);
+        $this->letter = $details->letter;
+        $this->position = $details->position;
+        $this->minimumLevel = (string) $details->minimumLevel;
+        $this->backgroundColor = $details->backgroundColor;
+        $this->textColor = $details->textColor;
+        $this->iconColor = $details->iconColor;
+    }
+
+    public function details(): BookingTypeDetails
+    {
+        return new BookingTypeDetails($this->name(), $this->letter, $this->position, $this->minimumLevel(), $this->backgroundColor, $this->textColor, $this->iconColor);
     }
 
     public function id(): int

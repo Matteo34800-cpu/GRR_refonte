@@ -127,3 +127,8 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Ressource, retour d'un gestionnaire | Vers une page qui lui est refusée | Vers le planning du domaine |
 | Éditeur de texte mis en forme | Summernote et jQuery | Réécrit, avec les mêmes boutons sauf l'aide |
 | Textes mis en forme | Affichés tels quels, scripts compris | Mise en forme, images et vidéos gardées, scripts retirés |
+| Type, changement de lettre | Les réservations gardent l'ancienne lettre et perdent leur type | Elles suivent la nouvelle lettre |
+| Fusion de types | Le type retiré peut être celui des demandes de réservation | Refusée, comme la suppression |
+| Types d'un domaine, type par défaut non valide | Remplacé par « aucun » avec un avertissement | L'enregistrement est refusé avec le même message |
+| Suppression d'un champ additionnel | Ses valeurs restent dans les réservations | Elles sont effacées |
+| Tableaux avec recherche et exports | Un habillage différent selon la page | Le même partout |

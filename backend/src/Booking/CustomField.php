@@ -46,10 +46,37 @@ class CustomField
     #[ORM\Column(name: 'mail_spec', type: 'text')]
     private string $notifiedEmails = '';
 
-    public function __construct(int $areaId, string $name)
+    public function __construct(int $areaId, CustomFieldDetails $details)
     {
         $this->areaId = $areaId;
-        $this->name = StoredText::encode($name);
+        $this->configure($details);
+    }
+
+    public function configure(CustomFieldDetails $details): void
+    {
+        $flag = static fn (bool $isOn): string => $isOn ? 'y' : 'n';
+        $this->name = StoredText::encode($details->name, 55);
+        $this->type = $details->type->value;
+        $this->choices = StoredText::encode($details->choices);
+        $this->required = $flag($details->isRequired);
+        $this->shownInPlanning = $flag($details->isShownInPlanning);
+        $this->shownInMails = $flag($details->isShownInMails);
+        $this->confidential = $flag($details->isConfidential);
+        $this->notifiedEmails = StoredText::encode($details->notifiedEmails);
+    }
+
+    public function details(): CustomFieldDetails
+    {
+        return new CustomFieldDetails(
+            name: $this->name(),
+            type: $this->type(),
+            choices: StoredText::decode($this->choices),
+            isRequired: $this->isRequired(),
+            isShownInPlanning: $this->isShownInPlanning(),
+            isShownInMails: $this->isShownInMails(),
+            isConfidential: $this->isConfidential(),
+            notifiedEmails: StoredText::decode($this->notifiedEmails),
+        );
     }
 
     public function id(): int

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Booking;
 
 use App\Resource\Room;
+use App\Shared\Database\Tables;
 use App\User\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -14,7 +15,7 @@ use Doctrine\Persistence\ManagerRegistry;
 /** @extends ServiceEntityRepository<Booking> */
 class BookingRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly Tables $tables)
     {
         parent::__construct($registry, Booking::class);
     }
@@ -176,6 +177,17 @@ class BookingRepository extends ServiceEntityRepository
                     ->where('booking.room = :room')->setParameter('room', $room)
                     ->getQuery()->execute();
             }
+        }
+    }
+
+    /** Efface la valeur d'un champ additionnel dans toutes les réservations, passées comprises. */
+    public function forgetCustomField(CustomField $field): void
+    {
+        foreach (['entry', 'entry_moderate', 'repeat'] as $table) {
+            $this->getEntityManager()->getConnection()->executeStatement(
+                "UPDATE {$this->tables->name($table)} SET overload_desc = REGEXP_REPLACE(overload_desc, ?, '') WHERE overload_desc LIKE ?",
+                [\sprintf('@%1$d@[^@]*@/%1$d@', $field->id()), \sprintf('%%@%d@%%', $field->id())],
+            );
         }
     }
 }

@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
 
+import { AreaTypesPage } from './booking-types/AreaTypesPage';
+import { BookingTypeFormPage } from './booking-types/BookingTypeFormPage';
+import { BookingTypesPage } from './booking-types/BookingTypesPage';
+import { CustomFieldsPage } from './custom-fields/CustomFieldsPage';
 import { DashboardPage } from './dashboard/DashboardPage';
 import { AreaFormPage } from './resources/AreaFormPage';
 import { DeletionPage } from './resources/DeletionPage';
@@ -28,4 +32,8 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_edit_domaine: { title: 'admin_room', element: <AreaFormPage />, menuPage: 'admin_room' },
   admin_edit_ressource: { title: 'admin_room', element: <RoomFormPage />, menuPage: 'admin_room', hasOwnRight: true },
   admin_room_del: { title: 'admin_room', element: <DeletionPage />, menuPage: 'admin_room' },
+  admin_type_area: { title: 'admin_type', element: <AreaTypesPage />, menuPage: 'admin_room' },
+  admin_type: { title: 'admin_type', element: <BookingTypesPage /> },
+  admin_type_modify: { title: 'admin_type', element: <BookingTypeFormPage />, menuPage: 'admin_type' },
+  admin_overload: { title: 'admin_overload', element: <CustomFieldsPage /> },
 };
