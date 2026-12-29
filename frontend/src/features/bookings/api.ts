@@ -30,6 +30,15 @@ export interface Series {
   skipsSchoolHolidays: boolean;
 }
 
+export interface Lending {
+  /** Null tant qu'une autre réservation retient la ressource. */
+  state: 'returned' | 'borrowed' | 'borrowedWithReminder' | null;
+  current: { bookingId: number; borrower: Person } | null;
+  canRemind: boolean;
+  tracksKey: boolean;
+  tracksMail: boolean;
+}
+
 export interface BookingDetails {
   id: number;
   /** Sans titre, on montre le numéro de la réservation. */
@@ -55,6 +64,8 @@ export interface BookingDetails {
   series: Series | null;
   /** Null si la réservation n'accepte pas de participants. */
   participants: { max: number; people: Person[]; includesViewer: boolean } | null;
+  /** Suivi du prêt, pour le gestionnaire. */
+  lending: Lending | null;
   can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; participate: boolean; registerOthers: boolean; moderate: boolean; seeHistory: boolean };
 }
 

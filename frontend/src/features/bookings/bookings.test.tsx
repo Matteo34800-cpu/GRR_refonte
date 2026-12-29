@@ -29,6 +29,7 @@ const booking: BookingDetails = {
   moderation: null,
   series: null,
   participants: null,
+  lending: null,
   can: { change: true, copy: true, swap: false, delete: true, participate: false, registerOthers: false, moderate: false, seeHistory: true },
 };
 
@@ -201,4 +202,22 @@ test('s’inscrit, puis inscrit d’autres personnes', async () => {
 
   const call = fetchMock.mock.calls.find(([url, options]) => url === '/api/bookings/7/participants' && options?.method === 'PUT');
   expect(JSON.parse(call?.[1]?.body as string)).toEqual({ logins: ['ZOE', 'BOB'] });
+});
+
+test('signale que la ressource est empruntée', async () => {
+  const { fetchMock } = renderBooking(
+    {
+      lending: { state: null, current: { bookingId: 5, borrower: { name: 'Bob', isUnknown: false, contactUrl: null } }, canRemind: false, tracksKey: true, tracksMail: false },
+    },
+    { 'PUT /api/bookings/7/lending': { body: {} } },
+  );
+
+  expect(await screen.findByRole('link', { name: 'entryid5' })).toHaveAttribute('href', '/vuereservation?id=5');
+  expect(screen.getByLabelText('signaler_reservation_en_cours_option_2')).toBeDisabled();
+  await userEvent.click(screen.getByLabelText('signaler_reservation_en_cours_option_1'));
+  await userEvent.click(screen.getByLabelText('msg_clef'));
+  await userEvent.click(screen.getByRole('button', { name: 'save' }));
+
+  const call = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT');
+  expect(JSON.parse(call?.[1]?.body as string)).toEqual({ state: 'borrowed', isKeyGiven: true, isMailReceived: false });
 });

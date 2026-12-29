@@ -14,9 +14,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'entry')]
 class Booking
 {
-    private const BORROWED = 'y';
-    private const LATE = 'e';
-    private const NOT_BORROWED = '-';
     private const CONFIRMED = -1;
     private const ISOLATED = 0;
     private const IN_SERIES = 1;
@@ -125,7 +122,7 @@ class Booking
         $this->mailReceived = (int) $content->isMailReceived;
         $this->confirmBefore = $content->confirmBefore?->getTimestamp() ?? self::CONFIRMED;
         if ($content->isBorrowed !== $this->isBorrowed()) {
-            $this->borrowing = $content->isBorrowed ? self::BORROWED : self::NOT_BORROWED;
+            $this->lend($content->isBorrowed ? Borrowing::Borrowed : Borrowing::Returned);
         }
     }
 
@@ -140,6 +137,21 @@ class Booking
         $this->seriesLink = self::IN_SERIES;
         $this->seriesId = $series->id();
         $this->cycleDay = $cycleDay;
+    }
+
+    public function lend(Borrowing $borrowing): void
+    {
+        $this->borrowing = $borrowing->value;
+    }
+
+    public function giveKey(bool $isGiven): void
+    {
+        $this->keyGiven = (int) $isGiven;
+    }
+
+    public function receiveMail(bool $isReceived): void
+    {
+        $this->mailReceived = (int) $isReceived;
     }
 
     public function moderate(ModerationState $state): void
@@ -214,9 +226,14 @@ class Booking
         return null !== $user && strtoupper($this->beneficiary) === $user->getUserIdentifier();
     }
 
+    public function borrowing(): Borrowing
+    {
+        return Borrowing::tryFrom($this->borrowing) ?? Borrowing::Returned;
+    }
+
     public function isBorrowed(): bool
     {
-        return \in_array($this->borrowing, [self::BORROWED, self::LATE], true);
+        return Borrowing::Returned !== $this->borrowing();
     }
 
     /** Date limite de confirmation d'une réservation posée « sous réserve ». */
