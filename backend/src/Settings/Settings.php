@@ -70,6 +70,12 @@ final class Settings implements ResetInterface
         $this->reset();
     }
 
+    public function remove(string $name): void
+    {
+        $this->connection->delete($this->tables->name('setting'), ['NAME' => $name]);
+        $this->reset();
+    }
+
     public function reset(): void
     {
         $this->values = null;

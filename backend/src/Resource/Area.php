@@ -49,6 +49,10 @@ class Area
     #[ORM\Column(name: 'twentyfourhour_format_area')]
     private int $twentyFourHourFormat = 0;
 
+    /** « y » : les horaires de l'ancien fichier de configuration s'appliquaient. */
+    #[ORM\Column(name: 'calendar_default_values', length: 1)]
+    private string $usesDefaultSchedule = 'n';
+
     #[ORM\Column(name: 'enable_periods', length: 1)]
     private string $usesPeriods = 'n';
 
@@ -93,9 +97,76 @@ class Area
     #[ORM\InverseJoinColumn(name: 'id_site')]
     private Collection $sites;
 
-    public function __construct()
+    public function __construct(AreaDetails $details)
     {
         $this->sites = new ArrayCollection();
+        $this->configure($details);
+    }
+
+    public function configure(AreaDetails $details): void
+    {
+        $this->rename($details->name);
+        $this->position = $details->position;
+        $this->access = $details->isRestricted ? 'r' : 'a';
+        $this->weekStart = $details->weekStart;
+        $this->displayedDays = implode('', array_map(static fn (int $day): string => \in_array($day, $details->displayedDays, true) ? 'y' : 'n', range(0, 6)));
+        $this->usesDefaultSchedule = 'n';
+        $this->usesPeriods = $details->usesPeriods ? 'y' : 'n';
+        $this->openingHour = $details->openingHour;
+        $this->closingHour = $details->closingHour;
+        $this->closingMinutes = $details->closingMinutes;
+        $this->slotSeconds = $details->slotSeconds;
+        $this->defaultDuration = $details->defaultDuration;
+        $this->twentyFourHourFormat = $details->usesTwentyFourHourFormat ? 1 : 0;
+        $this->titlePolicy = $details->titlePolicy;
+        $this->descriptionPolicy = $details->descriptionPolicy;
+        $this->acceptsAttachments = $details->acceptsAttachments ? 1 : 0;
+        $this->minimumLevelToSeeAttachments = $details->minimumLevelToSeeAttachments;
+        $this->minimumLevelToAttach = $details->minimumLevelToAttach;
+        $this->ipAddress = StoredText::encode($details->ipAddress, 15);
+        $this->maxBookingsPerUser = $details->maxBookingsPerUser;
+        $this->maxDuration = $details->maxDuration;
+        $this->maxSeriesDays = $details->maxSeriesDays;
+    }
+
+    /** @param list<string> $periods intitulés des créneaux, enregistrés à part */
+    public function details(array $periods = []): AreaDetails
+    {
+        return new AreaDetails(
+            name: $this->name(),
+            position: $this->position,
+            isRestricted: $this->isRestricted(),
+            weekStart: $this->weekStart,
+            displayedDays: $this->displayedDays(),
+            usesPeriods: $this->usesPeriods(),
+            periods: $periods,
+            openingHour: $this->openingHour,
+            closingHour: $this->closingHour,
+            closingMinutes: $this->closingMinutes,
+            slotSeconds: $this->slotSeconds,
+            defaultDuration: $this->defaultDuration(),
+            usesTwentyFourHourFormat: $this->usesTwentyFourHourFormat(),
+            titlePolicy: $this->titlePolicy()->value,
+            descriptionPolicy: $this->descriptionPolicy()->value,
+            acceptsAttachments: $this->acceptsAttachments(),
+            minimumLevelToSeeAttachments: $this->minimumLevelToSeeAttachments(),
+            minimumLevelToAttach: $this->minimumLevelToAttach(),
+            ipAddress: StoredText::decode($this->ipAddress),
+            maxBookingsPerUser: $this->maxBookingsPerUser,
+            maxDuration: $this->maxDuration,
+            maxSeriesDays: $this->maxSeriesDays,
+        );
+    }
+
+    public function rename(string $name): void
+    {
+        $this->name = StoredText::encode($name, 30);
+    }
+
+    public function moveTo(Site $site): void
+    {
+        $this->sites->clear();
+        $this->sites->add($site);
     }
 
     public function id(): int
@@ -221,6 +292,11 @@ class Area
     public function defaultBookingType(): int
     {
         return $this->defaultBookingType;
+    }
+
+    public function offerByDefault(?int $bookingType): void
+    {
+        $this->defaultBookingType = $bookingType ?? -1;
     }
 
     public function titlePolicy(): TitlePolicy

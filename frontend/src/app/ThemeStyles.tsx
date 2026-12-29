@@ -1,6 +1,6 @@
 const BOOTSTRAP = 'jslib/bootstrap/css/bootstrap.min.css';
 const FONT_AWESOME = 'jslib/fontawesome-free/css/all.min.css';
-const ADMINISTRATION = [FONT_AWESOME, 'jslib/toastr/toastr.min.css', 'css/adminlte/adminlte.min.css'];
+const ADMINISTRATION = [FONT_AWESOME, 'jslib/toastr/toastr.min.css', 'jslib/summernote/summernote-lite.min.css', 'css/adminlte/adminlte.min.css'];
 
 /** L'administration a son propre habillage : on y entre et on en sort par un chargement complet de la page. */
 export const isAdministration = (pathname: string) => /^\/admin(\/|$)/.test(pathname);

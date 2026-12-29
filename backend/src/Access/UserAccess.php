@@ -62,6 +62,11 @@ final readonly class UserAccess
         };
     }
 
+    public function administersSite(Site $site): bool
+    {
+        return AccessLevel::Administrator === $this->baseLevel || \in_array($site->id(), $this->administeredSites, true);
+    }
+
     public function canSeeSite(Site $site): bool
     {
         return !$site->isRestricted()

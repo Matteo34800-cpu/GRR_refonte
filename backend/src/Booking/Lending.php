@@ -6,6 +6,7 @@ namespace App\Booking;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
+use App\Resource\Room;
 use App\Settings\Settings;
 use App\User\PersonPresenter;
 use App\User\UserRepository;
@@ -68,6 +69,12 @@ final readonly class Lending
             $booking->receiveMail($isMailReceived);
         }
         $this->entityManager->flush();
+    }
+
+    /** Quand une ressource n'est plus suivie, tout ce qui était prêté est considéré comme rendu. */
+    public function returnEverythingUntracked(Room $room): void
+    {
+        $this->bookings->returnAll($room, keys: !$room->tracksKeys(), loans: !$room->tracksBorrowing());
     }
 
     /** Il faut pouvoir écrire à l'emprunteur. */

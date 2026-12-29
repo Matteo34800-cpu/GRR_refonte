@@ -165,4 +165,17 @@ class BookingRepository extends ServiceEntityRepository
 
         return $borrowings;
     }
+
+    /** Un prêt ou une clé non rendus n'ont plus de sens si la ressource n'est plus suivie. */
+    public function returnAll(Room $room, bool $keys, bool $loans): void
+    {
+        foreach (['keyGiven' => $keys ? 0 : null, 'borrowing' => $loans ? Borrowing::Returned->value : null] as $property => $value) {
+            if (null !== $value) {
+                $this->createQueryBuilder('booking')->update()
+                    ->set("booking.$property", ':value')->setParameter('value', $value)
+                    ->where('booking.room = :room')->setParameter('room', $room)
+                    ->getQuery()->execute();
+            }
+        }
+    }
 }

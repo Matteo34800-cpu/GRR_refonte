@@ -36,3 +36,24 @@ button.nav-link {
 .sidebar .nav-sidebar button.nav-link:hover {
   color: #fff;
 }
+
+/* Fenêtres : l'aspect d'AdminLTE plutôt que celui du planning */
+.grr-dialog {
+  width: min(500px, 95vw);
+  border: 0;
+  border-radius: 0.3rem;
+  font-size: 1rem;
+}
+
+.grr-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.grr-dialog-content {
+  padding: 0;
+}
+
+.form-control-color {
+  width: 3rem;
+  height: auto;
+}

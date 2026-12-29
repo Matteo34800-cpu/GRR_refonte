@@ -10,6 +10,7 @@ import { AdminNavbar } from './AdminNavbar';
 import { AdminSidebar } from './AdminSidebar';
 import { useAdminMenu } from './menu';
 import { ADMIN_PAGES } from './pages';
+import { SubtitleSlot } from './Subtitle';
 import { ToastProvider } from './toast';
 
 const BODY_CLASSES = ['sidebar-mini', 'layout-fixed'];
@@ -24,6 +25,7 @@ export function AdminLayout() {
   const [query] = useSearchParams();
   const { version, pages } = useAdminMenu();
   const [isMenuToggled, setIsMenuToggled] = useState(false);
+  const [subtitleSlot, setSubtitleSlot] = useState<HTMLElement | null>(null);
   const name = query.get('p') ?? DEFAULT_PAGE;
   const page = ADMIN_PAGES[name];
   const menuPage = page?.menuPage ?? name;
@@ -52,6 +54,7 @@ export function AdminLayout() {
                   <h1 className="m-0">
                     {t(page?.title ?? name)}
                     {page?.subtitle && <small> - {t(page.subtitle)}</small>}
+                    <small ref={setSubtitleSlot} />
                   </h1>
                 </div>
               </div>
@@ -59,11 +62,13 @@ export function AdminLayout() {
           </div>
           <section className="content">
             <div className="container-fluid h-100">
-              {pages.includes(menuPage) ? (
+              {pages.includes(page?.hasOwnRight ? name : menuPage) ? (
                 // Une page n'hérite jamais de l'état de la précédente
-                <Suspense key={query.toString()} fallback={null}>
-                  {page?.element ?? <div className="alert alert-info">Cette page de l’administration n’est pas encore portée.</div>}
-                </Suspense>
+                <SubtitleSlot value={subtitleSlot}>
+                  <Suspense key={query.toString()} fallback={null}>
+                    {page?.element ?? <div className="alert alert-info">Cette page de l’administration n’est pas encore portée.</div>}
+                  </Suspense>
+                </SubtitleSlot>
               ) : (
                 <ErrorMessage error={new ApiError(403, 'norights')} />
               )}
