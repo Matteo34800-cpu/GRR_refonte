@@ -63,6 +63,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 
 ## Technique
 - [x] API v1 par jetons
-- [ ] Installation et mise à jour
+- [x] Installation depuis le navigateur
+- [ ] Mise à jour de la base d'une version précédente
 - [ ] Application installable (PWA)
 - [x] Notifications par mail

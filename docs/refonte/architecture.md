@@ -182,3 +182,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | API v1 : heure avec des secondes | Enregistrée telle quelle | Ramenée à la minute, comme dans les formulaires |
 | API v1 : réservation après la fin de la période ouverte | Acceptée | Refusée (`closed_day`), comme dans les formulaires |
 | API v1 : date en secondes hors limites | Erreur interne | Refusée (422) |
+| Installation : base en panne | Si la base ne répond pas, n'importe quel visiteur peut relancer l'assistant et brancher GRR sur une autre base | L'assistant reste fermé dès qu'une base est configurée |
+| Installation : mot de passe de la base | Recopié dans chaque page de l'assistant | Gardé par le navigateur le temps de l'assistant, jamais renvoyé par le serveur |
+| GRR pas encore installé | Page qui propose l'installation ou la mise à jour | L'assistant s'ouvre directement |
+| Configuration | `connect.inc.php` seulement | Variables d'environnement, sinon le même `connect.inc.php` |
