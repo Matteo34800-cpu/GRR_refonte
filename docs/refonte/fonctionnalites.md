@@ -48,7 +48,8 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Configuration générale, page de connexion, réservations, comptes, couleurs
 - [x] Sites, domaines et ressources
 - [x] Types de réservation et champs additionnels
-- [ ] Utilisateurs, groupes, droits, demandes de compte
+- [x] Groupes et droits d'accès
+- [ ] Utilisateurs et demandes de compte
 - [ ] Calendriers (hors réservation, fériés, vacances, jours cycle)
 - [ ] Mails et modèles de mails
 - [ ] Modules et points d'accroche

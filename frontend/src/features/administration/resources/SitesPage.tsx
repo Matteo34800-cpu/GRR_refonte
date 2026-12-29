@@ -50,7 +50,7 @@ function SiteList() {
               <tr key={site.id}>
                 <td>
                   {site.isRestricted && (
-                    <Link className="btn btn-primary btn-sm" to={`${adminUrl('admin_access_site')}&id_site=${site.id}`} title={t('admin_access_site')}>
+                    <Link className="btn btn-primary btn-sm" to={`${adminUrl('admin_access_site')}&p_id_site=${site.id}`} title={t('admin_access_site')}>
                       <span className="fa fa-lock" />
                     </Link>
                   )}
