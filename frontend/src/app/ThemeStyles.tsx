@@ -5,24 +5,34 @@ const ADMINISTRATION = [FONT_AWESOME, 'jslib/toastr/toastr.min.css', 'jslib/summ
 /** L'administration a son propre habillage : on y entre et on en sort par un chargement complet de la page. */
 export const isAdministration = (pathname: string) => /^\/admin(\/|$)/.test(pathname);
 
+interface Props {
+  theme: string;
+  customColors: string | null;
+  customCss: string | null;
+}
+
 /**
- * Feuilles de style de GRR, dans l'ordre de l'ancienne version : le thème choisi passe après le thème de base.
+ * Feuilles de style de GRR, dans l'ordre de l'ancienne version : le thème choisi passe après le thème de base, et ce que l'administrateur ajoute passe après les deux.
  * La page de connexion n'a jamais chargé Bootstrap ; on y accède toujours par un chargement complet de la page.
  */
-function sheetsFor(pathname: string, theme: string): string[] {
+function sheetsFor(pathname: string, { theme, customColors, customCss }: Props): string[] {
   if (isAdministration(pathname)) {
-    return ADMINISTRATION;
+    return ADMINISTRATION.map(legacy);
   }
   return [
-    ...(pathname === '/login' ? [] : [BOOTSTRAP]),
-    'css/themes/default/css/style.css',
-    ...(theme === 'default' ? [] : [`css/themes/${theme}/css/style.css`]),
-    'css/grr-header.css',
-    'jslib/select2/css/select2.min.css',
-    FONT_AWESOME,
+    ...(pathname === '/login' ? [] : [legacy(BOOTSTRAP)]),
+    legacy('css/themes/default/css/style.css'),
+    ...(theme === 'default' ? [] : [legacy(`css/themes/${theme}/css/style.css`)]),
+    legacy('css/grr-header.css'),
+    ...(theme === 'perso' && customColors ? [customColors] : []),
+    legacy('jslib/select2/css/select2.min.css'),
+    legacy(FONT_AWESOME),
+    ...(customCss ? [customCss] : []),
   ];
 }
 
-export function ThemeStyles({ theme }: { theme: string }) {
-  return sheetsFor(window.location.pathname, theme).map((sheet) => <link key={sheet} rel="stylesheet" href={`/legacy/${sheet}`} precedence="legacy" />);
+const legacy = (path: string) => `/legacy/${path}`;
+
+export function ThemeStyles(props: Props) {
+  return sheetsFor(window.location.pathname, props).map((sheet) => <link key={sheet} rel="stylesheet" href={sheet} precedence="legacy" />);
 }

@@ -10,6 +10,10 @@ export interface AppConfig {
   headerMessageHtml: string;
   logo: string | null;
   theme: string;
+  /** Couleurs du thème « perso », si elles ont été choisies. */
+  customColors: string | null;
+  /** Feuille de style ajoutée par l'administrateur à tous les thèmes. */
+  customCss: string | null;
   loginImage: string | null;
   loginTemplate: 1 | 2;
   loginShowsLogo: boolean;

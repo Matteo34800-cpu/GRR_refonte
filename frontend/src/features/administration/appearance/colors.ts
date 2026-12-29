@@ -1,0 +1,21 @@
+/** Couleurs réglables, par rubrique : la clé de traduction de la rubrique, puis chaque réglage et la clé de son intitulé. */
+export const COLOR_GROUPS: [string, [string, string][]][] = [
+  ['page_header', [['sp_header_text', 'text'], ['sp_header_bgcolor', 'bgcolor'], ['sp_header_hover', 'hover_text']]],
+  ['link', [['sp_lien_classique', 'text']]],
+  ['menuG', [['sp_menuG_color', 'text'], ['sp_menuG_bgcolor', 'bgcolor']]],
+  ['cal_titre', [['sp_cal_titrecolor', 'text'], ['sp_cal_titrebgcolor', 'bgcolor']]],
+  ['cal_jours', [['sp_cal_jourscolor', 'text'], ['sp_cal_joursbgcolor', 'bgcolor']]],
+  ['cal_sem', [['sp_cal_semcolor', 'text'], ['sp_cal_sembgcolor', 'bgcolor']]],
+  ['cal_semhovercolor', [['sp_cal_semhovercolor', 'text']]],
+  ['cal_week', [['sp_cal_weekcolor', 'text'], ['sp_cal_weekbgcolor', 'bgcolor']]],
+  ['cal_cell', [['sp_cal_cellcolor', 'text'], ['sp_cal_cellbgcolor', 'bgcolor']]],
+  ['cal_cellhover', [['sp_cal_cellhovercolor', 'text'], ['sp_cal_cellhoverbgcolor', 'bgcolor']]],
+  ['cal_current_day_', [['sp_cal_current_day_color', 'text'], ['sp_cal_current_day_bgcolor', 'bgcolor']]],
+  ['pl2_titre', [['sp_pl2_titrecolor', 'text'], ['sp_pl2_titrebgcolor', 'bgcolor']]],
+  ['pl2_entete', [['sp_pl2_entetecolor', 'text'], ['sp_pl2_entetebgcolor', 'bgcolor']]],
+  ['pl2_cell', [['sp_pl2_cellcolor', 'text'], ['sp_pl2_cellbgcolor', 'bgcolor']]],
+  ['icons_color', [['sp_icons_color', 'text']]],
+  ['btn_primary_', [['sp_btn_primary_color', 'text'], ['sp_btn_primary_bgcolor', 'bgcolor'], ['sp_btn_primary_bordcolor', 'bordcolor']]],
+  ['active_btn_primary_', [['sp_active_btn_primary_color', 'text'], ['sp_active_btn_primary_bgcolor', 'bgcolor'], ['sp_active_btn_primary_bordcolor', 'bordcolor']]],
+  ['focus_btn_primary_', [['sp_focus_btn_primary_color', 'text'], ['sp_focus_btn_primary_bgcolor', 'bgcolor'], ['sp_focus_btn_primary_bordcolor', 'bordcolor']]],
+];

@@ -20,6 +20,7 @@ for (const path of [
   'jslib/toastr/toastr.min.css',
   'jslib/summernote/summernote-lite.min.css',
   'jslib/summernote/font',
+  'jslib/ace-editor',
   'favicon.ico',
 ]) {
   cpSync(root + path, target + path, { recursive: true, filter: (source) => !source.endsWith('.php') });

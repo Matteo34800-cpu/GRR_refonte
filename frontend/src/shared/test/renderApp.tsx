@@ -15,6 +15,8 @@ const config: AppConfig = {
   headerMessageHtml: '',
   logo: null,
   theme: 'default',
+  customColors: null,
+  customCss: null,
   loginImage: null,
   loginTemplate: 1,
   loginShowsLogo: false,

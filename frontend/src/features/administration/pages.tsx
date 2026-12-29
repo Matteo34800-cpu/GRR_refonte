@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 
+import { ColorsPage } from './appearance/ColorsPage';
+import { CustomLinksPage } from './appearance/CustomLinksPage';
+import { TermsPage } from './appearance/TermsPage';
 import { AreaTypesPage } from './booking-types/AreaTypesPage';
 import { BookingTypeFormPage } from './booking-types/BookingTypeFormPage';
 import { BookingTypesPage } from './booking-types/BookingTypesPage';
@@ -70,6 +73,9 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_page_reservation: { title: 'admin_menu_resa', subtitle: 'admin_menu_page_reservation', element: <BookingSettingsPage />, fields: searchableFields(BOOKING_LABELS) },
   admin_page_stat: { title: 'admin_menu_page_stat', element: <SearchSettingsPage />, fields: searchableFields(SEARCH_LABELS) },
   admin_page_connexion: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_page_connexion', element: <LoginSettingsPage />, fields: searchableFields(LOGIN_LABELS) },
+  admin_couleurs: { title: 'admin_couleurs', element: <ColorsPage /> },
+  admin_page: { title: 'admin_page', element: <CustomLinksPage /> },
+  admin_cgu: { title: 'admin_cgu', element: <TermsPage /> },
   admin_right: { title: 'admin_right', element: <RoomManagersPage /> },
   admin_book_room: { title: 'admin_book_room', element: <GrantPage grant="room-booking" page="admin_book_room" param="p_id_room" label="rooms" /> },
 };
