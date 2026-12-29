@@ -1,0 +1,56 @@
+/* Les flèches occupent les marges latérales : elles restent en dehors de la photo */
+.photos-ressource {
+  max-width: 600px;
+  padding: 0 3rem;
+}
+
+.photos-ressource .carousel-item img {
+  height: 350px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.photos-ressource .carousel-control-prev,
+.photos-ressource .carousel-control-next {
+  width: 3rem;
+  opacity: 0.7;
+}
+
+.photos-ressource .carousel-control-prev:hover,
+.photos-ressource .carousel-control-next:hover {
+  opacity: 1;
+}
+
+.miniatures-ressource {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 600px;
+  margin-top: 0.75rem;
+}
+
+.miniatures-ressource button {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 0.25rem;
+  background: none;
+  opacity: 0.6;
+}
+
+.miniatures-ressource button:hover {
+  opacity: 1;
+}
+
+.miniatures-ressource button.active {
+  border-color: var(--bs-primary);
+  opacity: 1;
+}
+
+.miniatures-ressource img {
+  display: block;
+  width: 70px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 0.15rem;
+}

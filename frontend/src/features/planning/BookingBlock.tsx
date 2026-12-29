@@ -27,7 +27,7 @@ export function BookingBlock({ room, ...props }: Props & { room?: string }) {
     <BookingLink {...props}>
       {bookingLines(id, cell, t, room).map((line, index) => (
         <Fragment key={index}>
-          <BbText text={line} />
+          <BbText text={line} withoutLinks />
           <br />
         </Fragment>
       ))}
