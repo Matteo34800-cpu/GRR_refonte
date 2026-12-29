@@ -29,4 +29,14 @@ final readonly class PeriodNames
 
         return array_map(StoredText::decode(...), $names);
     }
+
+    /** @param list<string> $names */
+    public function save(Area $area, array $names): void
+    {
+        $table = $this->tables->name('area_periodes');
+        $this->connection->delete($table, ['id_area' => $area->id()]);
+        foreach ($names as $number => $name) {
+            $this->connection->insert($table, ['id_area' => $area->id(), 'num_periode' => $number, 'nom_periode' => StoredText::encode($name, 100)]);
+        }
+    }
 }

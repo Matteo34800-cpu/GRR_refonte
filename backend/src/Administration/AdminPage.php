@@ -18,6 +18,7 @@ enum AdminPage: string
     case GeneralSettings = 'admin_page_generale';
     case Sites = 'admin_site';
     case Rooms = 'admin_room';
+    case Room = 'admin_edit_ressource';
     case BookingTypes = 'admin_type';
     case CustomFields = 'admin_overload';
     case ClosedDays = 'admin_calend_ignore';
@@ -67,6 +68,7 @@ enum AdminPage: string
             self::Dashboard => $access->canAdministrate(),
             self::Rooms, self::CustomFields, self::AreaAccess, self::RoomManagers, self::BookingLists,
             self::BookingSettings, self::BulkBooking, self::BulkDeletion, self::Import, self::MailRecipients => $level->atLeast(AccessLevel::AreaAdministrator),
+            self::Room => $level->atLeast($settings->int('acces_config') ?: AccessLevel::RoomManager->value),
             self::StatusMapping => $level->atLeast(AccessLevel::SiteAdministrator) && $settings->bool('sso_ac_corr_profil_statut'),
             self::Users, self::Groups, self::ConnectionLog => $managesUsers,
             self::AccountRequests => $managesUsers && $settings->bool('fct_crea_cpt'),

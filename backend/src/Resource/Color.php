@@ -14,12 +14,12 @@ final readonly class Color implements \JsonSerializable
     /** @return array{background: string, text: string, icon: string} */
     public function jsonSerialize(): array
     {
-        return ['background' => self::hexadecimal($this->background), 'text' => self::hexadecimal($this->text), 'icon' => self::hexadecimal($this->icon)];
+        return ['background' => self::valid($this->background), 'text' => self::valid($this->text), 'icon' => self::valid($this->icon)];
     }
 
     /** Une valeur invalide en base ne doit pas pouvoir casser la feuille de style. */
-    private static function hexadecimal(string $color): string
+    public static function valid(string $color, string $default = '#000000'): string
     {
-        return 1 === preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $color) ? $color : '#000000';
+        return 1 === preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $color) ? $color : $default;
     }
 }

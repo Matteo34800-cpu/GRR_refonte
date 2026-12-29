@@ -113,10 +113,94 @@ class Room
     #[ORM\Column(name: 'couleur_icone', length: 10)]
     private string $iconColor = '';
 
-    public function __construct(Area $area, string $name)
+    public function __construct(Area $area, RoomDetails $details)
     {
         $this->area = $area;
-        $this->name = StoredText::encode($name);
+        $this->configure($details);
+    }
+
+    public function configure(RoomDetails $details): void
+    {
+        $flag = static fn (bool $isOn): string => $isOn ? 'y' : 'n';
+        $this->rename($details->name);
+        $this->description = StoredText::encode($details->description, 60);
+        $this->position = $details->position;
+        $this->minimumLevelToSee = $details->minimumLevelToSee;
+        $this->available = $details->isAvailable ? '1' : '0';
+        $this->bookableByEveryone = !$details->hasBookingList;
+        $this->confidential = $details->isConfidential;
+        $this->hasSheet = $flag($details->hasSheet);
+        $this->showsComment = $flag($details->showsComment);
+        $this->comment = $details->commentHtml;
+        $this->endInput = $details->asksDuration ? 0 : 1;
+        $this->capacity = $details->capacity;
+        $this->maxBookingsPerUser = $details->maxBookingsPerUser;
+        $this->maxDaysAhead = $details->maxDaysAhead;
+        $this->minMinutesAhead = $details->minMinutesAhead;
+        $this->confirmationDays = $details->confirmationDays;
+        $this->minimumLevelToBookForOthers = (string) $details->minimumLevelToBookForOthers;
+        $this->allowsPast = $flag($details->allowsPast);
+        $this->locksBookings = $flag($details->locksBookings);
+        $this->moderated = $details->isModerated;
+        $this->tracksBorrowing = $flag($details->tracksBorrowing);
+        $this->tracksKeys = $flag($details->tracksKeys);
+        $this->participantLevel = $details->participantLevel;
+        $this->minimumLevelToParticipate = $details->minimumLevelToParticipate;
+        $this->defaultMaxParticipants = $details->defaultMaxParticipants;
+        $this->hasOwnColor = $details->hasOwnColor;
+        $this->backgroundColor = $details->backgroundColor;
+        $this->textColor = $details->textColor;
+        $this->iconColor = $details->iconColor;
+    }
+
+    public function details(): RoomDetails
+    {
+        return new RoomDetails(
+            name: $this->name(),
+            description: $this->description(),
+            position: $this->position,
+            minimumLevelToSee: $this->minimumLevelToSee,
+            isAvailable: $this->isAvailable(),
+            hasBookingList: $this->hasBookingList(),
+            isConfidential: $this->confidential,
+            hasSheet: $this->hasSheet(),
+            showsComment: 'y' === $this->showsComment,
+            commentHtml: $this->comment,
+            asksDuration: $this->asksDuration(),
+            capacity: $this->capacity,
+            maxBookingsPerUser: $this->maxBookingsPerUser,
+            maxDaysAhead: $this->maxDaysAhead,
+            minMinutesAhead: $this->minMinutesAhead,
+            confirmationDays: $this->confirmationDays,
+            minimumLevelToBookForOthers: $this->minimumLevelToBookForOthers(),
+            allowsPast: $this->allowsPast(),
+            locksBookings: !$this->letsUsersChangeBookings(),
+            isModerated: $this->isModerated(),
+            tracksBorrowing: $this->tracksBorrowing(),
+            tracksKeys: $this->tracksKeys(),
+            participantLevel: $this->participantLevel,
+            minimumLevelToParticipate: $this->minimumLevelToParticipate,
+            defaultMaxParticipants: $this->defaultMaxParticipants,
+            hasOwnColor: $this->hasOwnColor,
+            backgroundColor: $this->backgroundColor ?: RoomDetails::BACKGROUND,
+            textColor: $this->textColor ?: RoomDetails::FOREGROUND,
+            iconColor: $this->iconColor ?: RoomDetails::FOREGROUND,
+        );
+    }
+
+    public function rename(string $name): void
+    {
+        $this->name = StoredText::encode($name, 60);
+    }
+
+    public function moveTo(Area $area): void
+    {
+        $this->area = $area;
+    }
+
+    public function chooseMainPicture(string $name): void
+    {
+        $this->mainPicture = $name;
     }
 
     public function id(): int

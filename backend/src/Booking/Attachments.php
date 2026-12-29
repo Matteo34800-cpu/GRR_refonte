@@ -66,6 +66,18 @@ final readonly class Attachments
         $this->entityManager->flush();
     }
 
+    /** @param list<int> $roomIds */
+    public function removeAllOf(array $roomIds): void
+    {
+        /** @var list<Attachment> $attachments */
+        $attachments = $this->entityManager->createQueryBuilder()
+            ->select('attachment')->from(Attachment::class, 'attachment')
+            ->join(Booking::class, 'booking', 'WITH', 'booking.id = attachment.bookingId')
+            ->where('booking.room IN (:rooms)')->setParameter('rooms', $roomIds)
+            ->getQuery()->getResult();
+        array_walk($attachments, $this->remove(...));
+    }
+
     public function path(Attachment $attachment): string
     {
         return $this->directory.'/'.$attachment->storedName();
