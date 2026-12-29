@@ -14,6 +14,9 @@ import { DeletionPage } from './resources/DeletionPage';
 import { ResourcesPage } from './resources/ResourcesPage';
 import { RoomFormPage } from './resources/RoomFormPage';
 import { SitesPage } from './resources/SitesPage';
+import { AccountRequestsPage } from './users/AccountRequestsPage';
+import { UserFormPage } from './users/UserFormPage';
+import { UsersPage } from './users/UsersPage';
 
 export interface AdminPageDefinition {
   /** Clé de traduction du titre. */
@@ -40,6 +43,9 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_type: { title: 'admin_type', element: <BookingTypesPage /> },
   admin_type_modify: { title: 'admin_type', element: <BookingTypeFormPage />, menuPage: 'admin_type' },
   admin_overload: { title: 'admin_overload', element: <CustomFieldsPage /> },
+  admin_user: { title: 'admin_user', element: <UsersPage /> },
+  admin_user_modify: { title: 'admin_user', element: <UserFormPage />, menuPage: 'admin_user' },
+  admin_user_demandes: { title: 'admin_user_demandes_titre', element: <AccountRequestsPage /> },
   admin_groupe: { title: 'admin_groupe', element: <GroupsPage /> },
   admin_groupe_edit: { title: 'admin_groupe', element: <GroupFormPage />, menuPage: 'admin_groupe' },
   admin_admin_site: {

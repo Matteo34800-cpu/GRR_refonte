@@ -13,10 +13,12 @@ interface Props<Row> {
   /** Lignes toujours en bas, comme un total : ni triées ni filtrées. */
   lastRows?: Row[];
   initialPageSize?: number;
+  /** Répète les titres sous le tableau. */
+  hasFooter?: boolean;
 }
 
 /** Tableau que l'on peut chercher, trier, paginer et exporter. Seules les colonnes visibles sont exportées. */
-export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPageSize = 10 }: Props<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPageSize = 10, hasFooter = false }: Props<Row>) {
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState<Sorting | null>(null);
   const [pageSize, setPageSize] = useState(initialPageSize);
@@ -30,10 +32,8 @@ export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPa
   const shown = found.slice(first, first + pageSize);
   const visible = columns.map((column, index) => ({ column, index })).filter(({ index }) => !hidden.includes(index));
 
-  const cells = (): Cells => [
-    visible.map(({ column }) => column.title),
-    ...[...found, ...lastRows].map((row) => visible.map(({ column }) => column.text(row))),
-  ];
+  const exported = visible.map(({ column }) => column).filter(({ isControl }) => !isControl);
+  const cells = (): Cells => [exported.map(({ title }) => title), ...[...found, ...lastRows].map((row) => exported.map(({ text }) => text(row)))];
   const sort = (column: number) => setSorting({ column, isDescending: sorting?.column === column && !sorting.isDescending });
 
   return (
@@ -84,7 +84,9 @@ export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPa
         <table className="table table-striped table-bordered dataTable">
           <thead>
             <tr>
-              {visible.map(({ column, index }) => (
+              {visible.map(({ column, index }) => column.isControl ? (
+                <th key={index}>{column.header ?? column.title}</th>
+              ) : (
                 <th key={index} aria-sort={sorting?.column === index ? (sorting.isDescending ? 'descending' : 'ascending') : 'none'}>
                   <button type="button" onClick={() => sort(index)}>
                     {column.header ?? column.title}
@@ -104,13 +106,15 @@ export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPa
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr>
-              {visible.map(({ column, index }) => (
-                <th key={index}>{column.header ?? column.title}</th>
-              ))}
-            </tr>
-          </tfoot>
+          {hasFooter && (
+            <tfoot>
+              <tr>
+                {visible.map(({ column, index }) => (
+                  <th key={index}>{column.header ?? column.title}</th>
+                ))}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       <div className="grr-table-bar">

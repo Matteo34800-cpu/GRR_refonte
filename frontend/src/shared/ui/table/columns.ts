@@ -12,6 +12,8 @@ export interface Column<Row> {
   render?: (row: Row) => ReactNode;
   tooltip?: (row: Row) => string;
   style?: (row: Row) => CSSProperties;
+  /** Champs ou cases à cocher : la colonne n'est ni triée, ni exportée. */
+  isControl?: boolean;
 }
 
 export interface Sorting {
