@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Booking\Api\Administration;
 
 use App\Access\AccessLevel;
+use App\Access\LevelVoter;
 use App\Access\PlaceVoter;
 use App\Access\UserAccess;
 use App\Administration\AdminPage;
@@ -15,10 +16,9 @@ use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -55,12 +55,10 @@ final readonly class MailRecipientController
     }
 
     #[Route(methods: ['PUT'])]
-    public function changeSettings(Request $request, UserAccess $access): JsonResponse
+    #[IsGranted(LevelVoter::ADMINISTRATOR)]
+    public function changeSettings(#[MapRequestPayload] AlwaysConfirms $chosen): JsonResponse
     {
-        if (!$access->highestLevel()->atLeast(AccessLevel::Administrator)) {
-            throw new ApiProblem(403, 'norights');
-        }
-        $this->settings->write('send_always_mail_to_creator', (string) (int) Payload::of($request)->bool('alwaysConfirms'));
+        $this->settings->write('send_always_mail_to_creator', (string) (int) $chosen->alwaysConfirms);
 
         return new JsonResponse(null, 204);
     }
@@ -80,25 +78,23 @@ final readonly class MailRecipientController
 
     #[Route('/rooms/{id:room}', methods: ['POST'])]
     #[IsGranted(PlaceVoter::ADMINISTER, 'room')]
-    public function add(Room $room, Request $request): JsonResponse
+    public function add(Room $room, #[MapRequestPayload] NewFollower $follower): JsonResponse
     {
-        $login = Payload::of($request)->string('login');
         foreach ($this->followers->candidates($room) as $candidate) {
-            if ($candidate->getUserIdentifier() === $login) {
+            if ($candidate->getUserIdentifier() === $follower->login) {
                 $this->followers->add($room, $candidate);
 
                 return new JsonResponse(null, 204);
             }
         }
-        throw new ApiProblem(422, \in_array($login, array_column($this->followers->of($room), 'login'), true) ? 'warning_exist' : 'admin_email_manager_utilisateur_invalide');
+        throw new ApiProblem(422, \in_array($follower->login, array_column($this->followers->of($room), 'login'), true) ? 'warning_exist' : 'admin_email_manager_utilisateur_invalide');
     }
 
     #[Route('/rooms/{id:room}/{login}', methods: ['PUT'])]
     #[IsGranted(PlaceVoter::ADMINISTER, 'room')]
-    public function change(Room $room, string $login, Request $request): JsonResponse
+    public function change(Room $room, string $login, #[MapRequestPayload] FollowedMails $mails): JsonResponse
     {
-        $payload = Payload::of($request);
-        $this->followers->change($room, $login, $payload->bool('onEachBooking'), $payload->bool('weekly'));
+        $this->followers->change($room, $login, $mails->onEachBooking, $mails->weekly);
 
         return new JsonResponse(null, 204);
     }

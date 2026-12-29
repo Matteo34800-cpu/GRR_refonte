@@ -6,7 +6,6 @@ namespace App\Report\Api;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
-use App\Access\UserAccessLoader;
 use App\Booking\Booking;
 use App\Booking\BookingRules;
 use App\Booking\BookingTime;
@@ -21,13 +20,12 @@ use App\Report\ReportStatistics;
 use App\Resource\AreaRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use App\User\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -35,7 +33,6 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final readonly class ReportController
 {
     public function __construct(
-        private UserAccessLoader $accessLoader,
         private EntityManagerInterface $entityManager,
         private Settings $settings,
         private ClockInterface $clock,
@@ -44,9 +41,9 @@ final readonly class ReportController
 
     /** Ce que propose le formulaire : période par défaut et champs où chercher. */
     #[Route('/form', methods: ['GET'])]
-    public function form(#[CurrentUser] ?User $user, AreaRepository $areas): JsonResponse
+    public function form(UserAccess $access, AreaRepository $areas): JsonResponse
     {
-        $access = $this->access($user);
+        $this->denyUnlessOpen($access);
         $today = $this->clock->now()->setTimezone($this->settings->timezone());
         $areaNames = [];
         foreach ($areas->findAll() as $area) {
@@ -67,8 +64,9 @@ final readonly class ReportController
     /** Une recherche ne change rien ; elle passe en POST pour que les critères gardent leur structure. */
     #[Route(methods: ['POST'])]
     public function search(
-        Request $request,
+        #[MapRequestPayload] ReportForm $form,
         #[CurrentUser] ?User $user,
+        UserAccess $access,
         ReportSearch $search,
         ReportStatistics $statistics,
         BookingRules $rules,
@@ -76,10 +74,9 @@ final readonly class ReportController
         BookingTypeRepository $types,
         UserRepository $users,
     ): JsonResponse {
-        $access = $this->access($user);
-        $payload = Payload::of($request);
+        $this->denyUnlessOpen($access);
         $fields = $this->customFields($access);
-        $criteria = $this->criteria($payload, $fields);
+        $criteria = $this->criteria($form, $fields);
         $bookings = $search->find($criteria, $access);
         $names = $users->fullNames(array_values(array_unique(array_map(static fn (Booking $booking): string => $booking->beneficiaryLogin(), $bookings))));
         $entry = static function (Booking $booking) use ($rules, $user, $access, $time, $types, $names, $fields): array {
@@ -117,19 +114,16 @@ final readonly class ReportController
 
         return new JsonResponse([
             'count' => \count($bookings),
-            'entries' => $payload->bool('listsEntries', true) ? array_map($entry, $bookings) : [],
+            'entries' => $form->listsEntries ? array_map($entry, $bookings) : [],
             'summaries' => $statistics->summarize($bookings, $criteria),
         ]);
     }
 
-    private function access(?User $user): UserAccess
+    private function denyUnlessOpen(UserAccess $access): void
     {
-        $access = $this->accessLoader->load($user);
         if (!$access->highestLevel()->atLeast($this->settings->int('allow_search_level'))) {
             throw new ApiProblem(403, 'norights');
         }
-
-        return $access;
     }
 
     /** @return list<CustomField> champs que cette personne peut voir */
@@ -144,11 +138,11 @@ final readonly class ReportController
     }
 
     /** @param list<CustomField> $customFields */
-    private function criteria(Payload $payload, array $customFields): ReportCriteria
+    private function criteria(ReportForm $form, array $customFields): ReportCriteria
     {
-        $timezone = $this->settings->timezone();
-        $start = $payload->date('start', $timezone) ?? throw new ApiProblem(400, 'invalid_parameters');
-        $end = $payload->date('end', $timezone) ?? throw new ApiProblem(400, 'invalid_parameters');
+        if (null === $form->start || null === $form->end) {
+            throw new ApiProblem(422, 'invalid_parameters');
+        }
         $field = static function (string $name) use ($customFields): ReportField|CustomField {
             foreach ($customFields as $customField) {
                 if ($name === "custom{$customField->id()}") {
@@ -159,11 +153,10 @@ final readonly class ReportController
             return ReportField::tryFrom($name) ?? throw new ApiProblem(400, 'invalid_parameters');
         };
         $conditions = array_map(
-            static fn (Payload $condition): ReportCondition => new ReportCondition($field($condition->string('field')), $condition->bool('contains', true), $condition->string('text')),
-            $payload->children('conditions'),
+            static fn (ConditionForm $condition): ReportCondition => new ReportCondition($field($condition->field), $condition->contains, $condition->text),
+            $form->conditions,
         );
-        $groupBy = $payload->optionalString('groupBy');
 
-        return new ReportCriteria($start, $end->modify('+1 day'), $conditions, $payload->bool('matchesAll', true), null === $groupBy ? null : $field($groupBy));
+        return new ReportCriteria($form->start, $form->end->modify('+1 day'), $conditions, $form->matchesAll, null === $form->groupBy ? null : $field($form->groupBy));
     }
 }

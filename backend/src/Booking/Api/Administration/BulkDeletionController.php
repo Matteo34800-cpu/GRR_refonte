@@ -10,11 +10,9 @@ use App\Administration\AdminPage;
 use App\Booking\BookingPurge;
 use App\Resource\Area;
 use App\Resource\AreaRepository;
-use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -23,7 +21,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AdminPage::BulkDeletion->value)]
 final readonly class BulkDeletionController
 {
-    public function __construct(private AreaRepository $areas, private BookingPurge $purge, private Settings $settings)
+    public function __construct(private AreaRepository $areas, private BookingPurge $purge)
     {
     }
 
@@ -38,43 +36,31 @@ final readonly class BulkDeletionController
 
     /** Nombre de réservations qui seraient effacées, par domaine. */
     #[Route('/preview', methods: ['POST'])]
-    public function preview(Request $request, UserAccess $access): JsonResponse
+    public function preview(#[MapRequestPayload] DeletionPeriod $period, UserAccess $access): JsonResponse
     {
-        [$areaIds, $start, $end] = $this->read($request, $access);
+        [$areaIds, $start, $end] = $this->read($period, $access);
         $counts = $this->purge->countBetween($areaIds, $start, $end);
 
         return new JsonResponse(array_map(static fn (int $id): array => ['areaId' => $id, 'count' => $counts[$id] ?? 0], $areaIds));
     }
 
     #[Route(methods: ['POST'])]
-    public function delete(Request $request, UserAccess $access): JsonResponse
+    public function delete(#[MapRequestPayload] DeletionPeriod $period, UserAccess $access): JsonResponse
     {
-        return new JsonResponse(['deleted' => $this->purge->between(...$this->read($request, $access))]);
+        return new JsonResponse(['deleted' => $this->purge->between(...$this->read($period, $access))]);
     }
 
     /**
-     * « firstDay » et « lastDay » sont compris dans la période. Il suffit de l'un des deux.
-     *
      * @return array{non-empty-list<int>, ?int, ?int} domaines, puis début et fin de la période
      */
-    private function read(Request $request, UserAccess $access): array
+    private function read(DeletionPeriod $period, UserAccess $access): array
     {
-        $payload = Payload::of($request);
-        $first = $payload->date('firstDay', $this->settings->timezone());
-        $last = $payload->date('lastDay', $this->settings->timezone());
-        if (null === $first && null === $last) {
-            throw new ApiProblem(422, 'admin_delete_entry_date_invalide');
-        }
-        if (null !== $first && null !== $last && $last < $first) {
-            throw new ApiProblem(422, 'admin_delete_entry_plage_invalide');
-        }
-        $chosen = $payload->ints('areas');
-        $areaIds = array_values(array_intersect(array_map(static fn (Area $area): int => $area->id(), $this->administered($access)), $chosen));
+        $areaIds = array_values(array_intersect(array_map(static fn (Area $area): int => $area->id(), $this->administered($access)), $period->areas));
         if ([] === $areaIds) {
             throw new ApiProblem(422, 'admin_delete_entry_aucun_domaine');
         }
 
-        return [$areaIds, $first?->getTimestamp(), $last?->modify('+1 day')->getTimestamp()];
+        return [$areaIds, $period->firstDay?->getTimestamp(), $period->lastDay?->modify('+1 day')->getTimestamp()];
     }
 
     /** @return list<Area> */

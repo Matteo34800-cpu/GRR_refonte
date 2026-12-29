@@ -54,7 +54,7 @@ final readonly class ContentBuilder
     private function beneficiary(BookingInput $input, ?Booking $existing, User $user): array
     {
         return match (true) {
-            null !== $input->externalName => ['', $input->externalName, $input->externalEmail],
+            null !== $input->externalBeneficiary => ['', $input->externalBeneficiary->name, $input->externalBeneficiary->email],
             null !== $input->beneficiary => [strtoupper($input->beneficiary), '', ''],
             null !== $existing => [$existing->beneficiaryLogin(), $existing->externalBeneficiaryName(), $existing->externalBeneficiaryEmail()],
             default => [$user->getUserIdentifier(), '', ''],

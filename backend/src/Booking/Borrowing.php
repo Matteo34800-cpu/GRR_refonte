@@ -17,6 +17,12 @@ enum Borrowing: string
         return lcfirst($this->name);
     }
 
+    /** @return list<string> */
+    public static function keys(): array
+    {
+        return array_map(static fn (self $case): string => $case->key(), self::cases());
+    }
+
     public static function fromKey(string $key): ?self
     {
         foreach (self::cases() as $case) {

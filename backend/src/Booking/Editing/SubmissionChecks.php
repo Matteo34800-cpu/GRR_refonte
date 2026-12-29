@@ -39,7 +39,7 @@ final readonly class SubmissionChecks
         $area = $submission->area();
         $isIncomplete = TitlePolicy::Optional !== $area->titlePolicy() && '' === $input->title
             || DescriptionPolicy::Required === $area->descriptionPolicy() && '' === $input->description
-            || null !== $input->externalName && '' === $input->externalName;
+            || '' === $input->externalBeneficiary?->name;
         foreach ($fields as $field) {
             $value = $input->customFields[$field->id()] ?? '';
             $isIncomplete = $isIncomplete || $field->isRequired() && '' === $value;
@@ -50,7 +50,8 @@ final readonly class SubmissionChecks
         if ($isIncomplete) {
             throw new ApiProblem(422, 'required');
         }
-        if ('' !== $input->externalEmail && !filter_var($input->externalEmail, \FILTER_VALIDATE_EMAIL)) {
+        $email = $input->externalBeneficiary->email ?? '';
+        if ('' !== $email && !filter_var($email, \FILTER_VALIDATE_EMAIL)) {
             throw new ApiProblem(422, 'invalid_owner_email_address');
         }
     }
@@ -62,11 +63,11 @@ final readonly class SubmissionChecks
         }
         $input = $submission->input;
         $existing = $submission->existingIn($room);
-        $isForSelf = null === $input->externalName
+        $isForSelf = null === $input->externalBeneficiary
             && (null === $input->beneficiary || strtoupper($input->beneficiary) === $submission->user->getUserIdentifier());
         $isUnchanged = null !== $existing
             && $input->beneficiary === $existing->beneficiaryLogin()
-            && ($input->externalName ?? '') === $existing->externalBeneficiaryName();
+            && ($input->externalBeneficiary->name ?? '') === $existing->externalBeneficiaryName();
         if (!$isForSelf && !$isUnchanged && !$this->rules->canBookForOthers($submission->access, $room)) {
             throw new ApiProblem(403, 'error_qui_peut_reserver_pour');
         }
