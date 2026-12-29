@@ -74,3 +74,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Emprunt avec rappel quotidien | la ressource n'apparaissait plus comme empruntée dans les plannings | elle y apparaît |
 | Emprunt, rappel sans mail possible | l'option était choisie d'office | elle est grisée |
 | Fiche, clé et courrier non suivis | enregistrer la fiche les remettait à zéro | leur valeur est gardée |
+| Fichiers joints, téléchargement | adresse publique, ouverte à tous ceux qui la connaissent | le droit de voir les fichiers du domaine est vérifié |
+| Fichiers joints, type | seul le nom était contrôlé | le contenu doit correspondre à l'extension |
+| Fichiers joints, suppression | corbeille montrée à tous, sans confirmation ; retour au planning de la semaine | montrée à ceux qui peuvent supprimer, avec confirmation ; on reste sur la fiche |
+| Fichiers joints, même nom | un nom déjà présent sur le serveur était refusé | accepté |
