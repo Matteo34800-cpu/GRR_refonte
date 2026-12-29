@@ -3,6 +3,8 @@ import type { RouteObject } from 'react-router';
 import { LoggedOutPage } from '../features/authentication/LoggedOutPage';
 import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
+import { BookingHistoryPage } from '../features/bookings/BookingHistoryPage';
+import { BookingSheetPage } from '../features/bookings/BookingSheetPage';
 import { DayPlanningPage } from '../features/planning/day/DayPlanningPage';
 import { HomeRedirect } from '../features/planning/HomeRedirect';
 import { CompactMonthPage } from '../features/planning/month/CompactMonthPage';
@@ -39,6 +41,8 @@ export const routes: RouteObject[] = [
               { path: 'annee_all', element: <YearPage view="annee_all" /> },
             ],
           },
+          { path: 'vuereservation', element: <BookingSheetPage /> },
+          { path: 'resahistorique', element: <BookingHistoryPage /> },
           { path: '*', element: <NotPortedPage /> },
         ],
       },
