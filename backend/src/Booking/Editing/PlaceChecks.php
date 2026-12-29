@@ -64,4 +64,12 @@ final readonly class PlaceChecks
             throw new ApiProblem(422, $problem);
         }
     }
+
+    /** Une réservation « sous réserve » doit être confirmée avant le jour où elle commence. */
+    public function verifyConfirmation(TimeRange $range, Room $room, ?int $confirmBefore): void
+    {
+        if ($room->confirmationDays() > 0 && null !== $confirmBefore && $confirmBefore >= $range->start->setTime(0, 0)->getTimestamp()) {
+            throw new ApiProblem(422, 'error_date_confirm_reservation');
+        }
+    }
 }

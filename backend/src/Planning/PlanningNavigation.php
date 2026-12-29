@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Planning;
 
+use App\Access\AccessLevel;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Resource\Area;
@@ -36,7 +37,11 @@ final readonly class PlanningNavigation
         $rooms = $this->rooms->ofArea($area);
         $multisite = $this->settings->bool('module_multisite');
 
+        $canMove = $this->settings->bool('fct_drag_drop') && $access->highestLevel()->atLeast(AccessLevel::User);
+
         return [
+            'canMoveBookings' => $canMove,
+            'canSwapBookings' => $canMove && $this->settings->bool('fct_echange_resa'),
             'listFormat' => $selection->user?->listType() ?: $this->settings->string('area_list_format', 'item'),
             'menuPosition' => 2 === $this->settings->int('menu_gauche', 1) ? 'top' : 'left',
             'menuStartsHidden' => 0 === $this->settings->int('menu_gauche', 1),
