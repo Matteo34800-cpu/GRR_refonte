@@ -25,6 +25,10 @@ services:
         arguments:
             $directory: '%env(resolve:ROOM_PICTURES_DIR)%'
 
+    App\Administration\GrrWebsite:
+        arguments:
+            $isEnabled: '%env(bool:GRR_WEBSITE_ENABLED)%'
+
     App\Authentication\TwoFactor\TwoFactor:
         arguments:
             $isDisabled: '%env(bool:TWO_FACTOR_DISABLED)%'
