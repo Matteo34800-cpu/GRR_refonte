@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api, type ApiError } from '../../../shared/api/client';
 import type { CalendarDate } from '../../../shared/date';
 import type { Moment } from '../api';
+import type { Repetition } from '../repetition';
 
 export type DurationUnit = 'periods' | 'minutes' | 'hours' | 'days' | 'weeks';
 
@@ -34,6 +35,8 @@ export interface BookingValues {
   isKeyGiven: boolean;
   isMailReceived: boolean;
   isBorrowed: boolean;
+  /** Null pour une réservation isolée. */
+  repetition: Repetition | null;
   notifiesBeneficiary: boolean;
 }
 
@@ -55,6 +58,8 @@ export interface RoomOption {
   asksDuration: boolean;
   canChooseBeneficiary: boolean;
   canNotify: boolean;
+  /** Étendue maximale d'une série ; null : pas de limite, 0 : pas de série. */
+  maxSeriesDays: number | null;
   /** 0 : pas de réservation sous réserve de confirmation. */
   confirmationDays: number;
   asksKey: boolean;
@@ -66,6 +71,8 @@ export interface RoomOption {
 export interface AreaOptions {
   id: number;
   name: string;
+  /** 0 pour dimanche. */
+  weekStart: number;
   /** Noms des créneaux intitulés ; null si le domaine utilise des heures. */
   periods: string[] | null;
   opening: string;
@@ -80,7 +87,7 @@ export interface AreaOptions {
 }
 
 export interface BookingFormData {
-  mode: 'create' | 'change' | 'copy';
+  mode: 'create' | 'change' | 'changeSeries' | 'copy';
   id: number | null;
   creator: string | null;
   firstDay: CalendarDate;
@@ -89,6 +96,12 @@ export interface BookingFormData {
   isCentered: boolean;
   asksMail: boolean;
   asksExternalEmail: boolean;
+  /** Longueur du cycle « Jours Cycles » ; 0 s'il n'est pas utilisé. */
+  cycleDayCount: number;
+  canSkipPublicHolidays: boolean;
+  canSkipSchoolHolidays: boolean;
+  /** On modifie une seule réservation d'une série : sa répétition est montrée sans pouvoir la changer. */
+  isInSeries: boolean;
   areas: AreaOptions[];
   people: { login: string; name: string }[];
   values: Omit<BookingValues, 'isAllDay' | 'isConfirmed' | 'notifiesBeneficiary'>;

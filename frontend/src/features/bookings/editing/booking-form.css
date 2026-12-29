@@ -37,4 +37,9 @@
 /* Résultat de la vérification, au-dessus des boutons */
 #verification_resa { max-width: 420px; max-height: 40vh; overflow: auto; font-size: 13px; }
 #verification_resa ul { margin: 4px 0 0; padding-left: 18px; }
-#verification_resa .replace-conflicts { white-space: normal; }
+#verification_resa .override-conflicts { white-space: normal; }
+
+/* Périodicité */
+#main .repetition-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 0; border: 0; background: none; color: inherit; }
+#main .repetition-line { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+#main .repetition-line > .form-check-input { flex-shrink: 0; margin: 0 8px 0 0; }

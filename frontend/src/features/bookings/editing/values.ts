@@ -1,3 +1,4 @@
+import { rules } from '../repetition';
 import type { AreaOptions, BookingFormData, BookingValues, CustomField, RoomOption } from './api';
 import { savedDefault } from './defaults';
 
@@ -51,6 +52,7 @@ export function placePayload(form: BookingFormData, values: BookingValues) {
     confirmBefore,
     isConfirmed,
     ...(room.canChooseBeneficiary ? { beneficiary: values.externalBeneficiary ? undefined : values.beneficiary } : {}),
+    ...(values.repetition && room.maxSeriesDays !== 0 ? { repetition: values.repetition, changesSeries: form.mode === 'changeSeries' } : {}),
   };
 }
 
@@ -108,6 +110,13 @@ export function fieldErrors(form: BookingFormData, values: BookingValues, t: Tra
     if (area.periods === null) {
       require(`${name}_time`, moment.time ?? '', t('heure_invalide'));
     }
+  }
+  const { repetition } = values;
+  if (repetition?.rule === rules.weekly && repetition.weekdays.length === 0) {
+    errors.rep_num_weeks = t('choose_a_day');
+  }
+  if (repetition) {
+    require('rep_end_date', repetition.lastDay, t('incomplete_date'));
   }
   return errors;
 }

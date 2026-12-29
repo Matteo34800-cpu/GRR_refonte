@@ -55,7 +55,7 @@ export function OptionFields({ form, room, values, onChange }: Props) {
 /** Réservation « sous réserve » : on choisit sa date limite à la création, ensuite on peut seulement la confirmer. */
 export function ConfirmationField({ form, room, values, onChange }: Props) {
   const { t, locale } = useI18n();
-  const isNew = form.mode !== 'change';
+  const isNew = form.mode === 'create' || form.mode === 'copy';
   if (room.confirmationDays === 0 || (!isNew && values.confirmBefore === null)) {
     return null;
   }

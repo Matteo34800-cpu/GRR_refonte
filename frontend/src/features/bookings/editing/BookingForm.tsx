@@ -8,13 +8,14 @@ import { BeneficiaryFields } from './BeneficiaryFields';
 import { CustomFieldInput } from './CustomFieldInput';
 import { FieldError, RequiredMark } from './Field';
 import { ConfirmationField, OptionFields } from './OptionFields';
+import { RepetitionCard } from './RepetitionCard';
 import { RoomFields } from './RoomFields';
 import { TimeFields } from './TimeFields';
 import { TypeField } from './TypeField';
 import { customFieldValue, fieldErrors, initialValues, placePayload, savePayload, selection } from './values';
 import './booking-form.css';
 
-const titles = { create: 'addentry', change: 'editentry', copy: 'copyentry' };
+const titles = { create: 'addentry', change: 'editentry', changeSeries: 'editseries', copy: 'copyentry' };
 
 interface Props {
   form: BookingFormData;
@@ -124,12 +125,15 @@ export function BookingForm({ form, onSaved, onCancel }: Props) {
             </div>
           </div>
 
+          <RepetitionCard form={form} area={area} room={room} values={values} errors={shownErrors} onChange={change} />
+
           <div id="fixe">
             <Availability
               isPending={availability.isPending || save.isPending}
               isFree={availability.isFree && !save.isError}
               error={save.error ?? availability.error}
-              onReplace={saveConflicts?.canOverride ? () => save.mutate({ ...savePayload(form, values), conflicts: 'delete' }) : undefined}
+              onOverride={saveConflicts?.canOverride ? (conflicts) => save.mutate({ ...savePayload(form, values), conflicts }) : undefined}
+              canSkip={values.repetition !== null}
             />
             <button type="button" className="btn btn-secondary" onClick={onCancel}>
               <i className="fa-solid fa-xmark me-1" aria-hidden="true" /> {t('cancel')}
