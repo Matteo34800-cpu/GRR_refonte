@@ -5,10 +5,11 @@ interface Props {
   icon?: string;
   className?: string;
   tools?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
-export function Card({ title, icon, className = 'card-primary card-outline', tools, children }: Props) {
+export function Card({ title, icon, className = 'card-primary card-outline', tools, footer, children }: Props) {
   return (
     <div className={`card ${className}`}>
       <div className="card-header">
@@ -18,6 +19,7 @@ export function Card({ title, icon, className = 'card-primary card-outline', too
         {tools && <div className="card-tools">{tools}</div>}
       </div>
       <div className="card-body">{children}</div>
+      {footer && <div className="card-footer">{footer}</div>}
     </div>
   );
 }

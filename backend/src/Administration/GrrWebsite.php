@@ -14,6 +14,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final readonly class GrrWebsite
 {
     public const INSTALLED_VERSION = '5.0.0a';
+    /** Numéro de la structure de la base que cette version attend. */
+    public const DATABASE_VERSION = '0500000';
 
     private const URL = 'https://grr.devome.com/API/';
     private const NEWS_FEED = 'Hkq45qzeuy74cw54sdf7';

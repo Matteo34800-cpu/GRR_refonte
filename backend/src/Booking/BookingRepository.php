@@ -167,6 +167,14 @@ class BookingRepository extends ServiceEntityRepository
         return $borrowings;
     }
 
+    public function acceptAll(): void
+    {
+        $this->createQueryBuilder('booking')->update()
+            ->set('booking.moderation', ModerationState::Accepted->value)
+            ->where('booking.moderation = :pending')->setParameter('pending', ModerationState::Pending->value)
+            ->getQuery()->execute();
+    }
+
     /** Un prêt ou une clé non rendus n'ont plus de sens si la ressource n'est plus suivie. */
     public function returnAll(Room $room, bool $keys, bool $loans): void
     {

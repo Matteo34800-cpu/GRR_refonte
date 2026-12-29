@@ -83,8 +83,43 @@ final readonly class BookingPurge
     {
         [$selection, $values, $types] = $this->selection($areaIds, $start, $end);
         $bookings = $this->connection->fetchAllKeyValue("SELECT entry.id, entry.repeat_id $selection", $values, $types);
+        $this->remove($bookings);
+
+        return \count($bookings);
+    }
+
+    /** Efface les réservations terminées avant ce moment. */
+    public function endedBefore(int $time): void
+    {
+        $this->remove($this->connection->fetchAllKeyValue("SELECT id, repeat_id FROM {$this->tables->name('entry')} WHERE end_time < ?", [$time]));
+        $this->connection->executeStatement("DELETE FROM {$this->tables->name('repeat')} WHERE end_date < ?", [$time]);
+        $this->connection->executeStatement("DELETE FROM {$this->tables->name('entry_moderate')} WHERE end_time < ?", [$time]);
+    }
+
+    /** Efface les réservations supprimées, gardées jusque là pour l'historique, et leur historique. */
+    public function deleted(): void
+    {
+        $this->connection->executeStatement("DELETE FROM {$this->tables->name('log_resa')} WHERE idresa IN (SELECT id FROM {$this->tables->name('entry')} WHERE supprimer = 1)");
+        $this->remove($this->connection->fetchAllKeyValue("SELECT id, repeat_id FROM {$this->tables->name('entry')} WHERE supprimer = 1"));
+    }
+
+    public function all(): void
+    {
+        $this->remove($this->connection->fetchAllKeyValue("SELECT id, repeat_id FROM {$this->tables->name('entry')}"));
+        foreach (['repeat', 'entry_moderate'] as $table) {
+            $this->connection->executeStatement("DELETE FROM {$this->tables->name($table)}");
+        }
+    }
+
+    /**
+     * Avec leurs fichiers et leurs participants, et les séries qui n'ont plus de réservation.
+     *
+     * @param array<int|string, mixed> $bookings numéro de série de chaque réservation, 0 sans série
+     */
+    private function remove(array $bookings): void
+    {
         $series = array_values(array_unique(array_filter(array_map(intval(...), $bookings))));
-        foreach (array_chunk(array_keys($bookings), self::CHUNK) as $ids) {
+        foreach (array_chunk(array_map(intval(...), array_keys($bookings)), self::CHUNK) as $ids) {
             $this->attachments->removeOf($ids);
             foreach (['participants' => 'idresa', 'entry_moderate' => 'id', 'entry' => 'id'] as $table => $column) {
                 $this->connection->executeStatement("DELETE FROM {$this->tables->name($table)} WHERE $column IN (?)", [$ids], [ArrayParameterType::INTEGER]);
@@ -97,8 +132,6 @@ final readonly class BookingPurge
                 [ArrayParameterType::INTEGER, ArrayParameterType::INTEGER],
             );
         }
-
-        return \count($bookings);
     }
 
     /**
