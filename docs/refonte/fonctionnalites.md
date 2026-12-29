@@ -14,10 +14,10 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 
 ## Plannings
 - [x] Jour (la fenêtre de détail, le glisser-déposer et l'échange arrivent avec les réservations)
-- [ ] Semaine (une ressource, toutes)
-- [ ] Mois (une ressource, toutes, vue compacte)
-- [ ] Année (une ressource, toutes)
-- [ ] Version imprimable
+- [x] Semaine (une ressource, toutes)
+- [x] Mois (une ressource, toutes, vue compacte)
+- [x] Année (une ressource, toutes)
+- [x] Version imprimable
 - [ ] Glisser-déposer et étirement
 
 ## Réservations
@@ -43,6 +43,10 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Mon compte, mes réservations, mes connexions
 
 ## Administration
+| Plannings semaine et mois, « + » | affiché selon trois réglages de calcul, parfois sur un jour déjà complet | affiché seulement quand une réservation est vraiment possible |
+| Année, tous les domaines | restait vide sans le module multisite, et listait des domaines interdits | montre les domaines que la personne peut voir |
+| Plannings, heures débordant sur un autre jour | notées différemment selon la vue | toujours « <== » et « ==> » |
+| Plannings, type supprimé | la réservation disparaissait alors que le créneau restait pris | elle reste visible, sans couleur |
 - [ ] Configuration générale, page de connexion, réservations, comptes, couleurs
 - [ ] Sites, domaines, ressources, types, champs additionnels
 - [ ] Utilisateurs, groupes, droits, demandes de compte
