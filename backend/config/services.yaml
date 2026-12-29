@@ -25,6 +25,10 @@ services:
         arguments:
             $directory: '%env(resolve:ROOM_PICTURES_DIR)%'
 
+    App\Settings\PublicImages:
+        arguments:
+            $directory: '%env(resolve:PUBLIC_IMAGES_DIR)%'
+
     App\Administration\GrrWebsite:
         arguments:
             $isEnabled: '%env(bool:GRR_WEBSITE_ENABLED)%'

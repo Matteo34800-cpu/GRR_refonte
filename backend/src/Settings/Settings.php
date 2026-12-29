@@ -20,6 +20,12 @@ final class Settings implements ResetInterface
     ) {
     }
 
+    /** Faux si le réglage n'a jamais été enregistré. */
+    public function has(string $name): bool
+    {
+        return isset($this->all()[$name]);
+    }
+
     public function string(string $name, string $default = ''): string
     {
         return $this->all()[$name] ?? $default;
@@ -61,6 +67,16 @@ final class Settings implements ResetInterface
     {
         $this->connection->executeStatement(\sprintf('REPLACE INTO %s (NAME, VALUE) VALUES (?, ?)', $this->tables->name('setting')), [$name, $value]);
         $this->reset();
+    }
+
+    /** @param array<string, string> $values par nom */
+    public function writeAll(array $values): void
+    {
+        $this->connection->transactional(function () use ($values): void {
+            foreach ($values as $name => $value) {
+                $this->write($name, $value);
+            }
+        });
     }
 
     /** Garde la valeur déjà enregistrée par une autre requête au même moment. */

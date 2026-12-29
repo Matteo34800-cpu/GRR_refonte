@@ -8,6 +8,7 @@ import { ErrorMessage } from '../bookings/BookingSheet';
 import './admin.css';
 import { AdminNavbar } from './AdminNavbar';
 import { AdminSidebar } from './AdminSidebar';
+import { FieldHighlight } from './FieldHighlight';
 import { useAdminMenu } from './menu';
 import { ADMIN_PAGES } from './pages';
 import { SubtitleSlot } from './Subtitle';
@@ -66,6 +67,7 @@ export function AdminLayout() {
                 // Une page n'hérite jamais de l'état de la précédente
                 <SubtitleSlot value={subtitleSlot}>
                   <Suspense key={query.toString()} fallback={null}>
+                    <FieldHighlight />
                     {page?.element ?? <div className="alert alert-info">Cette page de l’administration n’est pas encore portée.</div>}
                   </Suspense>
                 </SubtitleSlot>
