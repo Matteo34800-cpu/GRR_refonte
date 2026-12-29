@@ -55,7 +55,9 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Réservation et suppression en bloc, suppression par dates
 - [x] Mails et modèles de mails
 - [ ] Modules et points d'accroche
-- [ ] Journaux, sauvegarde, import, nettoyage
+- [x] Journaux des réservations et des connexions
+- [ ] Sauvegarde, restauration, nettoyage et informations
+- [ ] Import de fichiers
 - [x] Mode démonstration
 
 ## Technique

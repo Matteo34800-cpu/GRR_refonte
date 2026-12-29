@@ -156,3 +156,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Serveur de mails | Le mot de passe vide ne dit pas s'il est gardé ; le mail d'essai annonce un succès même si l'envoi est désactivé | L'essai signale que l'envoi est désactivé ; `log_mail` et le nom de l'expéditeur restent sans effet, comme avant |
 | Modèles de mails | Enregistre tous les modèles de toutes les langues | N'enregistre que ceux qui ont changé ; réinitialiser efface la modification |
 | `$gc_MaxMail` | 30 envois au plus par page | Sans limite : les mails partent après la réponse |
+| Journal des réservations | Heures dans le fuseau de la base de données, décalées si elle n'est pas réglée comme le site | Heures du site |
+| Utilisateurs connectés | Une ligne par session | Une ligne par personne ; la déconnexion ferme toutes ses sessions |

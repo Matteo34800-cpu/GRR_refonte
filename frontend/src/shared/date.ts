@@ -108,3 +108,8 @@ export function formatDateTime(dateTime: string): string {
   const [date = '', time = ''] = dateTime.split(' ');
   return `${date.split('-').reverse().join('/')} ${time}`;
 }
+
+/** « 2027-01-05 08:00:00 » s'affiche « 05-01-2027 08:00:00 ». */
+export function displayMoment(moment: string): string {
+  return moment.replace(/^(\d+)-(\d+)-(\d+)/, '$3-$2-$1');
+}

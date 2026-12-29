@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace App\Booking\Api;
 
 use App\Booking\BookingDeletion;
-use App\Booking\BookingHistory;
 use App\Booking\BookingOpener;
 use App\Booking\BookingRules;
 use App\Booking\BookingSheet;
-use App\Booking\BookingTime;
 use App\Booking\DeletionScope;
-use App\Booking\HistoryEntry;
 use App\Shared\Api\ApiProblem;
 use App\User\User;
-use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -49,20 +45,13 @@ final readonly class BookingController
     }
 
     #[Route('/history', methods: ['GET'])]
-    public function history(int $id, #[CurrentUser] ?User $user, BookingHistory $history, BookingTime $time, HtmlSanitizerInterface $sanitizer): JsonResponse
+    public function history(int $id, #[CurrentUser] ?User $user, HistoryView $history): JsonResponse
     {
         [$booking, $access] = $this->opener->open($id, $user);
         if (!$this->rules->canSeeHistory($access, $booking)) {
             throw new ApiProblem(403, 'norights');
         }
 
-        return new JsonResponse(['entries' => array_map(static fn (HistoryEntry $entry): array => [
-            'at' => $time->local($entry->time)->format('Y-m-d H:i:s'),
-            'action' => $entry->action?->key(),
-            'login' => $entry->login,
-            'detailsHtml' => $sanitizer->sanitize($entry->detailsHtml),
-            'recipient' => $entry->recipient?->key(),
-            'failed' => $entry->failed,
-        ], $history->of($booking))]);
+        return new JsonResponse(['entries' => $history->of($booking)]);
     }
 }

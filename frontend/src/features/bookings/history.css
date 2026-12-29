@@ -1,11 +1,10 @@
-/* Reprise de la frise de l'ancienne page « resahistorique » */
-/* Timeline styling */
-.timeline {
+/* Reprise de la frise de l'ancienne page « resahistorique ». L'administration a la sienne, dans AdminLTE. */
+.grr-history .timeline {
   position: relative;
   padding: 20px 0;
 }
 
-.timeline::before {
+.grr-history .timeline::before {
   content: '';
   position: absolute;
   left: 40px;
@@ -15,13 +14,13 @@
   background: linear-gradient(to bottom, #007bff, #28a745, #ffc107, #dc3545);
 }
 
-.time-label {
+.grr-history .time-label {
   margin-bottom: 15px;
   position: relative;
   z-index: 2;
 }
 
-.time-label span {
+.grr-history .time-label span {
   padding: 8px 15px;
   border-radius: 4px;
   font-weight: 600;
@@ -30,14 +29,14 @@
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.timeline-item {
+.grr-history .timeline-item {
   margin-bottom: 25px;
   position: relative;
   padding-left: 100px;
   min-height: 60px;
 }
 
-.timeline-item i {
+.grr-history .timeline-item i {
   position: absolute;
   left: 15px;
   top: 15px;
@@ -53,35 +52,35 @@
   box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
-.timeline .bg-green {
+.grr-history .timeline .bg-green {
   background: #28a745;
 }
 
-.timeline .bg-orange {
+.grr-history .timeline .bg-orange {
   background: #fd7e14;
 }
 
-.timeline .bg-purple {
+.grr-history .timeline .bg-purple {
   background: #6f42c1;
 }
 
-.timeline .bg-blue {
+.grr-history .timeline .bg-blue {
   background: #007bff;
 }
 
-.timeline .bg-red {
+.grr-history .timeline .bg-red {
   background: #dc3545;
 }
 
-.timeline .bg-info {
+.grr-history .timeline .bg-info {
   background: #17a2b8;
 }
 
-.timeline .bg-gray {
+.grr-history .timeline .bg-gray {
   background: #6c757d;
 }
 
-.timeline-header {
+.grr-history .timeline-header {
   margin-top: 0;
   margin-bottom: 10px;
   font-size: 16px;
@@ -89,16 +88,16 @@
   color: #333;
 }
 
-.timeline-header a {
+.grr-history .timeline-header a {
   color: #007bff;
   text-decoration: none;
 }
 
-.timeline-header a:hover {
+.grr-history .timeline-header a:hover {
   text-decoration: underline;
 }
 
-.timeline-body {
+.grr-history .timeline-body {
   background: #f8f9fa;
   border-left: 3px solid #007bff;
   padding: 15px;
@@ -108,7 +107,7 @@
   line-height: 1.6;
 }
 
-.timeline .time {
+.grr-history .timeline .time {
   font-size: 12px;
   color: #999;
   font-weight: 500;
@@ -116,7 +115,7 @@
   display: inline-block;
 }
 
-.timeline .time i {
+.grr-history .timeline .time i {
   width: auto !important;
   height: auto !important;
   border-radius: 0 !important;
@@ -129,19 +128,19 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .timeline {
+  .grr-history .timeline {
     padding-left: 20px;
   }
 
-  .timeline::before {
+  .grr-history .timeline::before {
     left: 20px;
   }
 
-  .timeline-item {
+  .grr-history .timeline-item {
     padding-left: 80px;
   }
 
-  .timeline-item i {
+  .grr-history .timeline-item i {
     left: 0;
     width: 40px;
     height: 40px;

@@ -7,25 +7,8 @@ import { Icon } from '../../shared/ui/Dropdown';
 import { useBooking, useBookingHistory, type BookingDetails, type HistoryEntry } from './api';
 import { ErrorMessage, PersonName } from './BookingSheet';
 import { useBookingFormat } from './format';
+import { HISTORY_ICONS, HISTORY_RECIPIENTS } from './history';
 import './history.css';
-
-const icons: Record<NonNullable<HistoryEntry['action']>, { name: string; color: string }> = {
-  created: { name: 'plus', color: 'green' },
-  changed: { name: 'edit', color: 'orange' },
-  moderated: { name: 'check', color: 'purple' },
-  participation: { name: 'id-badge', color: 'blue' },
-  deleted: { name: 'trash', color: 'red' },
-  moved: { name: 'bars', color: 'orange' },
-  borrowing: { name: 'key', color: 'orange' },
-  mailSent: { name: 'envelope', color: 'green' },
-  exchanged: { name: 'exchange', color: 'orange' },
-};
-
-const recipients = {
-  administrator: 'mail_desc_dest_adm',
-  beneficiary: 'mail_desc_dest_beneficiaire',
-  manager: 'mail_desc_dest_gestionnaire',
-};
 
 export function BookingHistoryPage() {
   const [query] = useSearchParams();
@@ -39,7 +22,7 @@ export function BookingHistoryPage() {
   return (
     booking &&
     history && (
-      <div className="row">
+      <div className="row grr-history">
         <div className="col col-md-12">
           <Summary booking={booking} />
         </div>
@@ -117,7 +100,7 @@ function Timeline({ entries }: { entries: HistoryEntry[] }) {
     <div className="timeline">
       {entries.map(({ at, action, login, detailsHtml, recipient, failed }, index) => {
         const day = at.slice(0, 10);
-        const icon = action && icons[action];
+        const icon = action && HISTORY_ICONS[action];
         return (
           <Fragment key={index}>
             {day !== entries[index - 1]?.at.slice(0, 10) && (
@@ -131,7 +114,7 @@ function Timeline({ entries }: { entries: HistoryEntry[] }) {
                 <Icon name="clock" /> {at}
               </span>
               <h3 className="timeline-header">
-                {recipient ? t(recipients[recipient]) : login} {failed && <small className="text-danger">{t('error')}</small>}
+                {recipient ? t(HISTORY_RECIPIENTS[recipient]) : login} {failed && <small className="text-danger">{t('error')}</small>}
               </h3>
               <div className="timeline-body" dangerouslySetInnerHTML={{ __html: detailsHtml }} />
             </div>
