@@ -42,6 +42,7 @@ final readonly class ConfigController
             'passwordResetEnabled' => $this->settings->bool('fct_reinit_mdp') && $this->settings->mailEnabled() && '' !== trim($this->settings->string('grr_url')),
             'accountRequestsEnabled' => $this->settings->bool('fct_crea_cpt'),
             'bookingRequestsEnabled' => $this->settings->bool('mail_etat_destinataire'),
+            'bookingsOpenInPopup' => !$this->settings->bool('display_level_view_entry'),
             'administratorContactUrl' => $this->administratorContactUrl(),
             'authenticationRequired' => $this->settings->bool('authentification_obli', true),
             'defaultLocale' => $this->locales->default(),

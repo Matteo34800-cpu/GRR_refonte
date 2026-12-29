@@ -37,6 +37,12 @@ class BookingRepository extends ServiceEntityRepository
         return $bookings;
     }
 
+    /** @return list<Booking> */
+    public function ofSeries(int $seriesId): array
+    {
+        return $this->findBy(['seriesId' => $seriesId, 'deleted' => false], ['start' => 'ASC']);
+    }
+
     /**
      * Nombre de réservations en cours ou à venir d'une personne, par ressource.
      *

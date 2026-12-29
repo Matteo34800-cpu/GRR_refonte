@@ -43,7 +43,7 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
     {
         $names = [];
         foreach ($this->findBy(['login' => $logins]) as $user) {
-            $names[$user->getUserIdentifier()] = $user->firstName().' '.$user->lastName();
+            $names[$user->getUserIdentifier()] = $user->fullName();
         }
 
         return $names;

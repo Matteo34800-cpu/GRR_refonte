@@ -54,6 +54,13 @@ class Room
     #[ORM\Column(name: 'allow_action_in_past', length: 1)]
     private string $allowsPast = 'n';
 
+    /** Les simples utilisateurs ne peuvent alors ni modifier ni supprimer leurs réservations. */
+    #[ORM\Column(name: 'dont_allow_modify', length: 1)]
+    private string $locksBookings = 'n';
+
+    #[ORM\Column(name: 'qui_peut_reserver_pour', length: 1)]
+    private string $minimumLevelToBookForOthers = '5';
+
     #[ORM\Column(name: 'order_display')]
     private int $position = 0;
 
@@ -160,6 +167,16 @@ class Room
     public function allowsPast(): bool
     {
         return 'y' === $this->allowsPast;
+    }
+
+    public function letsUsersChangeBookings(): bool
+    {
+        return 'y' !== $this->locksBookings;
+    }
+
+    public function minimumLevelToBookForOthers(): int
+    {
+        return (int) $this->minimumLevelToBookForOthers;
     }
 
     public function position(): int

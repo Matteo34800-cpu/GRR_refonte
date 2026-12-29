@@ -71,6 +71,16 @@ class Booking
     #[ORM\Column(name: 'nbparticipantmax')]
     private int $maxParticipants = 0;
 
+    /** 0 : réservation isolée. */
+    #[ORM\Column(name: 'repeat_id')]
+    private int $seriesId = 0;
+
+    #[ORM\Column(name: 'jours')]
+    private int $cycleDay = 0;
+
+    #[ORM\Column(name: 'timestamp', insertable: false, updatable: false, generated: 'ALWAYS')]
+    private \DateTimeImmutable $updatedAt;
+
     #[ORM\Column(name: 'supprimer')]
     private bool $deleted = false;
 
@@ -79,6 +89,7 @@ class Booking
         $this->room = $room;
         $this->start = $start->getTimestamp();
         $this->end = $end->getTimestamp();
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
     public function id(): int
@@ -133,6 +144,16 @@ class Booking
         return StoredText::decode(explode('|', $this->externalBeneficiary)[0]);
     }
 
+    public function externalBeneficiaryEmail(): string
+    {
+        return explode('|', $this->externalBeneficiary)[1] ?? '';
+    }
+
+    public function isCreatedBy(?User $user): bool
+    {
+        return null !== $user && strtoupper($this->creator) === $user->getUserIdentifier();
+    }
+
     public function isFor(?User $user): bool
     {
         return null !== $user && strtoupper($this->beneficiary) === $user->getUserIdentifier();
@@ -151,7 +172,7 @@ class Booking
 
     public function awaitsModeration(): bool
     {
-        return 1 === $this->moderation;
+        return ModerationState::Pending === $this->moderation();
     }
 
     public function isKeyGiven(): bool
@@ -164,10 +185,36 @@ class Booking
         return 1 === $this->mailReceived;
     }
 
+    public function seriesId(): ?int
+    {
+        return $this->seriesId ?: null;
+    }
+
+    public function cycleDay(): int
+    {
+        return $this->cycleDay;
+    }
+
+    public function updatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
     /** 0 : la réservation n'accepte pas de participants. */
     public function maxParticipants(): int
     {
         return $this->maxParticipants;
+    }
+
+    public function moderation(): ModerationState
+    {
+        return ModerationState::tryFrom($this->moderation ?? 0) ?? ModerationState::None;
+    }
+
+    /** L'ancienne version garde les réservations supprimées, pour leur historique. */
+    public function delete(): void
+    {
+        $this->deleted = true;
     }
 
     public function isDeleted(): bool

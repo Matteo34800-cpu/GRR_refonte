@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Booking;
+
+use App\Access\AccessLevel;
+use App\Access\UserAccess;
+use App\Planning\BookingPresenter;
+use App\Settings\Settings;
+use App\Shared\Database\Tables;
+use App\User\PersonPresenter;
+use App\User\User;
+use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+
+/** Fiche complète d'une réservation, avec ce que la personne qui la lit peut en faire. */
+final readonly class BookingSheet
+{
+    public function __construct(
+        private BookingRepository $bookings,
+        private BookingTypeRepository $types,
+        private BookingRules $rules,
+        private BookingTime $time,
+        private BookingPresenter $planningPresenter,
+        private PersonPresenter $people,
+        private EntityManagerInterface $entityManager,
+        private Connection $connection,
+        private Tables $tables,
+        private Settings $settings,
+    ) {
+    }
+
+    /** @return array<string, mixed> */
+    public function build(Booking $booking, ?User $user, UserAccess $access): array
+    {
+        $room = $booking->room();
+        $area = $room->area();
+        $level = $access->levelOn($room);
+        $isForAnother = strtoupper($booking->beneficiaryLogin()) !== strtoupper($booking->creatorLogin());
+
+        return [
+            'id' => $booking->id(),
+            'title' => $this->planningPresenter->showsTitle($level) ? $booking->title() : null,
+            'description' => $booking->description(),
+            'area' => ['id' => $area->id(), 'name' => $area->name()],
+            'room' => ['id' => $room->id(), 'name' => $room->name()],
+            'usesPeriods' => $area->usesPeriods(),
+            'start' => $this->time->start($booking->start(), $area),
+            'end' => $this->time->end($booking->end(), $area),
+            'duration' => $this->time->duration($booking->start(), $booking->end(), $area),
+            'type' => ($this->types->byLetter()[$booking->typeLetter()] ?? null)?->name() ?? "?{$booking->typeLetter()}?",
+            'beneficiary' => $isForAnother ? $this->beneficiary($booking, $level) : null,
+            'creator' => $this->people->account($booking->creatorLogin(), $level),
+            'isBorrowed' => $room->tracksBorrowing() && ($this->bookings->currentBorrowings([$room])[$room->id()] ?? null) === $booking->id(),
+            'updated' => $this->time->clock($booking->updatedAt()->getTimestamp(), $area),
+            'customFields' => $this->customFields($booking, $user, $level),
+            'isKeyGiven' => $booking->isKeyGiven(),
+            'isMailReceived' => $booking->isMailReceived(),
+            'confirmBefore' => null !== $booking->confirmBefore() ? $this->time->day($booking->confirmBefore()) : null,
+            'moderation' => $this->moderation($booking, $access),
+            'series' => $this->series($booking),
+            'can' => $this->permissions($booking, $user, $access),
+        ];
+    }
+
+    /** @return array{name: string, isUnknown: bool, contactUrl: ?string} */
+    private function beneficiary(Booking $booking, AccessLevel $level): array
+    {
+        return '' !== $booking->beneficiaryLogin()
+            ? $this->people->account($booking->beneficiaryLogin(), $level)
+            : $this->people->external($booking->externalBeneficiaryName(), $booking->externalBeneficiaryEmail(), $level);
+    }
+
+    /** @return list<array{name: string, value: string}> */
+    private function customFields(Booking $booking, ?User $user, AccessLevel $level): array
+    {
+        $seesAll = $level->atLeast(AccessLevel::AreaAdministrator) || $booking->isFor($user) || $booking->isCreatedBy($user);
+        $values = [];
+        foreach ($this->entityManager->getRepository(CustomField::class)->findBy(['areaId' => $booking->room()->area()->id()], ['name' => 'ASC']) as $field) {
+            $value = $booking->customFieldValue($field->id());
+            if ($seesAll || (!$field->isConfidential() && '' !== $value)) {
+                $values[] = ['name' => $field->name(), 'value' => str_replace('|', ' - ', $value)];
+            }
+        }
+
+        return $values;
+    }
+
+    /** @return array{state: string, moderator: ?string, reason: ?string}|null */
+    private function moderation(Booking $booking, UserAccess $access): ?array
+    {
+        $state = $booking->moderation();
+        if (ModerationState::None === $state) {
+            return null;
+        }
+        if (ModerationState::Pending === $state) {
+            return ['state' => 'pending', 'moderator' => null, 'reason' => null];
+        }
+        if (!$access->highestLevel()->atLeast(AccessLevel::User)) {
+            return null;
+        }
+        /** @var array{login_moderateur: string, motivation_moderation: string}|false $decision */
+        $decision = $this->connection->fetchAssociative(
+            \sprintf('SELECT login_moderateur, motivation_moderation FROM %s WHERE id = ?', $this->tables->name('entry_moderate')),
+            [$booking->id()],
+        );
+
+        return [
+            'state' => lcfirst($state->name),
+            'moderator' => $decision ? $this->people->account($decision['login_moderateur'], AccessLevel::Anonymous)['name'] : null,
+            'reason' => $decision && '' !== $decision['motivation_moderation'] ? $decision['motivation_moderation'] : null,
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function series(Booking $booking): ?array
+    {
+        $series = null !== $booking->seriesId() ? $this->entityManager->find(BookingSeries::class, $booking->seriesId()) : null;
+        if (null === $series) {
+            return null;
+        }
+        $area = $booking->room()->area();
+
+        return [
+            'rule' => $series->rule()?->value,
+            'weeksInterval' => $series->weeksInterval(),
+            'weekdays' => RepetitionRule::Weekly === $series->rule() ? $series->weekdays() : [],
+            'cycleDay' => RepetitionRule::CycleDay === $series->rule() && $this->settings->bool('jours_cycles_actif') ? $booking->cycleDay() : null,
+            'start' => $this->time->start($series->start(), $area),
+            'duration' => $this->time->duration($series->start(), $series->end(), $area),
+            'lastDay' => $this->time->day($series->lastDay()),
+            'skipsPublicHolidays' => $series->skipsPublicHolidays(),
+            'skipsSchoolHolidays' => $series->skipsSchoolHolidays(),
+        ];
+    }
+
+    /** @return array<string, bool> */
+    private function permissions(Booking $booking, ?User $user, UserAccess $access): array
+    {
+        $canChange = $this->rules->canChange($user, $access, $booking);
+
+        return [
+            'change' => $canChange,
+            'copy' => $this->rules->canBook($user, $access, $booking->room()),
+            'swap' => $canChange && $this->settings->bool('fct_echange_resa') && $this->rules->isUpcoming($booking),
+            'delete' => $this->rules->canDelete($user, $access, $booking),
+            'seeHistory' => $this->rules->canSeeHistory($access, $booking),
+        ];
+    }
+}
