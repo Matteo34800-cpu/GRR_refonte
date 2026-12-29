@@ -21,10 +21,12 @@ final readonly class SessionLog
     private const RETENTION_DAYS = 365;
 
     private string $table;
+    private string $people;
 
     public function __construct(private Connection $connection, private Settings $settings, Tables $tables)
     {
         $this->table = $tables->name('log');
+        $this->people = $tables->name('utilisateurs');
     }
 
     public function open(User $user, Request $request): void
@@ -102,14 +104,60 @@ final readonly class SessionLog
             [$user->getUserIdentifier()],
         );
 
+        return array_map(self::session(...), $rows);
+    }
+
+    /** @return list<array{login: string, name: string, start: string, end: string, ip: string, userAgent: string, referer: string, state: string}> sessions de tous les comptes, la plus récente d'abord */
+    public function all(): array
+    {
+        /** @var list<array<string, string>> $rows */
+        $rows = $this->connection->fetchAllAssociative(<<<SQL
+            SELECT session.*, session.END > NOW() AS IS_OPEN, person.nom, person.prenom
+            FROM {$this->table} session JOIN {$this->people} person ON person.login = session.LOGIN
+            ORDER BY session.START DESC
+            SQL);
+
+        return array_map(static fn (array $row): array => ['login' => $row['LOGIN'], 'name' => StoredText::decode($row['prenom'].' '.$row['nom']), ...self::session($row)], $rows);
+    }
+
+    /** @return list<array{login: string, name: string, email: string, isLocal: bool}> personnes connectées en ce moment */
+    public function connected(): array
+    {
+        /** @var list<array<string, string>> $rows */
+        $rows = $this->connection->fetchAllAssociative(<<<SQL
+            SELECT login, nom, prenom, email, source FROM {$this->people}
+            WHERE login IN (SELECT LOGIN FROM {$this->table} WHERE END > NOW()) ORDER BY login
+            SQL);
+
         return array_map(static fn (array $row): array => [
+            'login' => $row['login'],
+            'name' => StoredText::decode($row['prenom'].' '.$row['nom']),
+            'email' => $row['email'],
+            'isLocal' => 'local' === $row['source'],
+        ], $rows);
+    }
+
+    /** Déconnecte une personne partout : sa prochaine action la ramènera à la page de connexion. */
+    public function closeAllOf(string $login): void
+    {
+        $this->connection->executeStatement("UPDATE {$this->table} SET END = NOW() - INTERVAL 1 SECOND WHERE LOGIN = ? AND END >= NOW()", [$login]);
+    }
+
+    /**
+     * @param array<string, string> $row
+     *
+     * @return array{start: string, end: string, ip: string, userAgent: string, referer: string, state: string}
+     */
+    private static function session(array $row): array
+    {
+        return [
             'start' => $row['START'],
             'end' => $row['END'],
             'ip' => $row['REMOTE_ADDR'],
             'userAgent' => StoredText::decode($row['USER_AGENT']),
             'referer' => StoredText::decode($row['REFERER']),
             'state' => $row['IS_OPEN'] ? 'open' : ($row['AUTOCLOSE'] ? 'expired' : 'closed'),
-        ], $rows);
+        ];
     }
 
     private function maxIdleMinutes(): int
