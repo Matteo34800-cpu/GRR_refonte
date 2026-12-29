@@ -90,7 +90,7 @@ test('change la langue depuis le bandeau', async () => {
 });
 
 test('le bandeau ne montre que les liens permis', async () => {
-  const permissions = { administrate: true, search: false, requestBooking: false };
+  const permissions = { administrate: true, search: false, requestBooking: false, myConnections: false, myBookings: false };
   renderApp('/jour', { 'GET /api/me': { body: aSession({ user: alice, permissions, connectedUsers: 1 }) } });
 
   expect(await screen.findByRole('link', { name: 'admin' })).toBeVisible();
