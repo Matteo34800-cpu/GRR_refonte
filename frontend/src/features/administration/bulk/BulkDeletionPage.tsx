@@ -67,6 +67,7 @@ export function BulkDeletionPage() {
         <FormRow label={t('admin_delete_entry_mode')}>
           <div className="pt-2">
             <RadioChoices
+ isStrong
               id="p_mode"
               {...form.bind('mode')}
               choices={[
