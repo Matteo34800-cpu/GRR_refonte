@@ -39,3 +39,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Planning du jour, accès à la fiche | le droit de la dernière ressource s'appliquait à toutes les colonnes | le droit est vérifié ressource par ressource |
 | Connexion, compte inactif | le refus s'affichait même avec un mauvais mot de passe | il ne s'affiche qu'avec le bon, pour ne pas révéler les comptes existants |
 | Journal des connexions | le navigateur était résumé, avec des erreurs sur les versions récentes | il est enregistré en entier |
+| Planning, champs additionnels | l'info-bulle montrait à tous les champs confidentiels affichés dans les plannings | seuls les administrateurs du domaine les voient |
+| Planning, réservation complète | elle perdait la couleur de son type | elle la garde |
+| Planning, choix du site | proposé même quand le module multisite était désactivé | proposé seulement s'il est activé |
+| Planning, titres | les apostrophes s'affichaient sous la forme « &#039; » | elles s'affichent normalement |
