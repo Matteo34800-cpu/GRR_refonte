@@ -13,11 +13,10 @@ use App\Booking\CustomFieldDetails;
 use App\Resource\Area;
 use App\Resource\AreaRepository;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -48,21 +47,20 @@ final readonly class CustomFieldController
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, UserAccess $access): JsonResponse
+    public function create(#[MapRequestPayload] CustomFieldDetails $details, #[MapRequestPayload] CustomFieldArea $chosen, UserAccess $access): JsonResponse
     {
-        $payload = Payload::of($request);
-        $this->denyUnlessAdministrator($payload->int('areaId'), $access);
-        $this->entityManager->persist(new CustomField($payload->int('areaId'), CustomFieldDetails::fromPayload($payload)));
+        $this->denyUnlessAdministrator($chosen->areaId, $access);
+        $this->entityManager->persist(new CustomField($chosen->areaId, $details->coherent()));
         $this->save();
 
         return new JsonResponse(null, 201);
     }
 
     #[Route('/{id:field}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(CustomField $field, Request $request, UserAccess $access): JsonResponse
+    public function update(CustomField $field, #[MapRequestPayload] CustomFieldDetails $details, UserAccess $access): JsonResponse
     {
         $this->denyUnlessAdministrator($field->areaId(), $access);
-        $field->configure(CustomFieldDetails::fromPayload(Payload::of($request)));
+        $field->configure($details->coherent());
         $this->save();
 
         return new JsonResponse(null, 204);

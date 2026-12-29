@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Booking;
 
 use App\Resource\Color;
-use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /** Ce que l'administrateur règle sur un type de réservation. */
 final readonly class BookingTypeDetails
@@ -15,7 +14,10 @@ final readonly class BookingTypeDetails
     private const LEVELS = [2, 3, 5];
 
     public function __construct(
+        #[Assert\NotBlank(message: 'required')]
         public string $name = '',
+        #[Assert\NotBlank(message: 'required')]
+        #[Assert\Regex('/^[A-Z]{1,2}$/', message: 'required')]
         public string $letter = '',
         public int $position = 0,
         public int $minimumLevel = 2,
@@ -25,22 +27,17 @@ final readonly class BookingTypeDetails
     ) {
     }
 
-    public static function fromPayload(Payload $payload): self
+    /** Ramène les valeurs impossibles à celles d'origine. */
+    public function coherent(): self
     {
-        $level = $payload->int('minimumLevel');
-        $details = new self(
-            name: $payload->string('name'),
-            letter: $payload->string('letter'),
-            position: $payload->int('position'),
-            minimumLevel: \in_array($level, self::LEVELS, true) ? $level : self::LEVELS[0],
-            backgroundColor: Color::valid($payload->string('backgroundColor'), '#2ECC71'),
-            textColor: Color::valid($payload->string('textColor')),
-            iconColor: Color::valid($payload->string('iconColor')),
+        return new self(
+            $this->name,
+            $this->letter,
+            $this->position,
+            \in_array($this->minimumLevel, self::LEVELS, true) ? $this->minimumLevel : self::LEVELS[0],
+            Color::valid($this->backgroundColor, '#2ECC71'),
+            Color::valid($this->textColor),
+            Color::valid($this->iconColor),
         );
-        if ('' === $details->name || 1 !== preg_match('/^[A-Z]{1,2}$/', $details->letter)) {
-            throw new ApiProblem(422, 'required');
-        }
-
-        return $details;
     }
 }

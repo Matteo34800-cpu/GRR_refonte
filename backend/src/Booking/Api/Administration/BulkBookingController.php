@@ -11,6 +11,7 @@ use App\Booking\BookingContent;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Booking\Bulk\BulkBooking;
+use App\Booking\Bulk\BulkRequest;
 use App\Booking\Bulk\DailyHours;
 use App\Calendar\BookingPeriod;
 use App\Resource\Area;
@@ -19,12 +20,11 @@ use App\Resource\PeriodNames;
 use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\PersonPresenter;
 use App\User\User;
 use App\User\UserRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -34,8 +34,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AdminPage::BulkBooking->value)]
 final readonly class BulkBookingController
 {
-    private const MAX_TITLE_LENGTH = 80;
-
     public function __construct(
         private AreaRepository $areas,
         private RoomRepository $rooms,
@@ -70,25 +68,24 @@ final readonly class BulkBookingController
     }
 
     #[Route(methods: ['POST'])]
-    public function run(Request $request, #[CurrentUser] User $user, BulkBooking $bulkBooking, UserRepository $users, UserAccess $access): JsonResponse
+    public function run(#[MapRequestPayload] BulkRequest $request, #[CurrentUser] User $user, BulkBooking $bulkBooking, UserRepository $users, UserAccess $access): JsonResponse
     {
-        $payload = Payload::of($request);
-        $rooms = $this->chosenRooms($payload, $access);
+        $rooms = $this->chosenRooms($request, $access);
         $areas = array_values(array_combine(array_map(static fn (Room $room): int => $room->area()->id(), $rooms), array_map(static fn (Room $room): Area => $room->area(), $rooms)));
-        $content = $payload->bool('isDeletion') ? null : $this->content($payload, $areas, $users);
-        $days = $this->period->keepOpen($payload->strings('days'));
+        $content = $request->isDeletion ? null : $this->content($request, $areas, $users);
+        $days = $this->period->keepOpen($request->days);
         if ([] === $days) {
             throw new ApiProblem(422, 'admin_reservation_bloc_aucun_jour');
         }
 
-        return new JsonResponse($bulkBooking->run($rooms, $days, DailyHours::read($payload, $areas, $this->periodNames->of($areas[0])), $content, $user));
+        return new JsonResponse($bulkBooking->run($rooms, $days, DailyHours::read($request, $areas, $this->periodNames->of($areas[0])), $content, $user));
     }
 
     /** @return non-empty-list<Room> */
-    private function chosenRooms(Payload $payload, UserAccess $access): array
+    private function chosenRooms(BulkRequest $request, UserAccess $access): array
     {
         $rooms = array_values(array_filter(
-            $this->rooms->findBy(['id' => $payload->ints('rooms')]),
+            $this->rooms->findBy(['id' => $request->rooms]),
             static fn (Room $room): bool => $access->levelOnArea($room->area())->atLeast(AccessLevel::AreaAdministrator) && $access->canSeeRoom($room),
         ));
 
@@ -96,23 +93,15 @@ final readonly class BulkBookingController
     }
 
     /** @param list<Area> $areas */
-    private function content(Payload $payload, array $areas, UserRepository $users): BookingContent
+    private function content(BulkRequest $request, array $areas, UserRepository $users): BookingContent
     {
-        $title = $payload->string('title');
-        if ('' === $title) {
-            throw new ApiProblem(422, "Vous n'avez pas saisi la description brève.");
-        }
-        if (mb_strlen($title) > self::MAX_TITLE_LENGTH) {
-            throw new ApiProblem(422, 'admin_reservation_bloc_nom_trop_long');
-        }
-        $letter = $payload->string('type');
         foreach ($areas as $area) {
-            if (!\in_array($letter, array_map(static fn (BookingType $type): string => $type->letter(), $this->types->usedIn($area)), true)) {
+            if (!\in_array($request->type, array_map(static fn (BookingType $type): string => $type->letter(), $this->types->usedIn($area)), true)) {
                 throw new ApiProblem(422, 'choose_a_type');
             }
         }
-        $beneficiary = $users->findOneBy(['login' => $payload->string('beneficiary')]) ?? throw new ApiProblem(422, 'invalid_parameters');
+        $beneficiary = $users->findOneBy(['login' => $request->beneficiary]) ?? throw new ApiProblem(422, 'invalid_parameters');
 
-        return new BookingContent($title, $payload->string('description'), $letter, $beneficiary->getUserIdentifier());
+        return new BookingContent($request->title, $request->description, $request->type, $beneficiary->getUserIdentifier());
     }
 }

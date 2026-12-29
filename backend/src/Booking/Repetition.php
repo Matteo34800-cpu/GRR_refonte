@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Booking;
 
-use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
-
 /** Quels jours une série se répète. Seules les valeurs utiles à la règle choisie comptent. */
 final readonly class Repetition
 {
@@ -30,30 +27,5 @@ final readonly class Repetition
         public bool $skipsPublicHolidays = false,
         public bool $skipsSchoolHolidays = false,
     ) {
-    }
-
-    public static function fromPayload(Payload $payload, \DateTimeZone $timezone): self
-    {
-        $weekdays = $payload->ints('weekdays');
-        $rule = RepetitionRule::tryFrom($payload->int('rule'));
-        [$interval, $rank, $weekday] = [$payload->int('weeksInterval', 1), $payload->int('rank'), $payload->int('weekday')];
-        if (null === $rule || $interval < 1 || $interval > 5 || $rank < 0 || $rank > self::LAST_RANK || [] !== array_diff([$weekday, ...$weekdays], range(0, 6))) {
-            throw new ApiProblem(400, 'invalid_parameters');
-        }
-        if (RepetitionRule::Weekly === $rule && [] === $weekdays) {
-            throw new ApiProblem(422, 'choose_a_day');
-        }
-
-        return new self(
-            $rule,
-            $payload->date('lastDay', $timezone) ?? throw new ApiProblem(422, 'incomplete_date'),
-            $interval,
-            $weekdays,
-            $rank,
-            $weekday,
-            $payload->int('cycleDay'),
-            $payload->bool('skipsPublicHolidays'),
-            $payload->bool('skipsSchoolHolidays'),
-        );
     }
 }

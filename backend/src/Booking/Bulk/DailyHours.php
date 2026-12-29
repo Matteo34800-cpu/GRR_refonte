@@ -8,7 +8,6 @@ use App\Booking\Editing\TimeRange;
 use App\Planning\DaySchedule;
 use App\Resource\Area;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 
 /**
  * Horaire à appliquer à chaque journée d'une opération : des heures ou des créneaux intitulés selon les domaines choisis.
@@ -30,21 +29,21 @@ final readonly class DailyHours
      * @param non-empty-list<Area> $areas
      * @param list<string>         $periods intitulés des créneaux du premier domaine
      */
-    public static function read(Payload $payload, array $areas, array $periods): self
+    public static function read(BulkRequest $request, array $areas, array $periods): self
     {
         $usesPeriods = array_unique(array_map(static fn (Area $area): bool => $area->usesPeriods(), $areas));
         if (\count($usesPeriods) > 1) {
             return new self(null, null);
         }
         if ($usesPeriods[0]) {
-            [$first, $last] = [$payload->int('firstPeriod'), $payload->int('lastPeriod')];
+            [$first, $last] = [$request->firstPeriod, $request->lastPeriod];
             if (!isset($periods[$first], $periods[$last]) || $last < $first) {
                 throw new ApiProblem(422, 'admin_reservation_bloc_horaire_invalide');
             }
 
             return new self([12, $first], [12, $last + 1]);
         }
-        if (!preg_match(self::TIME, $payload->string('startTime'), $start) || !preg_match(self::TIME, $payload->string('endTime'), $end) || $end[0] <= $start[0]) {
+        if (!preg_match(self::TIME, $request->startTime, $start) || !preg_match(self::TIME, $request->endTime, $end) || $end[0] <= $start[0]) {
             throw new ApiProblem(422, 'admin_reservation_bloc_horaire_invalide');
         }
 

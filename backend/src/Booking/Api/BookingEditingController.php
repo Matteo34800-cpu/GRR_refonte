@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Booking\Api;
 
-use App\Access\UserAccessLoader;
+use App\Access\UserAccess;
 use App\Booking\Booking;
 use App\Booking\BookingDeletion;
 use App\Booking\BookingRepository;
 use App\Booking\BookingRules;
 use App\Booking\DeletionScope;
 use App\Booking\Editing\BookingEditor;
-use App\Booking\Editing\BookingInput;
+use App\Booking\Editing\BookingForm;
 use App\Booking\Editing\EditingForm;
 use App\Booking\Editing\FormMode;
 use App\Booking\Editing\FormValues;
@@ -19,13 +19,13 @@ use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -37,7 +37,6 @@ final readonly class BookingEditingController
         private BookingRules $rules,
         private BookingEditor $editor,
         private BookingDeletion $deletion,
-        private UserAccessLoader $accessLoader,
         private Settings $settings,
         private ClockInterface $clock,
     ) {
@@ -45,9 +44,8 @@ final readonly class BookingEditingController
 
     /** Nouvelle réservation : « room » ou « area », « date », « time » ou « period ». Sinon « booking », avec « copy=1 » pour la dupliquer ou « series=1 » pour modifier toute sa série. */
     #[Route('/api/booking-form', methods: ['GET'])]
-    public function form(Request $request, #[CurrentUser] ?User $user, EditingForm $form, FormValues $values): JsonResponse
+    public function form(Request $request, #[CurrentUser] ?User $user, UserAccess $access, EditingForm $form, FormValues $values): JsonResponse
     {
-        $access = $this->accessLoader->load($user);
         $query = $request->query;
         if ($query->has('booking')) {
             $booking = $this->booking($query->getInt('booking'));
@@ -83,36 +81,33 @@ final readonly class BookingEditingController
 
     /** Dit si la réservation serait acceptée, sans l'enregistrer. « id » pour une modification. */
     #[Route('/api/bookings/check', methods: ['POST'])]
-    public function check(Request $request, #[CurrentUser] ?User $user): Response
+    public function check(#[MapRequestPayload] BookingForm $form, #[MapRequestPayload] CheckedBooking $checked, #[CurrentUser] ?User $user, UserAccess $access): Response
     {
-        $payload = Payload::of($request);
-        $id = $payload->optionalInt('id');
         $this->editor->check(
-            BookingInput::fromPayload($payload, $this->settings->timezone()),
-            null !== $id ? $this->booking($id) : null,
+            $form->toInput(),
+            null !== $checked->id ? $this->booking($checked->id) : null,
             self::known($user),
-            $this->accessLoader->load($user),
+            $access,
         );
 
         return new Response(status: 204);
     }
 
     #[Route('/api/bookings', methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function create(#[MapRequestPayload] BookingForm $form, #[CurrentUser] ?User $user, UserAccess $access): JsonResponse
     {
-        return $this->save($request, null, $user);
+        return $this->save($form, null, $user, $access);
     }
 
     #[Route('/api/bookings/{id}', requirements: ['id' => '\d+'], methods: ['PUT'])]
-    public function change(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function change(int $id, #[MapRequestPayload] BookingForm $form, #[CurrentUser] ?User $user, UserAccess $access): JsonResponse
     {
-        return $this->save($request, $this->booking($id), $user);
+        return $this->save($form, $this->booking($id), $user, $access);
     }
 
-    private function save(Request $request, ?Booking $existing, ?User $user): JsonResponse
+    private function save(BookingForm $form, ?Booking $existing, ?User $user, UserAccess $access): JsonResponse
     {
-        $input = BookingInput::fromPayload(Payload::of($request), $this->settings->timezone());
-        $saved = $this->editor->save($input, $existing, self::known($user), $this->accessLoader->load($user));
+        $saved = $this->editor->save($form->toInput(), $existing, self::known($user), $access);
 
         return new JsonResponse(['ids' => array_map(static fn (Booking $booking): int => $booking->id(), $saved)], null === $existing ? 201 : 200);
     }

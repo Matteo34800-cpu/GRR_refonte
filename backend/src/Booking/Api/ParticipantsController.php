@@ -9,11 +9,10 @@ use App\Booking\BookingOpener;
 use App\Booking\BookingRules;
 use App\Booking\Participants;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\PersonPresenter;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -58,12 +57,11 @@ final readonly class ParticipantsController
         return new JsonResponse(['people' => $this->people->choices($registered), 'registered' => array_map(strtoupper(...), $registered)]);
     }
 
-    /** « logins » : liste complète des participants, qui remplace la précédente. */
     #[Route('/participants', methods: ['PUT'])]
-    public function register(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function register(int $id, #[MapRequestPayload] ParticipantList $list, #[CurrentUser] ?User $user): JsonResponse
     {
         [$booking, $user] = $this->openToRegisterOthers($id, $user);
-        $logins = Payload::of($request)->strings('logins');
+        $logins = array_values(array_unique($list->logins));
         $registered = array_map(strtoupper(...), $this->participants->of($booking));
         if (\count($logins) > $booking->maxParticipants()) {
             $free = max(0, $booking->maxParticipants() - \count($registered));

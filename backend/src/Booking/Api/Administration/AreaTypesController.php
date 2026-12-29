@@ -10,10 +10,9 @@ use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Resource\Area;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -43,20 +42,18 @@ final readonly class AreaTypesController
     }
 
     #[Route(methods: ['PUT'])]
-    public function update(Area $area, Request $request): JsonResponse
+    public function update(Area $area, #[MapRequestPayload] OfferedTypes $offered): JsonResponse
     {
-        $payload = Payload::of($request);
-        $used = array_values(array_intersect($payload->ints('used'), array_map(static fn (BookingType $type): int => $type->id(), $this->types->findAll())));
-        $default = $payload->optionalInt('default');
+        $used = array_values(array_intersect(array_unique($offered->used), array_map(static fn (BookingType $type): int => $type->id(), $this->types->findAll())));
         if ([] === $used) {
             throw new ApiProblem(422, 'def_type_non_valide');
         }
-        if (null !== $default && !\in_array($default, $used, true)) {
+        if (null !== $offered->default && !\in_array($offered->default, $used, true)) {
             throw new ApiProblem(422, 'admin_msg_type_defaut_invalide');
         }
-        $this->entityManager->wrapInTransaction(function () use ($area, $used, $default): void {
+        $this->entityManager->wrapInTransaction(function () use ($area, $used, $offered): void {
             $this->types->useIn($area, $used);
-            $area->offerByDefault($default);
+            $area->offerByDefault($offered->default);
         });
 
         return new JsonResponse(null, 204);

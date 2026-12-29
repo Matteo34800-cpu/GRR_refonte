@@ -98,6 +98,8 @@ final class BookingEditingTest extends PlanningTestCase
     public static function refusals(): iterable
     {
         $at = static fn (string $date, string $time = '10:00'): array => ['start' => ['date' => $date, 'time' => $time]];
+        yield 'date vide' => ['incomplete_date', $at('')];
+        yield 'date de fin vide' => ['incomplete_end_date', ['duration' => null, 'end' => ['date' => '', 'time' => '12:00']]];
         yield 'sans titre' => ['required', ['title' => ' ']];
         yield 'sans description obligatoire' => ['required', 'area' => ['description_complete' => 1]];
         yield 'type absent' => ['choose_a_type', ['type' => 'Z']];

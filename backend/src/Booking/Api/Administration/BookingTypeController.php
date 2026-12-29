@@ -10,10 +10,9 @@ use App\Booking\BookingTypeDetails;
 use App\Booking\BookingTypeRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -45,11 +44,10 @@ final readonly class BookingTypeController
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request): JsonResponse
+    public function create(#[MapRequestPayload] BookingTypeDetails $details): JsonResponse
     {
-        $details = BookingTypeDetails::fromPayload(Payload::of($request));
         $this->denyTakenLetter($details->letter);
-        $type = new BookingType($details);
+        $type = new BookingType($details->coherent());
         $this->entityManager->persist($type);
         $this->entityManager->flush();
 
@@ -57,16 +55,15 @@ final readonly class BookingTypeController
     }
 
     #[Route('/{id:type}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(BookingType $type, Request $request): JsonResponse
+    public function update(BookingType $type, #[MapRequestPayload] BookingTypeDetails $details): JsonResponse
     {
-        $details = BookingTypeDetails::fromPayload(Payload::of($request));
         $this->denyTakenLetter($details->letter, $type);
         $this->entityManager->wrapInTransaction(function () use ($type, $details): void {
             if ($type->letter() !== $details->letter) {
                 // Les réservations ne connaissent leur type que par sa lettre
                 $this->types->replace($type->letter(), $details->letter);
             }
-            $type->configure($details);
+            $type->configure($details->coherent());
         });
 
         return new JsonResponse(null, 204);
@@ -86,9 +83,9 @@ final readonly class BookingTypeController
 
     /** Supprime un type après avoir donné l'autre à ses réservations. */
     #[Route('/{id:type}/merge', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function merge(BookingType $type, Request $request): JsonResponse
+    public function merge(BookingType $type, #[MapRequestPayload] MergeTarget $chosen): JsonResponse
     {
-        $target = $this->types->find(Payload::of($request)->int('into')) ?? throw new ApiProblem(404, 'invalid_parameters');
+        $target = $this->types->find($chosen->into) ?? throw new ApiProblem(404, 'invalid_parameters');
         if ($type === $target) {
             throw new ApiProblem(422, 'admin_msg_types_fusion_identiques');
         }

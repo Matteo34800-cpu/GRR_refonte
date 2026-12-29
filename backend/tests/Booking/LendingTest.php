@@ -53,7 +53,7 @@ final class LendingTest extends PlanningTestCase
     {
         $pending = $this->book('08:00', '09:00', ['moderate' => 1]);
         self::assertNull($this->getJson("/api/bookings/$pending")['lending']);
-        self::assertSame(400, $this->track($this->first, ['state' => 'autre']));
+        self::assertSame(422, $this->track($this->first, ['state' => 'autre']));
 
         $this->login('BOB');
         self::assertNull($this->getJson("/api/bookings/{$this->first}")['lending']);

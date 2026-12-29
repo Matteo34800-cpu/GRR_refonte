@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\BookingRequest\Api;
 
 use App\Access\UserAccess;
-use App\Access\UserAccessLoader;
 use App\Booking\Editing\TimeRange;
 use App\BookingRequest\BookingRequest;
 use App\BookingRequest\BookingRequests;
-use App\BookingRequest\Requester;
 use App\BookingRequest\RequestForm;
 use App\Calendar\BookingPeriod;
 use App\Content\ContentPages;
@@ -20,12 +18,11 @@ use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\Shared\Captcha\Captcha;
 use App\User\User;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
@@ -33,21 +30,17 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[Route('/api/booking-request-form')]
 final readonly class RequestFormController
 {
-    private const MAX_EMAIL_LENGTH = 255;
-
     public function __construct(
         private RequestForm $form,
-        private UserAccessLoader $accessLoader,
         private RoomRepository $rooms,
         private Settings $settings,
     ) {
     }
 
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] ?User $user, AreaRepository $areas, ContentPages $pages, ClockInterface $clock, BookingPeriod $period): JsonResponse
+    public function show(#[CurrentUser] ?User $user, UserAccess $access, AreaRepository $areas, ContentPages $pages, ClockInterface $clock, BookingPeriod $period): JsonResponse
     {
         $this->denyUnlessOpen($user);
-        $access = $this->accessLoader->load($user);
         $visible = array_filter($areas->findBy([], ['name' => 'ASC']), $access->canSeeArea(...));
 
         return new JsonResponse([
@@ -66,21 +59,20 @@ final readonly class RequestFormController
     }
 
     #[Route(methods: ['POST'])]
-    public function submit(Request $request, #[CurrentUser] ?User $user, BookingRequests $requests, Captcha $captcha, ClockInterface $clock, Locales $locales): JsonResponse
+    public function submit(#[MapRequestPayload] BookingRequestForm $form, #[CurrentUser] ?User $user, UserAccess $access, BookingRequests $requests, Captcha $captcha, ClockInterface $clock, Locales $locales): JsonResponse
     {
         $this->denyUnlessOpen($user);
-        $payload = Payload::of($request);
-        if ($this->form->needsCaptcha() && !$captcha->isSolvedBy($payload->string('captcha'))) {
+        if ($this->form->needsCaptcha() && !$captcha->isSolvedBy($form->captcha)) {
             throw new ApiProblem(422, 'captcha_incorrect');
         }
         $requests->submit(new BookingRequest(
             $user,
-            $this->requester($payload),
-            self::required($payload, 'subject'),
-            $this->room($payload->int('roomId'), $user),
-            $this->range($payload),
+            $form->requester(),
+            $form->subject,
+            $this->room($form->roomId, $access),
+            $this->openRange($form),
             $clock->now(),
-        ), $locales->orDefault($payload->string('locale')));
+        ), $locales->orDefault($form->locale));
 
         return new JsonResponse(null, 204);
     }
@@ -98,25 +90,9 @@ final readonly class RequestFormController
         return array_values(array_filter($this->rooms->findBy(['area' => $area], ['name' => 'ASC']), $access->canSeeRoom(...)));
     }
 
-    private function requester(Payload $payload): Requester
-    {
-        $email = $payload->string('email');
-        if (false === filter_var($email, \FILTER_VALIDATE_EMAIL) || \strlen($email) > self::MAX_EMAIL_LENGTH) {
-            throw new ApiProblem(422, 'admin_import_err_email');
-        }
-
-        return new Requester(self::required($payload, 'lastName'), self::required($payload, 'firstName'), $email, $payload->string('phone'));
-    }
-
-    private static function required(Payload $payload, string $key): string
-    {
-        return trim($payload->string($key)) ?: throw new ApiProblem(422, 'champ_obligatoire');
-    }
-
-    private function room(int $id, ?User $user): Room
+    private function room(int $id, UserAccess $access): Room
     {
         $room = $this->rooms->find($id);
-        $access = $this->accessLoader->load($user);
         if (null === $room || !$access->canSeeArea($room->area()) || !$access->canSeeRoom($room)) {
             throw new ApiProblem(422, 'demande_resa_ressource_invalide');
         }
@@ -124,18 +100,13 @@ final readonly class RequestFormController
         return $room;
     }
 
-    private function range(Payload $payload): TimeRange
+    private function openRange(BookingRequestForm $form): TimeRange
     {
-        $day = $payload->date('date', $this->settings->timezone());
-        [$hour, $minute, $duration] = [$payload->int('hour'), $payload->int('minute'), $payload->int('durationMinutes')];
-        if (null === $day || $hour < 0 || $hour > 23 || $minute < 0 || $minute > 59 || $duration <= 0) {
-            throw new ApiProblem(422, 'demande_resa_creneau_invalide');
-        }
-        if ($day->getTimestamp() < $this->settings->int('begin_bookings') || $day->getTimestamp() > $this->settings->int('end_bookings')) {
+        $day = $form->date?->getTimestamp();
+        if ($day < $this->settings->int('begin_bookings') || $day > $this->settings->int('end_bookings')) {
             throw new ApiProblem(422, 'nobookings');
         }
-        $start = $day->setTime($hour, $minute);
 
-        return new TimeRange($start, $start->setTimestamp($start->getTimestamp() + $duration * 60));
+        return $form->range();
     }
 }

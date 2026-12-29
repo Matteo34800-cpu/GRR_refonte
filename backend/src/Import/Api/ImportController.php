@@ -13,11 +13,11 @@ use App\Import\ImportField;
 use App\Import\Imports;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -64,9 +64,8 @@ final readonly class ImportController
         return new JsonResponse(['columnCount' => max(array_map(\count(...), $rows)), 'rows' => $rows]);
     }
 
-    /** @see self::rows() pour les données attendues */
     #[Route('/check', methods: ['POST'])]
-    public function check(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
+    public function check(#[MapRequestPayload] ImportRequest $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
         [$importer, $context, $rows] = $this->rows($request, $user, $access);
         $result = array_map(function (array $row) use ($importer, $context): array {
@@ -84,7 +83,7 @@ final readonly class ImportController
 
     /** N'enregistre que les lignes correctes. */
     #[Route(methods: ['POST'])]
-    public function import(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
+    public function import(#[MapRequestPayload] ImportRequest $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
         [$importer, $context, $rows] = $this->rows($request, $user, $access);
         set_time_limit(0);
@@ -94,29 +93,16 @@ final readonly class ImportController
     }
 
     /**
-     * « columns » : champ de chaque colonne, vide pour l'ignorer ; « rows » : lignes telles que lues dans le fichier.
-     *
      * @return array{Importer, ImportContext, list<array<string, string>>}
      */
-    private function rows(Request $request, User $user, UserAccess $access): array
+    private function rows(ImportRequest $request, User $user, UserAccess $access): array
     {
-        $payload = Payload::of($request);
-        $importer = $this->imports->importer($payload->string('type'), $payload->string('format'));
-        $columns = array_filter($payload->stringsById('columns'), static fn (string $field): bool => '' !== $field);
+        $importer = $this->imports->importer($request->type, $request->format);
+        $columns = array_filter($request->columns, static fn (string $field): bool => '' !== $field);
         $this->checkColumns($importer, $columns);
-        $context = $this->context($importer, $payload, $user, $access);
-        $rows = $payload->raw('rows');
-        if (!\is_array($rows)) {
-            throw new ApiProblem(400, 'invalid_parameters');
-        }
+        $context = $this->context($importer, $request, $user, $access);
 
-        return [$importer, $context, array_map(function (mixed $cells) use ($importer, $columns): array {
-            if (!\is_array($cells) || $cells !== array_filter($cells, is_string(...))) {
-                throw new ApiProblem(400, 'invalid_parameters');
-            }
-
-            return $this->imports->read($importer, $columns, array_values($cells));
-        }, array_values($rows))];
+        return [$importer, $context, array_map(fn (array $cells): array => $this->imports->read($importer, $columns, $cells), $request->lines())];
     }
 
     /** @param array<int, string> $columns */
@@ -132,14 +118,13 @@ final readonly class ImportController
         }
     }
 
-    private function context(Importer $importer, Payload $payload, User $user, UserAccess $access): ImportContext
+    private function context(Importer $importer, ImportRequest $request, User $user, UserAccess $access): ImportContext
     {
-        $separator = substr($payload->string('multipleSeparator'), 0, 1) ?: ',';
+        $separator = substr($request->multipleSeparator, 0, 1) ?: ',';
         if (!$importer->needsPeriod()) {
             return new ImportContext($user, $access, $separator);
         }
-        $timezone = $this->settings->timezone();
-        [$first, $last] = [$payload->date('firstDay', $timezone), $payload->date('lastDay', $timezone)];
+        [$first, $last] = [$request->firstDay, $request->lastDay];
         [$opening, $end] = [$this->day($this->settings->int('begin_bookings')), $this->day($this->settings->int('end_bookings'))];
         if (null === $first || null === $last) {
             throw new ApiProblem(422, 'admin_import_periode_invalide');
