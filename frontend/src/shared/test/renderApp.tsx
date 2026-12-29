@@ -63,7 +63,7 @@ export function renderApp(path: string, responses: FakeApi = {}) {
 }
 
 export function session(overrides: Partial<Session> = {}): Session {
-  return { user: null, permissions: { administrate: false, search: false, requestBooking: false }, pendingModerations: 0, connectedUsers: null, ...overrides };
+  return { user: null, permissions: { administrate: false, search: false, requestBooking: false }, pendingModerations: 0, pendingRequests: 0, connectedUsers: null, ...overrides };
 }
 
 export function withConfig(overrides: Partial<AppConfig>): FakeApi {

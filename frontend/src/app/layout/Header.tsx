@@ -7,6 +7,7 @@ import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
 import { AccountMenu } from './AccountMenu';
 import { LanguageMenu } from './LanguageMenu';
+import { TodoLinks } from './TodoLinks';
 
 const COLLAPSED_COOKIE = /(?:^|;\s*)grr_header=collapsed(?:;|$)/;
 
@@ -79,9 +80,10 @@ export function Header() {
   );
 }
 
-function ActionLinks({ session: { permissions, pendingModerations, connectedUsers } }: { session: Session }) {
+function ActionLinks({ session }: { session: Session }) {
+  const { permissions, connectedUsers } = session;
   const { t } = useI18n();
-  if (!permissions.requestBooking && !permissions.administrate && pendingModerations === 0) {
+  if (!permissions.requestBooking && !permissions.administrate && session.pendingModerations + session.pendingRequests === 0) {
     return null;
   }
   return (
@@ -92,13 +94,7 @@ function ActionLinks({ session: { permissions, pendingModerations, connectedUser
           {t('reserver')}
         </Link>
       )}
-      {pendingModerations > 0 && (
-        <Link className="grr-header__link grr-header__link--alert" to="/moderationsliste">
-          <Icon name="bell" />
-          {pendingModerations}
-          {t(pendingModerations === 1 ? 'resaToModerate' : 'resasToModerate')}
-        </Link>
-      )}
+      <TodoLinks session={session} />
       {permissions.administrate && (
         <Link className="grr-header__link" to="/admin">
           <Icon name="gear" />

@@ -17,6 +17,8 @@ export interface Session {
   permissions: { administrate: boolean; search: boolean; requestBooking: boolean };
   /** Réservations que cette personne doit accepter ou refuser. */
   pendingModerations: number;
+  /** Demandes reçues par le formulaire public, à accepter ou refuser. */
+  pendingRequests: number;
   /** Nombre de personnes connectées, visible des seuls administrateurs. */
   connectedUsers: number | null;
 }
