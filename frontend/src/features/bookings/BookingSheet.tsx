@@ -10,6 +10,7 @@ import { dayUrl } from '../planning/address';
 import { useBooking, useDeleteBooking, type BookingDetails, type DeletionScope, type Person } from './api';
 import { useBookingFormat } from './format';
 import './bookings.css';
+import { LendingForm } from './LendingForm';
 import { ModerationForm } from './moderation/ModerationForm';
 import { ParticipantsSection } from './participants/ParticipantsSection';
 import { SeriesSection } from './SeriesSection';
@@ -60,6 +61,7 @@ export function BookingSheet({ id, page, onDone }: Props) {
       {booking.series && (
         <SeriesSection series={booking.series} booking={booking} editUrl={editUrl({ edit_type: 'series' })} onDelete={confirmDeletion} />
       )}
+      {booking.lending && <LendingForm booking={booking} lending={booking.lending} onDone={onDone} />}
       {booking.can.moderate && <ModerationForm booking={booking} onDone={onDone} />}
     </>
   );

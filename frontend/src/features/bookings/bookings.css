@@ -3,7 +3,7 @@
   font-weight: normal;
 }
 
-.moderation-choice {
+.sheet-choice {
   display: block;
   font-weight: normal;
 }
@@ -21,4 +21,8 @@
 
 .participant-lists select {
   width: 200px;
+}
+
+.lending-choice {
+  margin-bottom: 16px;
 }

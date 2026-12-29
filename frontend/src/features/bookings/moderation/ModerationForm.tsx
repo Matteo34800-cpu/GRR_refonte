@@ -33,7 +33,7 @@ export function ModerationForm({ booking, onDone }: { booking: BookingDetails; o
           {choices
             .filter(({ wholeSeries }) => !wholeSeries || booking.series)
             .map((option) => (
-              <label key={option.label} className="moderation-choice">
+              <label key={option.label} className="sheet-choice">
                 <input type="radio" name="moderate" checked={choice === option} onChange={() => setChoice(option)} />
                 {t(option.label)}
               </label>
