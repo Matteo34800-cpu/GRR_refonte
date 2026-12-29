@@ -13,12 +13,12 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Niveaux de droits par site, domaine et ressource
 
 ## Plannings
-- [x] Jour (la fenêtre de détail, le glisser-déposer et l'échange arrivent avec les réservations)
+- [x] Jour
 - [x] Semaine (une ressource, toutes)
 - [x] Mois (une ressource, toutes, vue compacte)
 - [x] Année (une ressource, toutes)
 - [x] Version imprimable
-- [ ] Glisser-déposer et étirement
+- [x] Glisser-déposer et étirement
 
 ## Réservations
 - [x] Fiche d'une réservation
