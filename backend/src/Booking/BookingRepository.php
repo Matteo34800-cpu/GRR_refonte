@@ -86,12 +86,22 @@ class BookingRepository extends ServiceEntityRepository
     /**
      * @param list<Room> $rooms
      *
+     * @return list<Booking> réservations pour lesquelles une ressource n'a pas été rendue, la plus récente d'abord
+     */
+    public function borrowed(array $rooms): array
+    {
+        return $this->findBy(['room' => $rooms, 'borrowing' => [Borrowing::Borrowed->value, Borrowing::BorrowedWithReminder->value], 'deleted' => false], ['id' => 'DESC']);
+    }
+
+    /**
+     * @param list<Room> $rooms
+     *
      * @return array<int, int> identifiant de la réservation pour laquelle chaque ressource est actuellement empruntée
      */
     public function currentBorrowings(array $rooms): array
     {
         $borrowings = [];
-        foreach ($this->findBy(['room' => $rooms, 'borrowing' => 'y'], ['id' => 'DESC']) as $booking) {
+        foreach ($this->borrowed($rooms) as $booking) {
             $borrowings[$booking->room()->id()] = $booking->id();
         }
 
