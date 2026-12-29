@@ -92,3 +92,9 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Formulaire de contact | le message part toujours au gestionnaire du site, même quand on écrit à un utilisateur ou au support | il part à la personne choisie, si les réglages autorisent à la contacter |
 | Formulaire de contact | annonce « envoyé » même si l'envoi échoue | annonce l'échec |
 | Annonce après la connexion | valider recharge la page | la fenêtre se ferme |
+| Recherche : dates | Trois listes déroulantes par date | Un champ date |
+| Recherche : date de fin proposée | Avant la date de début, si bien que la recherche ne trouve rien | Après la date de début, du nombre de jours réglé |
+| Recherche : textes | Accents et apostrophes parfois introuvables, balises affichées telles quelles | Recherche et affichage du texte réel |
+| Recherche : critère « site » | Jamais proposé | Proposé quand les sites sont activés |
+| Tableaux : total | Trié et filtré avec les lignes | Toujours en bas |
+| Tableaux : nombre de lignes | « Showing 1 to 10 of 10 entries » | « 1 - 10 / 10 » |
