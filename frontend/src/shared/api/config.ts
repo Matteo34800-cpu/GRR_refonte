@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 
+import type { CustomLink } from '../ui/CustomLinks';
 import { api } from './client';
 
 export interface AppConfig {
@@ -19,6 +20,7 @@ export interface AppConfig {
   bookingRequestsEnabled: boolean;
   /** La fiche d'une réservation s'ouvre par-dessus le planning, au lieu d'une page. */
   bookingsOpenInPopup: boolean;
+  loginLinks: CustomLink[];
   administratorContactUrl: string | null;
   authenticationRequired: boolean;
   defaultLocale: string;

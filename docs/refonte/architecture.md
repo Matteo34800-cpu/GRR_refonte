@@ -89,3 +89,6 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Tâches du jour | page `verif_auto_grr.php` protégée par un mot de passe et appelée par le planificateur | commande `php bin/console app:daily-tasks` lancée par le planificateur |
 | Demande de réservation | l'adresse du formulaire répond même quand l'administrateur l'a désactivé | l'accès est refusé si le formulaire est désactivé, ou réservé aux visiteurs connectés |
 | Demande de réservation | minutes, durée ou adresse invalides ne sont contrôlées que par le navigateur | elles sont aussi contrôlées par le serveur |
+| Formulaire de contact | le message part toujours au gestionnaire du site, même quand on écrit à un utilisateur ou au support | il part à la personne choisie, si les réglages autorisent à la contacter |
+| Formulaire de contact | annonce « envoyé » même si l'envoi échoue | annonce l'échec |
+| Annonce après la connexion | valider recharge la page | la fenêtre se ferme |

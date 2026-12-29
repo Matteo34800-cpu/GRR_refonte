@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useSession, type Session } from '../../features/authentication/session';
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
+import { CustomLinks } from '../../shared/ui/CustomLinks';
 import { Icon } from '../../shared/ui/Dropdown';
 import { AccountMenu } from './AccountMenu';
 import { LanguageMenu } from './LanguageMenu';
@@ -112,7 +113,7 @@ function ActionLinks({ session }: { session: Session }) {
   );
 }
 
-function UserLinks({ session: { user, permissions } }: { session: Session }) {
+function UserLinks({ session: { user, permissions, headerLinks } }: { session: Session }) {
   const { t } = useI18n();
   return (
     <div className="grr-header__group grr-header__group--user">
@@ -121,6 +122,11 @@ function UserLinks({ session: { user, permissions } }: { session: Session }) {
           <Icon name="chart-column" />
           {t('report')}
         </Link>
+      )}
+      {headerLinks.length > 0 && (
+        <span className="grr-header__custom">
+          <CustomLinks links={headerLinks} />
+        </span>
       )}
       {user ? (
         <AccountMenu user={user} />

@@ -2,6 +2,8 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 
 import { api } from '../../shared/api/client';
 import { forgetChosenLocale } from '../../shared/i18n/i18n';
+import type { CustomLink } from '../../shared/ui/CustomLinks';
+import { showAnnouncementAgain } from '../content/closedAnnouncement';
 
 export interface CurrentUser {
   login: string;
@@ -15,6 +17,9 @@ export interface CurrentUser {
 export interface Session {
   user: CurrentUser | null;
   permissions: { administrate: boolean; search: boolean; requestBooking: boolean };
+  /** Liens ajoutés au bandeau par l'administrateur. */
+  headerLinks: CustomLink[];
+  hasAnnouncement: boolean;
   /** Réservations que cette personne doit accepter ou refuser. */
   pendingModerations: number;
   /** Demandes reçues par le formulaire public, à accepter ou refuser. */
@@ -33,6 +38,7 @@ export function useCurrentUser(): CurrentUser | null {
 
 export async function signIn(login: string, password: string): Promise<void> {
   await api.post('/login', { login, password });
+  showAnnouncementAgain();
   forgetChosenLocale();
 }
 

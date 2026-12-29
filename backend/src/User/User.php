@@ -65,6 +65,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'desactive_mail')]
     private bool $refusesMails = false;
 
+    #[ORM\Column(name: 'popup')]
+    private bool $hasUnreadAnnouncement = false;
+
     public function __construct(string $login)
     {
         $this->login = $login;
@@ -131,6 +134,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function canBeNotified(): bool
     {
         return $this->isActive() && '' !== $this->email && !$this->refusesMails;
+    }
+
+    /** L'annonce de l'administrateur est montrée après chaque connexion, jusqu'à ce que la personne demande de ne plus la voir. */
+    public function hasUnreadAnnouncement(): bool
+    {
+        return $this->hasUnreadAnnouncement;
+    }
+
+    public function dismissAnnouncement(): void
+    {
+        $this->hasUnreadAnnouncement = false;
     }
 
     public function isActive(): bool

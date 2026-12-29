@@ -231,9 +231,6 @@ test('dit pourquoi le déplacement est refusé', async () => {
 });
 
 test('demande confirmation avant d’échanger deux réservations', async () => {
-  HTMLDialogElement.prototype.showModal ??= function showModal() {
-    this.open = true;
-  };
   const place = { room: 'Salle', start: { date: '2026-12-29', time: '08:00' }, end: { date: '2026-12-29', time: '10:00' } };
   const swapped = { ...place, id: 7, title: 'Cours', description: '', beneficiary: 'ALICE', type: 'Cours', color: 'A', usesPeriods: false, after: place };
   const { fetchMock } = renderDay(
