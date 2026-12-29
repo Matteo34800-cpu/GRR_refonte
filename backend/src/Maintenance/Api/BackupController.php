@@ -13,7 +13,6 @@ use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\User\User;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -36,11 +35,7 @@ final readonly class BackupController
             throw new ApiProblem(403, DemoModeListener::MESSAGE);
         }
 
-        return new StreamedResponse($backup->sql(), headers: [
-            'Content-Type' => 'application/sql',
-            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $backup->fileName()),
-            'Cache-Control' => 'no-store',
-        ]);
+        return $backup->download();
     }
 
     /** Première étape, sans rien changer : ce que contient le fichier. */

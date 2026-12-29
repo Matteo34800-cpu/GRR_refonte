@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { FormRow, NumberField, SelectField, Switch, TextField, type Choices } from '../form/fields';
+import { SecretField } from '../form/SecretField';
 import type { Binding } from '../form/useForm';
 import { adminUrl } from '../menu';
 import { fieldId, useSettingsForm } from '../settings/useSettingsForm';
@@ -87,7 +88,6 @@ export function MailServerPage() {
 
   const form = useSettingsForm<Values, Context>('admin_mail_serveur', MAIL_SERVER_LABELS, { alsoSave: sendTest });
   const { values, context, field } = form;
-  const password = form.bind('grr_mail_Password');
 
   return (
     <>
@@ -146,26 +146,7 @@ export function MailServerPage() {
               <ServerCard title={t('Explications_methode_smtp_1')}>
                 <TextField {...field('grr_mail_smtp')} columns={HALVES} />
                 <TextField {...field('grr_mail_Username')} columns={HALVES} />
-                <TextField
-                  id={fieldId('grr_mail_Password')}
-                  label={t('pwd')}
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder={context.hasPassword ? t('admin_config_ldap_pwd_inchange') : ''}
-                  columns={HALVES}
-                  value={password.value ?? ''}
-                  onChange={(typed) => password.onChange(typed === '' ? null : typed)}
-                />
-                {context.hasPassword && (
-                  <Switch
-                    id="p_grr_mail_Password_suppr"
-                    className="col-sm-6 offset-sm-6"
-                    label={t('admin_pwd_enregistre_supprimer')}
-                    isStrong
-                    value={password.value === ''}
-                    onChange={(isErased) => password.onChange(isErased ? '' : null)}
-                  />
-                )}
+                <SecretField {...field('grr_mail_Password')} hasStored={context.hasPassword} columns={HALVES} />
                 <TextField {...field('grr_mail_from')} type="email" columns={HALVES} />
                 <TextField {...field('grr_mail_fromname')} columns={HALVES} />
                 <TextField {...field('smtp_secure')} columns={HALVES} />

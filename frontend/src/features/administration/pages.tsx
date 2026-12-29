@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ColorsPage } from './appearance/ColorsPage';
 import { CustomLinksPage } from './appearance/CustomLinksPage';
 import { TermsPage } from './appearance/TermsPage';
+import { APPLICATION_LABELS, ApplicationSettingsPage } from './applications/ApplicationSettingsPage';
 import { AreaTypesPage } from './booking-types/AreaTypesPage';
 import { BookingTypeFormPage } from './booking-types/BookingTypeFormPage';
 import { BookingTypesPage } from './booking-types/BookingTypesPage';
@@ -105,6 +106,7 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_email_manager: { title: 'admin_email_manager', element: <MailRecipientsPage /> },
   admin_mails: { title: 'admin_mails', element: <MailTemplatesPage /> },
   admin_view_emails: { title: 'admin_view_emails', element: <MailLogPage /> },
+  admin_application_interne: { title: 'admin_application_interne', element: <ApplicationSettingsPage />, fields: searchableFields(APPLICATION_LABELS) },
   admin_infos: { title: 'admin_infos', element: <InformationPage /> },
   admin_nettoyage_bdd: { title: 'admin_nettoyage_bdd', element: <DatabasePage /> },
   admin_couleurs: { title: 'admin_couleurs', element: <ColorsPage /> },
