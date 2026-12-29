@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import type { CalendarDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
+import { ModuleContent } from '../modules/ModuleContent';
 import { useNavigation, type Navigation } from './api';
 import { usePlanningAddress } from './address';
 import { DateField } from './menu/DateField';
@@ -56,6 +57,7 @@ export function PlanningLayout({ children, ...view }: Props) {
       <PlanningColors colors={colors} />
       {!isMenuHidden && <Menu {...view} navigation={navigation} />}
       <div id="planning2">
+        <ModuleContent place="planning" />
         {navigation.canMoveBookings && canMoveIn(view.view) ? <MovingProvider canSwap={navigation.canSwapBookings}>{planning}</MovingProvider> : planning}
         <BackToTop />
       </div>

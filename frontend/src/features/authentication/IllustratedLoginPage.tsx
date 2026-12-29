@@ -1,6 +1,7 @@
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
+import { ModuleContent } from '../modules/ModuleContent';
 import './illustrated-login.css';
 import { AboutGrr, LoginLinks, LoginMessages, PreviousPageLink } from './LoginParts';
 import { useLoginForm } from './useLoginForm';
@@ -24,6 +25,7 @@ export function IllustratedLoginPage() {
           <h3>{config.homeTitle}</h3>
           {config.loginShowsCompany && <h4>{config.company}</h4>}
           <LoginMessages error={error} />
+          <ModuleContent place="login-page" />
           <hr />
           <form onSubmit={onSubmit} style={{ marginTop: 24 }}>
             <p>

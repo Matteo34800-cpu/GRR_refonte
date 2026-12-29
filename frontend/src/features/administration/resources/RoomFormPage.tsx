@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { HtmlEditor } from '../../../shared/ui/html-editor/HtmlEditor';
+import { ModuleContent } from '../../modules/ModuleContent';
 import { Card } from '../form/Card';
 import { ColorField, FormRow, NumberField, RadioChoices, SelectField, Switch, TextField, useLevelChoices } from '../form/fields';
 import { FloatingButtons } from '../form/FloatingButtons';
@@ -70,6 +71,7 @@ function RoomForm({ id, form }: { id: number | null; form: RoomFormData }) {
         <BookingsCard room={room} canEditAll={form.canEditAll} />
         <FeaturesCard room={room} />
         <ColorCard room={room} />
+        {id && <ModuleContent place="room-form" room={id} />}
       </div>
       <FloatingButtons backUrl={backUrl} isSaving={save.isPending} />
     </form>

@@ -1,6 +1,7 @@
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
+import { ModuleContent } from '../modules/ModuleContent';
 import { AboutGrr, LoginLinks, LoginMessages, PreviousPageLink } from './LoginParts';
 import { useLoginForm } from './useLoginForm';
 
@@ -24,6 +25,7 @@ export function ClassicLoginPage() {
         <fieldset style={{ paddingTop: 8, paddingBottom: 8, width: '40%', marginLeft: 'auto', marginRight: 'auto' }}>
           <legend style={{ fontVariant: 'small-caps' }}>{t('identification')}</legend>
           <p>{t('mentions_legal_connexion')}</p>
+          <ModuleContent place="login-page" />
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 10 }} cellPadding={5}>
             <tbody>
               <tr>
