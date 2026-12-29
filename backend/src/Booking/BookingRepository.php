@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Booking;
+
+use App\Resource\Room;
+use App\User\User;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/** @extends ServiceEntityRepository<Booking> */
+class BookingRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Booking::class);
+    }
+
+    /**
+     * @param list<Room> $rooms
+     *
+     * @return list<Booking> triées par heure de début
+     */
+    public function between(array $rooms, int $start, int $end): array
+    {
+        /** @var list<Booking> $bookings */
+        $bookings = $this->createQueryBuilder('booking')
+            ->where('booking.room IN (:rooms)')
+            ->andWhere('booking.start < :end AND booking.end > :start AND booking.deleted = false')
+            ->orderBy('booking.start')->addOrderBy('booking.id')
+            ->setParameter('rooms', $rooms)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->getQuery()->getResult();
+
+        return $bookings;
+    }
+
+    /**
+     * Nombre de réservations en cours ou à venir d'une personne, par ressource.
+     *
+     * @return array<int, array{area: int, count: int}>
+     */
+    public function countUpcomingByRoom(User $user, int $now): array
+    {
+        /** @var list<array{roomId: int, areaId: int, total: int}> $rows */
+        $rows = $this->createQueryBuilder('booking')
+            ->select('IDENTITY(booking.room) AS roomId', 'IDENTITY(room.area) AS areaId', 'COUNT(booking.id) AS total')
+            ->join('booking.room', 'room')
+            ->where('booking.beneficiary = :login AND booking.end > :now AND booking.deleted = false')
+            ->groupBy('booking.room', 'room.area')
+            ->setParameter('login', $user->getUserIdentifier())
+            ->setParameter('now', $now)
+            ->getQuery()->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int) $row['roomId']] = ['area' => (int) $row['areaId'], 'count' => (int) $row['total']];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @param list<Room> $rooms
+     *
+     * @return array<int, int> identifiant de la réservation pour laquelle chaque ressource est actuellement empruntée
+     */
+    public function currentBorrowings(array $rooms): array
+    {
+        $borrowings = [];
+        foreach ($this->findBy(['room' => $rooms, 'borrowing' => 'y'], ['id' => 'DESC']) as $booking) {
+            $borrowings[$booking->room()->id()] = $booking->id();
+        }
+
+        return $borrowings;
+    }
+}

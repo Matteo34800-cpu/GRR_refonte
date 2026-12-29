@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-/** Toutes les erreurs de l'API ont la même forme : {"error": "…"}. */
+/** Toutes les erreurs de l'API ont la même forme : {"error": "…", "params": {…}}, avec des paramètres facultatifs. */
 #[AsEventListener]
 final readonly class ExceptionListener
 {
@@ -24,7 +24,9 @@ final readonly class ExceptionListener
         if (!str_starts_with($event->getRequest()->getPathInfo(), '/api/')) {
             return;
         }
-        if ($exception instanceof HttpExceptionInterface) {
+        if ($exception instanceof ApiProblem) {
+            $event->setResponse(new JsonResponse(['error' => $exception->getMessage(), 'params' => (object) $exception->params], $exception->getStatusCode()));
+        } elseif ($exception instanceof HttpExceptionInterface) {
             $event->setResponse(new JsonResponse(['error' => $exception->getMessage()], $exception->getStatusCode(), $exception->getHeaders()));
         } elseif (!$this->debug) {
             $event->setResponse(new JsonResponse(['error' => 'Erreur interne.'], 500));

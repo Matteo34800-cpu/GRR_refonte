@@ -10,4 +10,9 @@ services:
         exclude:
             - '../src/Kernel.php'
 
+    App\Booking\BookingRules:
+        arguments:
+            # Remplace $gc_id_room_autorise de include/config.inc.php
+            $visitorRooms: []
+
     Symfony\Component\Translation\TranslatorBagInterface: '@translator'
