@@ -79,6 +79,9 @@ class Room
     #[ORM\Column(name: 'active_participant')]
     private int $participantLevel = 0;
 
+    #[ORM\Column(name: 'inscription_participant')]
+    private int $minimumLevelToParticipate = 1;
+
     #[ORM\Column(name: 'nb_participant_defaut')]
     private int $defaultMaxParticipants = 0;
 
@@ -221,6 +224,12 @@ class Room
     public function participantLevel(): int
     {
         return $this->participantLevel;
+    }
+
+    /** Niveau de droits à partir duquel on peut s'inscrire à une réservation ; 0 : personne. */
+    public function minimumLevelToParticipate(): int
+    {
+        return $this->minimumLevelToParticipate;
     }
 
     public function defaultMaxParticipants(): int
