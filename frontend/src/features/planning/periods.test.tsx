@@ -112,7 +112,7 @@ function render(path: string, api: FakeApi) {
     'GET /api/me': { body: session({ user: alice }) },
     'GET /api/planning/navigation?area=1': { body: navigation },
     'GET /api/planning/navigation?room=1': { body: navigation },
-    'GET /api/planning/month?area=1': { body: list },
+    'GET /api/planning/month?area=1&scope=area': { body: list },
     'GET /api/planning/week?area=1': { body: list },
     'GET /api/planning/room-week?room=1': { body: roomWeek },
     ...api,

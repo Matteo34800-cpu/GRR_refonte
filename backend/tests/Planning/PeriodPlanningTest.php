@@ -103,6 +103,17 @@ final class PeriodPlanningTest extends PlanningTestCase
         self::assertSame('4', $month['days'][1]['cycleDay']);
     }
 
+    public function testAnAreaViewShowsAllItsRoomsEvenWhenTheAddressNamesOne(): void
+    {
+        $other = $this->createRoom($this->area);
+        $rooms = fn (array $planning): array => array_column($planning['rooms'], 'id');
+
+        self::assertSame([$this->room], $rooms($this->getJson("/api/planning/month?room=$this->room")));
+        self::assertEqualsCanonicalizing([$this->room, $other], $rooms($this->getJson("/api/planning/month?room=$this->room&scope=area")));
+        self::assertEqualsCanonicalizing([$this->room, $other], $rooms($this->getJson("/api/planning/week?room=$this->room")));
+        self::assertEqualsCanonicalizing([$this->room, $other], $rooms($this->getJson("/api/planning/months?room=$this->room")['areas'][0]));
+    }
+
     public function testAPeriodPartlyInsideTheOpenDatesIsShown(): void
     {
         $this->setting('begin_bookings', (string) $this->time('2027-03-10 00:00'));

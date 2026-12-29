@@ -183,9 +183,15 @@ export function useNavigation(selection: URLSearchParams): Navigation {
 
 type DatedView = { day: DayPlanning; 'room-week': RoomWeekPlanning; week: BookingListPlanning; month: BookingListPlanning };
 
-/** @param date jour demandé ; sans lui, l'API choisit aujourd'hui */
-export function usePlanning<View extends keyof DatedView>(view: View, selection: URLSearchParams, date: CalendarDate | null): DatedView[View] {
+/**
+ * @param date jour demandé ; sans lui, l'API choisit aujourd'hui
+ * @param isWholeArea toutes les ressources du domaine, même si l'adresse en nomme une
+ */
+export function usePlanning<View extends keyof DatedView>(view: View, selection: URLSearchParams, date: CalendarDate | null, isWholeArea = false): DatedView[View] {
   const query = new URLSearchParams(selection);
+  if (isWholeArea) {
+    query.set('scope', 'area');
+  }
   if (date) {
     query.set('date', date);
   }

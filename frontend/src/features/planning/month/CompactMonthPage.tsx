@@ -13,7 +13,7 @@ import { MonthTitle } from './MonthTitle';
 export function CompactMonthPage() {
   const { t } = useI18n();
   const { selection, date: requestedDate, isPrinted } = usePlanningAddress();
-  const planning = usePlanning('month', selection, requestedDate);
+  const planning = usePlanning('month', selection, requestedDate, true);
   const { area, date, firstDay } = planning;
   const urlOf = (day: string) => dayUrl('mois2_all', day, { area: area.id });
 

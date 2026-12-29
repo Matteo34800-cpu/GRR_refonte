@@ -60,17 +60,18 @@ final readonly class PlanningController
     #[Route('/week')]
     public function week(Request $request, #[CurrentUser] ?User $user, BookingListPlanning $planning): JsonResponse
     {
-        $selection = $this->selector->select($request, $user);
+        $selection = $this->selector->selectArea($request, $user);
         $periodOf = static fn (\DateTimeImmutable $day): Period => Period::weekOf($day, $selection->area->weekStart());
         $date = $this->requestedDay($request, $periodOf);
 
         return $this->list($planning, $selection, $date, $periodOf($date), '7 days');
     }
 
+    /** Pour une ressource, ou pour toutes celles de son domaine (« scope=area »). */
     #[Route('/month')]
     public function month(Request $request, #[CurrentUser] ?User $user, BookingListPlanning $planning): JsonResponse
     {
-        $selection = $this->selector->select($request, $user);
+        $selection = 'area' === $request->query->getString('scope') ? $this->selector->selectArea($request, $user) : $this->selector->select($request, $user);
         $periodOf = static fn (\DateTimeImmutable $day): Period => Period::months($day, $day);
         $date = $this->requestedDay($request, $periodOf);
 
@@ -82,7 +83,7 @@ final readonly class PlanningController
     public function months(Request $request, #[CurrentUser] ?User $user, BookingListPlanning $planning): JsonResponse
     {
         $isWholeSite = 'site' === $request->query->getString('scope');
-        $selections = $isWholeSite ? $this->selector->selectSite($request, $user) : [$this->selector->select($request, $user)];
+        $selections = $isWholeSite ? $this->selector->selectSite($request, $user) : [$this->selector->selectArea($request, $user)];
         $from = $this->requestedMonth($request, 'from') ?? $this->today();
         $to = $this->requestedMonth($request, 'to') ?? $from;
         $period = Period::months($from, min($to, $from->modify(\sprintf('+%d months', self::MAX_MONTHS - 1))));
