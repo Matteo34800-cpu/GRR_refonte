@@ -158,3 +158,8 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | `$gc_MaxMail` | 30 envois au plus par page | Sans limite : les mails partent après la réponse |
 | Journal des réservations | Heures dans le fuseau de la base de données, décalées si elle n'est pas réglée comme le site | Heures du site |
 | Utilisateurs connectés | Une ligne par session | Une ligne par personne ; la déconnexion ferme toutes ses sessions |
+| Nettoyage de la base | Les deux intitulés du tableau des tables étaient inversés | Remis dans le bon ordre |
+| Nettoyage de la base | Effacer des réservations laissait leurs fichiers et leurs participants | Ils sont effacés avec elles |
+| Restauration | Toutes les requêtes du fichier étaient exécutées | Seules celles qui recréent les tables de GRR le sont, les autres sont signalées |
+| Sauvegarde | Adresse à appeler avec un mot de passe, ou ligne de commande | Commande `php bin/console app:backup <dossier>` ; l'adresse viendra avec les applications internes |
+| Informations | Montrait `config.inc.php` | Montre les réglages du serveur équivalents, sans mot de passe ni clé |
