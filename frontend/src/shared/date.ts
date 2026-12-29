@@ -103,10 +103,15 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** « 2026-12-29 » devient « 29/12/2026 ». */
+export function shortDate(date: CalendarDate): string {
+  return date.split('-').reverse().join('/');
+}
+
 /** « 2026-12-29 14:05 » devient « 29/12/2026 14:05 ». */
 export function formatDateTime(dateTime: string): string {
   const [date = '', time = ''] = dateTime.split(' ');
-  return `${date.split('-').reverse().join('/')} ${time}`;
+  return `${shortDate(date)} ${time}`;
 }
 
 /** « 2027-01-05 08:00:00 » s'affiche « 05-01-2027 08:00:00 ». */
