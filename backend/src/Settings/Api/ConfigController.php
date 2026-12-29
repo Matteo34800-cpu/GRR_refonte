@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Settings\Api;
 
 use App\Localization\Locales;
+use App\Settings\PublicImage;
+use App\Settings\PublicImages;
 use App\Settings\Settings;
 use App\Shared\Text\StoredText;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
@@ -16,6 +18,7 @@ final readonly class ConfigController
     public function __construct(
         private Settings $settings,
         private Locales $locales,
+        private PublicImages $images,
         private HtmlSanitizerInterface $htmlSanitizer,
     ) {
     }
@@ -29,14 +32,31 @@ final readonly class ConfigController
             'homeTitle' => StoredText::decode($this->settings->string('title_home_page')),
             'homeMessageHtml' => $this->htmlSanitizer->sanitize($this->settings->string('message_home_page')),
             'headerMessageHtml' => $this->htmlSanitizer->sanitize($this->settings->string('message_accueil')),
-            'logo' => $this->settings->string('logo') ?: null,
+            'logo' => $this->images->path(PublicImage::Logo) ? '/api/images/logo' : null,
+            'loginImage' => $this->images->path(PublicImage::Login) ? '/api/images/login' : null,
             'theme' => $this->settings->string('default_css', 'default') ?: 'default',
+            'loginTemplate' => 2 === $this->settings->int('login_template') ? 2 : 1,
             'loginShowsLogo' => $this->settings->bool('login_logo'),
             'loginShowsCompany' => $this->settings->bool('login_nom'),
             'loginDisabled' => $this->settings->bool('disable_login'),
+            'passwordResetEnabled' => $this->settings->bool('fct_reinit_mdp') && $this->settings->mailEnabled() && '' !== trim($this->settings->string('grr_url')),
+            'accountRequestsEnabled' => $this->settings->bool('fct_crea_cpt'),
+            'bookingRequestsEnabled' => $this->settings->bool('mail_etat_destinataire'),
+            'administratorContactUrl' => $this->administratorContactUrl(),
             'authenticationRequired' => $this->settings->bool('authentification_obli', true),
             'defaultLocale' => $this->locales->default(),
             'locales' => $this->locales->available(),
         ]);
+    }
+
+    private function administratorContactUrl(): ?string
+    {
+        $email = $this->settings->string('webmaster_email');
+
+        return match (true) {
+            '' === $email => null,
+            $this->settings->bool('envoyer_email_avec_formulaire') => '/contact?cible=contact_administrateur&type_cible=identifiant:non',
+            default => 'mailto:'.$email,
+        };
     }
 }
