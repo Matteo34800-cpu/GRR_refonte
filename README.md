@@ -28,6 +28,7 @@ Il faut PHP 8.3 ou plus récent et une base MySQL ou MariaDB. Les étapes sont d
 | `docker` | Environnement de développement |
 | `docs` | Documentation |
 
+- [Documentation technique complète](docs/documentation.html) : base de données avec diagrammes UML, back et front (à ouvrir dans un navigateur)
 - [Architecture et écarts avec l'ancienne version](docs/architecture.md)
 - [Développer](docs/developpement.md)
 - [Écrire un module](docs/modules.md)
