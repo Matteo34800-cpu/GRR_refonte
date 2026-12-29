@@ -37,7 +37,7 @@ export function RouteError() {
 }
 
 /** Garde ce qui l'entoure affiché (menu de l'administration) quand son contenu échoue. */
-export class PageErrorBoundary extends Component<{ children: ReactNode; fallback?: (error: unknown) => ReactNode }, { error: unknown }> {
+export class PageErrorBoundary extends Component<{ children: ReactNode }, { error: unknown }> {
   state = { error: null };
 
   static getDerivedStateFromError(error: unknown) {
@@ -45,7 +45,6 @@ export class PageErrorBoundary extends Component<{ children: ReactNode; fallback
   }
 
   render() {
-    const { children, fallback = (error: unknown) => <PageError error={error} /> } = this.props;
-    return this.state.error === null ? children : fallback(this.state.error);
+    return this.state.error === null ? this.props.children : <PageError error={this.state.error} />;
   }
 }

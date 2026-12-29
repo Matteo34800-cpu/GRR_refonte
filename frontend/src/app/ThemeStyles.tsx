@@ -16,9 +16,6 @@ interface Props {
  * La page de connexion n'a jamais chargé Bootstrap ; on y accède toujours par un chargement complet de la page.
  */
 function sheetsFor(pathname: string, { theme, customColors, customCss }: Props): string[] {
-  if (isAdministration(pathname)) {
-    return ADMINISTRATION.map(legacy);
-  }
   return [
     ...(pathname === '/login' ? [] : [legacy(BOOTSTRAP)]),
     legacy('css/themes/default/css/style.css'),
@@ -34,5 +31,14 @@ function sheetsFor(pathname: string, { theme, customColors, customCss }: Props):
 const legacy = (path: string) => `/legacy/${path}`;
 
 export function ThemeStyles(props: Props) {
-  return sheetsFor(window.location.pathname, props).map((sheet) => <link key={sheet} rel="stylesheet" href={sheet} precedence="legacy" />);
+  const { pathname } = window.location;
+  return isAdministration(pathname) ? <AdministrationStyles /> : <Sheets paths={sheetsFor(pathname, props)} />;
+}
+
+export function AdministrationStyles() {
+  return <Sheets paths={ADMINISTRATION.map(legacy)} />;
+}
+
+function Sheets({ paths }: { paths: string[] }) {
+  return paths.map((sheet) => <link key={sheet} rel="stylesheet" href={sheet} precedence="legacy" />);
 }
