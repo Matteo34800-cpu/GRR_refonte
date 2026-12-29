@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { api, type ApiError } from '../../../shared/api/client';
 import type { CalendarDate } from '../../../shared/date';
+import { attachFile } from '../attachments/api';
 import { refreshBookings, type Moment } from '../api';
 import type { Repetition } from '../repetition';
 
@@ -64,6 +65,7 @@ export interface RoomOption {
   confirmationDays: number;
   asksKey: boolean;
   asksBorrowing: boolean;
+  canAttach: boolean;
   /** Null si la réservation ne peut pas être ouverte aux participants. */
   defaultMaxParticipants: number | null;
 }
@@ -146,10 +148,19 @@ export function useAvailability(id: number | null, payload: object) {
   return { isPending, isFree: check.isSuccess, error: check.error };
 }
 
-export function useSaveBooking(id: number | null, onSaved: () => void) {
+/** @param attachment fichier envoyé une fois la réservation enregistrée */
+export function useSaveBooking(id: number | null, attachment: File | null, onSaved: () => void) {
   const queryClient = useQueryClient();
   return useMutation<{ ids: number[] }, ApiError, object>({
-    mutationFn: (payload) => (id === null ? api.post('/bookings', payload) : api.put(`/bookings/${id}`, payload)),
+    mutationFn: async (payload) => {
+      const saved = await (id === null ? api.post<{ ids: number[] }>('/bookings', payload) : api.put<{ ids: number[] }>(`/bookings/${id}`, payload));
+      const bookingId = saved.ids[0];
+      if (attachment && bookingId !== undefined) {
+        // La réservation est déjà enregistrée : un fichier refusé ne doit pas la faire enregistrer deux fois
+        await attachFile(bookingId, attachment).catch((error: Error) => window.alert(error.message));
+      }
+      return saved;
+    },
     onSuccess: () => {
       onSaved();
       return refreshBookings(queryClient);

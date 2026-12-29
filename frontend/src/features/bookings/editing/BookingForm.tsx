@@ -2,11 +2,12 @@ import { useState, type FormEvent } from 'react';
 
 import { useI18n } from '../../../shared/i18n/i18n';
 import { useCurrentUser } from '../../authentication/session';
+import { FilePicker } from '../attachments/FilePicker';
 import { useAvailability, useSaveBooking, type BookingFormData, type BookingValues, type ConflictDetails } from './api';
 import { Availability } from './Availability';
 import { BeneficiaryFields } from './BeneficiaryFields';
 import { CustomFieldInput } from './CustomFieldInput';
-import { FieldError, RequiredMark } from './Field';
+import { Field, FieldError, RequiredMark } from './Field';
 import { ConfirmationField, OptionFields } from './OptionFields';
 import { RepetitionCard } from './RepetitionCard';
 import { RoomFields } from './RoomFields';
@@ -27,11 +28,13 @@ export function BookingForm({ form, onSaved, onCancel }: Props) {
   const { t } = useI18n();
   const user = useCurrentUser();
   const [values, setValues] = useState(() => initialValues(form, user ? `${user.firstName} ${user.lastName}` : ''));
+  const [chosenFile, setChosenFile] = useState<File | null>(null);
   const [showsErrors, setShowsErrors] = useState(false);
-  const save = useSaveBooking(form.id, () => onSaved(values));
+  const { area, rooms, room } = selection(form, values.roomIds);
+  const attachment = room.canAttach ? chosenFile : null;
+  const save = useSaveBooking(form.id, attachment, () => onSaved(values));
   const availability = useAvailability(form.id, placePayload(form, values));
 
-  const { area, rooms, room } = selection(form, values.roomIds);
   const errors = fieldErrors(form, values, t);
   const shownErrors = showsErrors ? errors : {};
   const hidesDescription = area.description === 'hidden';
@@ -118,6 +121,12 @@ export function BookingForm({ form, onSaved, onCancel }: Props) {
                     onChange={(value) => change({ customFields: { ...values.customFields, [field.id]: value } })}
                   />
                 ))}
+                {room.canAttach && (
+                  <Field label={t('fichier_joint')} htmlFor="selectedfile">
+                    <FilePicker file={chosenFile} onChange={setChosenFile} />
+                    <small className="form-text text-muted d-block">{t('fichier_joint_aide')}</small>
+                  </Field>
+                )}
               </div>
               <div className="card-footer text-muted">
                 <RequiredNotice />

@@ -1,0 +1,13 @@
+.file-picker {
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 380px;
+}
+
+.file-picker .file-name[readonly] {
+  background: #fff;
+}
+
+.file-picker .btn {
+  white-space: nowrap;
+}

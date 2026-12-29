@@ -64,9 +64,10 @@ export interface BookingDetails {
   series: Series | null;
   /** Null si la réservation n'accepte pas de participants. */
   participants: { max: number; people: Person[]; includesViewer: boolean } | null;
+  attachments: Option[];
   /** Suivi du prêt, pour le gestionnaire. */
   lending: Lending | null;
-  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; participate: boolean; registerOthers: boolean; moderate: boolean; seeHistory: boolean };
+  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; participate: boolean; registerOthers: boolean; attach: boolean; deleteAttachments: boolean; moderate: boolean; seeHistory: boolean };
 }
 
 export interface HistoryEntry {

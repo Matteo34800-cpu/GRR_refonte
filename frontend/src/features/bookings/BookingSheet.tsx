@@ -8,6 +8,7 @@ import { BbText } from '../../shared/text/BbText';
 import { Icon } from '../../shared/ui/Dropdown';
 import { dayUrl } from '../planning/address';
 import { useBooking, useDeleteBooking, type BookingDetails, type DeletionScope, type Person } from './api';
+import { AttachmentsSection } from './attachments/AttachmentsSection';
 import { useBookingFormat } from './format';
 import './bookings.css';
 import { LendingForm } from './LendingForm';
@@ -56,6 +57,7 @@ export function BookingSheet({ id, page, onDone }: Props) {
           </tbody>
         </table>
         {booking.participants && <ParticipantsSection booking={booking} participants={booking.participants} />}
+        <AttachmentsSection booking={booking} />
         <Actions booking={booking} editUrl={editUrl} onDelete={() => confirmDeletion('single', 'deleteentry')} />
       </fieldset>
       {booking.series && (

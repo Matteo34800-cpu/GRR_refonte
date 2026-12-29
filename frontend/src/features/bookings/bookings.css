@@ -26,3 +26,18 @@
 .lending-choice {
   margin-bottom: 16px;
 }
+
+.attachment-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.attachment-form .file-picker {
+  width: 380px;
+}
+
+.attachment-list {
+  margin-bottom: 24px;
+}

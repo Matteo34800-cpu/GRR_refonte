@@ -6,7 +6,7 @@ import type { AreaOptions, BookingFormData, RoomOption } from './api';
 
 const mercure: RoomOption = {
   id: 1, name: 'Mercure', description: '', isModerated: false, asksDuration: true, canChooseBeneficiary: true, canNotify: false,
-  maxSeriesDays: null, confirmationDays: 0, asksKey: false, asksBorrowing: false, defaultMaxParticipants: null,
+  maxSeriesDays: null, confirmationDays: 0, asksKey: false, asksBorrowing: false, canAttach: true, defaultMaxParticipants: null,
 };
 
 const area: AreaOptions = {
@@ -177,4 +177,20 @@ test('modifie toute une série, sans pouvoir la réduire à une réservation', a
   await save();
 
   expect(sent('PUT', '/api/bookings/7')[0]).toMatchObject({ changesSeries: true, repetition });
+});
+
+test('envoie le fichier joint une fois la réservation enregistrée', async () => {
+  const alert = vi.spyOn(window, 'alert').mockReturnValue();
+  const { fetchMock } = renderForm({ values: { ...form.values, title: 'Conseil', type: 'A' } }, {
+    'POST /api/bookings': { status: 201, body: { ids: [12] } },
+    'POST /api/bookings/12/attachments': { status: 422, body: { error: 'trop volumineux' } },
+  });
+
+  await userEvent.upload(await screen.findByLabelText('fichier_joint', { selector: '[type=file]' }), new File(['x'], 'plan.pdf', { type: 'application/pdf' }));
+  expect(screen.getByDisplayValue('plan.pdf')).toBeVisible();
+  await save();
+
+  await waitFor(() => expect(alert).toHaveBeenCalledWith('trop volumineux'));
+  const upload = fetchMock.mock.calls.find(([url]) => url === '/api/bookings/12/attachments');
+  expect((upload?.[1]?.body as unknown as FormData).get('file')).toHaveProperty('name', 'plan.pdf');
 });
