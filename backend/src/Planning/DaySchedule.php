@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Planning;
 
 use App\Resource\Area;
-use App\Shared\Database\Tables;
-use App\Shared\Text\StoredText;
-use Doctrine\DBAL\Connection;
 
 /**
  * Créneaux d'une journée dans un domaine.
@@ -24,19 +21,10 @@ final readonly class DaySchedule
     {
     }
 
-    public static function of(Area $area, \DateTimeImmutable $day, Connection $connection, Tables $tables): self
+    /** @param list<string> $periods noms des créneaux intitulés, si le domaine en utilise */
+    public static function of(Area $area, \DateTimeImmutable $day, array $periods): self
     {
-        if ($area->usesPeriods()) {
-            /** @var list<string> $names */
-            $names = $connection->fetchFirstColumn(
-                \sprintf('SELECT nom_periode FROM %s WHERE id_area = ? ORDER BY num_periode', $tables->name('area_periodes')),
-                [$area->id()],
-            );
-
-            return self::periods($day, $names);
-        }
-
-        return self::hours($area, $day);
+        return $area->usesPeriods() ? self::periods($day, $periods) : self::hours($area, $day);
     }
 
     public function end(): int
@@ -50,7 +38,7 @@ final readonly class DaySchedule
         $start = $day->setTime(self::PERIODS_HOUR, 0)->getTimestamp();
         $slots = [];
         foreach ($names as $number => $name) {
-            $slots[] = new Slot($start + $number * self::PERIOD_SECONDS, self::PERIODS_HOUR, $number, StoredText::decode($name), $number);
+            $slots[] = new Slot($start + $number * self::PERIOD_SECONDS, self::PERIODS_HOUR, $number, $name, $number);
         }
 
         return new self($slots, $start, self::PERIOD_SECONDS);

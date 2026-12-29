@@ -14,10 +14,10 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 
 ## Plannings
 - [x] Jour (la fenêtre de détail, le glisser-déposer et l'échange arrivent avec les réservations)
-- [ ] Semaine (une ressource, toutes)
-- [ ] Mois (une ressource, toutes, vue compacte)
-- [ ] Année (une ressource, toutes)
-- [ ] Version imprimable
+- [x] Semaine (une ressource, toutes)
+- [x] Mois (une ressource, toutes, vue compacte)
+- [x] Année (une ressource, toutes)
+- [x] Version imprimable
 - [ ] Glisser-déposer et étirement
 
 ## Réservations

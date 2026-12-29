@@ -77,3 +77,27 @@
   color: #337ab7;
   font-weight: inherit;
 }
+
+/* Le titre d'un planning va déjà à la ligne avant les informations de la ressource */
+caption .titre + br {
+  display: none;
+}
+
+/* Sans grille horaire, la case pour réserver est plus haute : plus facile à viser */
+.semaine:not(.floatthead) .empty_cell a,
+.mois:not(.floatthead) .empty_cell a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  font-size: 1.2em;
+}
+
+.mois td.cell_hours a {
+  color: inherit;
+  font-weight: normal;
+}
+
+.planning-area-field {
+  display: block;
+}

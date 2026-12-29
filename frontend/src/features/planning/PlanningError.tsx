@@ -7,6 +7,7 @@ import { Icon } from '../../shared/ui/Dropdown';
 import { useSession } from '../authentication/session';
 import { usePlanningAddress } from './address';
 import { PlanningLayout } from './PlanningLayout';
+import { views, type PlanningView } from './views';
 
 /** Un planning qu'on ne peut pas afficher : droits, dates hors limites, domaine vide… */
 export function PlanningError() {
@@ -36,9 +37,10 @@ function ClosedDate(period: { from?: string | number; to?: string | number }) {
   const { pathname } = useLocation();
   const { selection, date } = usePlanningAddress();
   const asked = date ?? today();
-  const view = pathname.slice(1);
+  const page = pathname.slice(1);
+  const view = page in views ? (page as PlanningView) : 'jour';
   return (
-    <PlanningLayout view={view} areaView={view} date={asked} room={Number(selection.get('room')) || null}>
+    <PlanningLayout view={view} date={asked} room={Number(selection.get('room')) || null}>
       {() => (
         <div className="center" role="alert">
           <h2>

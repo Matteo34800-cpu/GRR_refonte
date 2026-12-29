@@ -9,14 +9,15 @@ import { IconLegend, TypeLegend } from './menu/Legends';
 import { MiniCalendars } from './menu/MiniCalendar';
 import { ResourceSelector } from './menu/ResourceSelector';
 import './planning.css';
+import type { PlanningControls } from './PlanningCaption';
 import { PlanningColors } from './PlanningColors';
+import type { PlanningView } from './views';
 
 interface Props {
-  view: string;
-  areaView: string;
+  view: PlanningView;
   date: CalendarDate;
   room: number | null;
-  children: (controls: { menuButton: ReactNode; printOpensNewWindow: boolean }) => ReactNode;
+  children: (controls: PlanningControls) => ReactNode;
 }
 
 /** Cadre commun aux plannings : menu à gauche ou en haut, que chacun peut cacher, puis le planning. */
@@ -63,13 +64,13 @@ export function PlanningLayout({ children, ...view }: Props) {
 type MenuProps = Omit<Props, 'children'> & { navigation: Navigation };
 
 function LeftMenu(props: MenuProps) {
-  const { date, room, navigation } = props;
+  const { view, date, room, navigation } = props;
   const { showsDateField, area, typeLegend, iconLegend } = navigation;
   return (
     <div id="menuGauche2">
       {showsDateField && <DateField date={date} area={area} room={room} />}
       <div id="calendriersG">
-        <MiniCalendars date={date} room={room} navigation={navigation} />
+        <MiniCalendars view={view} date={date} room={room} navigation={navigation} />
       </div>
       <div className="col-lg-12 col-md-12 col-xs-12">
         <div id="resource_selectorG">
@@ -91,7 +92,7 @@ function LeftMenu(props: MenuProps) {
 }
 
 function TopMenu(props: MenuProps) {
-  const { date, room, navigation } = props;
+  const { view, date, room, navigation } = props;
   const { showsDateField, area, typeLegend, iconLegend } = navigation;
   return (
     <div id="menuHaut" className="row">
@@ -100,7 +101,7 @@ function TopMenu(props: MenuProps) {
       </div>
       {showsDateField && <DateField date={date} area={area} room={room} />}
       <div id="calendriersH" className="col-lg-8 col-md-6 col-xs-12">
-        <MiniCalendars date={date} room={room} navigation={navigation} />
+        <MiniCalendars view={view} date={date} room={room} navigation={navigation} />
       </div>
       {typeLegend && (
         <div id="legendeH" className="col-lg-2 col-md-3 col-xs-12">
@@ -116,7 +117,7 @@ function TopMenu(props: MenuProps) {
   );
 }
 
-function BackToTop() {
+export function BackToTop() {
   const { t } = useI18n();
   const [isScrolled, setScrolled] = useState(false);
 

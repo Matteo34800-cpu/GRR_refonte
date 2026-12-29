@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router';
 
-import { calendarDate, capitalize, dateParts, daysInMonth, isoWeek, monthName, shortDayName, today, weekday, type CalendarDate } from '../../../shared/date';
+import { addMonths, calendarDate, capitalize, dateParts, dayName, daysInMonth, formatDate, isoWeek, today, weekday, type CalendarDate } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { Icon } from '../../../shared/ui/Dropdown';
 import { dayUrl } from '../address';
 import type { Navigation } from '../api';
+import { isRoomView, type PlanningView } from '../views';
 
 interface Props {
+  view: PlanningView;
   date: CalendarDate;
   room: number | null;
   navigation: Navigation;
@@ -15,24 +17,27 @@ interface Props {
 /** Un ou plusieurs mois, celui du jour affiché au milieu. */
 export function MiniCalendars(props: Props) {
   const { date, navigation } = props;
-  const { year, month } = dateParts(date);
   const before = Math.ceil(navigation.calendarCount / 2) - 1;
 
   return Array.from({ length: navigation.calendarCount }, (_, index) => {
     const offset = index - before;
     return (
       <div key={offset} className={navigation.menuPosition === 'top' ? 'col-lg-4 col-md-6 col-xs-12' : 'col-xs-12'}>
-        <MonthCalendar {...props} month={calendarDate(year, month + offset, 1)} />
+        <MonthCalendar {...props} month={addMonths(date, offset)} />
       </div>
     );
   });
 }
 
-function MonthCalendar({ date, room, navigation, month: firstDay }: Props & { month: CalendarDate }) {
+function MonthCalendar({ view, date, room, navigation, month: firstDay }: Props & { month: CalendarDate }) {
   const { t, locale } = useI18n();
   const { area, weekStart, displayedDays } = navigation;
   const { year, month } = dateParts(firstDay);
   const target: Record<string, number> = room ? { room } : { area };
+  // Depuis la semaine ou le mois d'une ressource, on reste sur cette ressource
+  const staysOnRoom = room !== null && isRoomView(view);
+  const periodTarget: Record<string, number> = staysOnRoom ? { room } : { area };
+  const monthUrl = (date: CalendarDate) => dayUrl(staysOnRoom ? 'mois' : 'mois_all', date, periodTarget);
   const columns = Array.from({ length: 7 }, (_, index) => (weekStart + index) % 7);
   const isShown = (dayOfWeek: number) => displayedDays.includes(dayOfWeek);
   const lastDay = daysInMonth(year, month);
@@ -45,13 +50,13 @@ function MonthCalendar({ date, room, navigation, month: firstDay }: Props & { mo
     <table className="calendar">
       <caption>
         <div className="btn-group">
-          <MonthButton title="previous_year" area={area} month={calendarDate(year - 1, month, 1)} icon="angles-left" />
-          <MonthButton title="monthbefore" area={area} month={calendarDate(year, month - 1, 1)} icon="angle-left" />
-          <MonthButton title="see_all_the_rooms_for_the_month" area={area} month={firstDay}>
-            {capitalize(monthName(firstDay, locale))} {year}
+          <MonthButton title="previous_year" to={monthUrl(addMonths(firstDay, -12))} icon="angles-left" />
+          <MonthButton title="monthbefore" to={monthUrl(addMonths(firstDay, -1))} icon="angle-left" />
+          <MonthButton title={staysOnRoom ? 'see_month_for_this_room' : 'see_all_the_rooms_for_the_month'} to={monthUrl(firstDay)}>
+            {capitalize(formatDate(firstDay, locale, ['month', 'year']))}
           </MonthButton>
-          <MonthButton title="monthafter" area={area} month={calendarDate(year, month + 1, 1)} icon="angle-right" />
-          <MonthButton title="following_year" area={area} month={calendarDate(year + 1, month, 1)} icon="angles-right" />
+          <MonthButton title="monthafter" to={monthUrl(addMonths(firstDay, 1))} icon="angle-right" />
+          <MonthButton title="following_year" to={monthUrl(addMonths(firstDay, 12))} icon="angles-right" />
         </div>
         <br />
         <NavigationButton title={t('gototoday')} to={dayUrl('jour', today(), target)}>
@@ -62,7 +67,7 @@ function MonthCalendar({ date, room, navigation, month: firstDay }: Props & { mo
         <tr>
           <td className="calendarcol1">{t('semaine')}</td>
           {columns.filter(isShown).map((dayOfWeek) => (
-            <th key={dayOfWeek}>{capitalize(shortDayName(dayOfWeek, locale))}</th>
+            <th key={dayOfWeek}>{capitalize(dayName(dayOfWeek, locale, 'shortWeekday'))}</th>
           ))}
         </tr>
       </thead>
@@ -72,7 +77,7 @@ function MonthCalendar({ date, room, navigation, month: firstDay }: Props & { mo
           return (
             <tr key={firstOfWeek}>
               <td className="calendarcol1">
-                <Link className="cellcalendar" title={t('see_week_for_this_area')} to={dayUrl('semaine_all', weekDate, { area })}>
+                <Link className="cellcalendar" title={t(staysOnRoom ? 'see_week_for_this_room' : 'see_week_for_this_area')} to={dayUrl(staysOnRoom ? 'semaine' : 'semaine_all', weekDate, periodTarget)}>
                   {String(isoWeek(weekDate)).padStart(2, '0')}
                 </Link>
               </td>
@@ -104,10 +109,10 @@ function MonthCalendar({ date, room, navigation, month: firstDay }: Props & { mo
   );
 }
 
-function MonthButton({ title, area, month, icon, children }: { title: string; area: number; month: CalendarDate; icon?: string; children?: React.ReactNode }) {
+function MonthButton({ title, to, icon, children }: { title: string; to: string; icon?: string; children?: React.ReactNode }) {
   const { t } = useI18n();
   return (
-    <NavigationButton title={t(title)} to={dayUrl('mois_all', month, { area })}>
+    <NavigationButton title={t(title)} to={to}>
       {icon ? <Icon name={icon} /> : children}
     </NavigationButton>
   );

@@ -21,6 +21,28 @@ export function RoomHeading({ room, date, isPrinted }: { room: PlannedRoom; date
       <button type="button" className="lienPlanning planning-room-name" aria-expanded={showsViews} onClick={() => setShowsViews(!showsViews)}>
         {room.name}
       </button>
+      <RoomDetails room={room} />
+      {showsViews && (
+        <span>
+          {(['week', 'month'] as const).map((period) => (
+            <input
+              key={period}
+              type="button"
+              className="btn btn-default btn-xs"
+              title={t(`see_${period}_for_this_room`)}
+              value={t(period)}
+              onClick={() => void navigate(dayUrl(period === 'week' ? 'semaine' : 'mois', date, { room: room.id }))}
+            />
+          ))}
+        </span>
+      )}
+    </>
+  );
+}
+
+function RoomDetails({ room }: { room: PlannedRoom }) {
+  return (
+    <>
       {room.description && (
         <>
           <br />
@@ -31,10 +53,25 @@ export function RoomHeading({ room, date, isPrinted }: { room: PlannedRoom; date
         <>
           <br />
           <span className="small">
-            ({room.capacity} {t(room.capacity > 1 ? 'number_max2' : 'number_max')})
+            <RoomCapacity capacity={room.capacity} />
           </span>
         </>
       )}
+      <RoomStatus room={room} />
+    </>
+  );
+}
+
+export function RoomCapacity({ capacity }: { capacity: number }) {
+  const { t } = useI18n();
+  return capacity > 0 && `(${capacity} ${t(capacity > 1 ? 'number_max2' : 'number_max')})`;
+}
+
+/** Disponibilité, modération, commentaire et liens d'une ressource. */
+export function RoomStatus({ room }: { room: PlannedRoom }) {
+  const { t } = useI18n();
+  return (
+    <>
       {!room.isAvailable && (
         <>
           <br />
@@ -49,6 +86,16 @@ export function RoomHeading({ room, date, isPrinted }: { room: PlannedRoom; date
       )}
       {room.commentHtml && <div dangerouslySetInnerHTML={{ __html: room.commentHtml }} />}
       <br />
+      <RoomLinks room={room} />
+    </>
+  );
+}
+
+/** Fiche, configuration, et réservation en cours si la ressource est empruntée. */
+export function RoomLinks({ room }: { room: PlannedRoom }) {
+  const { t } = useI18n();
+  return (
+    <>
       {room.canOpenSheet && (
         <>
           <a href={`/ressourcefiche?id_room=${room.id}`} target="_blank" rel="noreferrer" title={t('fiche_ressource')}>
@@ -65,20 +112,6 @@ export function RoomHeading({ room, date, isPrinted }: { room: PlannedRoom; date
         <Link to={`/vuereservation?id=${room.borrowedBooking}`} style={{ color: 'red' }} title={t('reservation_en_cours')}>
           <Icon name="hand" className="icone" />
         </Link>
-      )}
-      {showsViews && (
-        <span>
-          {(['week', 'month'] as const).map((period) => (
-            <input
-              key={period}
-              type="button"
-              className="btn btn-default btn-xs"
-              title={t(`see_${period}_for_this_room`)}
-              value={t(period)}
-              onClick={() => void navigate(dayUrl(period === 'week' ? 'semaine' : 'mois', date, { room: room.id }))}
-            />
-          ))}
-        </span>
       )}
     </>
   );

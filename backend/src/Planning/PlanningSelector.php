@@ -50,6 +50,29 @@ final readonly class PlanningSelector
         return new PlanningSelection($user, $access, $area, $room, $this->visibleRooms($access, $area, $room));
     }
 
+    /**
+     * Tous les domaines accessibles d'un site, ou de l'application quand il n'y a pas de sites.
+     *
+     * @return list<PlanningSelection>
+     */
+    public function selectSite(Request $request, ?User $user): array
+    {
+        $access = $this->accessLoader->load($user);
+        $siteId = $this->isMultisite() ? ($request->query->getInt('id_site') ?: $this->defaultSiteId($user)) : null;
+        $selections = [];
+        foreach ($this->areas->inDisplayOrder() as $area) {
+            if (!$access->canSeeArea($area) || (null !== $siteId && $area->site()?->id() !== $siteId)) {
+                continue;
+            }
+            $rooms = array_values(array_filter($this->rooms->ofArea($area), $access->canSeeRoom(...)));
+            if ([] !== $rooms) {
+                $selections[] = new PlanningSelection($user, $access, $area, null, $rooms);
+            }
+        }
+
+        return $selections ?: throw new ApiProblem(404, 'noareas');
+    }
+
     /** Page d'accueil réglée par la personne, à défaut par l'administrateur. */
     public function home(Request $request, ?User $user): HomePage
     {

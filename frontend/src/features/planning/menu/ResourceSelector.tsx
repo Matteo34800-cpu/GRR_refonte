@@ -5,6 +5,7 @@ import type { CalendarDate } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { dayUrl } from '../address';
 import type { Navigation } from '../api';
+import { views, type PlanningView } from '../views';
 
 interface Choice {
   key: string;
@@ -21,10 +22,7 @@ interface Group {
 }
 
 interface Props {
-  /** Planning ouvert quand on choisit une ressource. */
-  view: string;
-  /** Planning ouvert quand on choisit un domaine ou toutes ses ressources. */
-  areaView: string;
+  view: PlanningView;
   date: CalendarDate;
   room: number | null;
   navigation: Navigation;
@@ -33,24 +31,25 @@ interface Props {
 const formats = { item: ButtonGroup, select: SelectGroup, list: LinkGroup };
 
 /** Choix du site, du domaine et de la ressource, dans la présentation retenue par la personne ou l'administrateur. */
-export function ResourceSelector({ view, areaView, date, room, navigation }: Props) {
+export function ResourceSelector({ view, date, room, navigation }: Props) {
   const { t } = useI18n();
   const { site, sites, area, areas, rooms, listFormat } = navigation;
+  const { ofRoom, ofArea } = views[view];
   const Format = formats[listFormat];
   const allRooms: Choice = {
     key: 'all_room',
     label: t('all_rooms'),
-    to: dayUrl(areaView, date, { area }),
+    to: dayUrl(ofArea, date, { area }),
     isSelected: room === null,
   };
   const groups: Group[] = [
     {
       title: t('sites') + t('deux_points'),
-      choices: sites.length < 2 ? [] : sites.map(({ id, name }) => ({ key: String(id), label: name, to: dayUrl(areaView, date, { id_site: id }), isSelected: id === site })),
+      choices: sites.length < 2 ? [] : sites.map(({ id, name }) => ({ key: String(id), label: name, to: dayUrl(ofArea, date, { id_site: id }), isSelected: id === site })),
     },
     {
       title: t('areas'),
-      choices: areas.map(({ id, name }) => ({ key: String(id), label: name, to: dayUrl(areaView, date, { area: id }), isSelected: id === area })),
+      choices: areas.map(({ id, name }) => ({ key: String(id), label: name, to: dayUrl(ofArea, date, { area: id }), isSelected: id === area })),
     },
     {
       title: t('rooms') + t('deux_points'),
@@ -60,7 +59,7 @@ export function ResourceSelector({ view, areaView, date, room, navigation }: Pro
           key: String(id),
           label: name,
           longLabel: description ? `${name} (${description})` : name,
-          to: dayUrl(view, date, { room: id }),
+          to: dayUrl(ofRoom, date, { room: id }),
           isSelected: id === room,
         })),
       ],
