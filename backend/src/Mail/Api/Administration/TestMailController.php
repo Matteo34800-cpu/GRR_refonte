@@ -9,9 +9,9 @@ use App\Mail\Mailer;
 use App\Mail\MailTemplates;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -24,17 +24,16 @@ final readonly class TestMailController
     }
 
     #[Route('/api/admin/test-mail', methods: ['POST'])]
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(#[MapRequestPayload] TestAddress $recipient, Request $request): JsonResponse
     {
-        $address = trim(Payload::of($request)->string('address'));
         $message = $this->templates->fill('test', $request->getLocale(), []);
-        if (null === $message || false === filter_var($address, \FILTER_VALIDATE_EMAIL)) {
+        if (null === $message) {
             throw new ApiProblem(422, 'invalid_parameters');
         }
         if (!$this->settings->mailEnabled()) {
             throw new ApiProblem(422, 'attention_mail_desactive');
         }
 
-        return new JsonResponse(['errors' => $this->mailer->attempt($message, [$address])]);
+        return new JsonResponse(['errors' => $this->mailer->attempt($message, [$recipient->address])]);
     }
 }

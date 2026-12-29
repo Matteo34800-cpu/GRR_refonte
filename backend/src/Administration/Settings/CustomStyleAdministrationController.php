@@ -6,10 +6,8 @@ namespace App\Administration\Settings;
 
 use App\Administration\AdminPage;
 use App\Settings\CustomStyles;
-use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -32,13 +30,9 @@ final readonly class CustomStyleAdministrationController
 
     /** Un texte vide retire la feuille. */
     #[Route('/css', methods: ['PUT'])]
-    public function writeCss(Request $request): JsonResponse
+    public function writeCss(#[MapRequestPayload] StyleSheet $sheet): JsonResponse
     {
-        $css = Payload::of($request)->string('css');
-        if (!CustomStyles::isAcceptable($css)) {
-            throw new ApiProblem(422, 'admin_msg_css_interdit');
-        }
-        $this->styles->writeCss($css);
+        $this->styles->writeCss($sheet->css);
 
         return new JsonResponse(null, 204);
     }

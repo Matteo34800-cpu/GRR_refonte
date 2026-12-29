@@ -65,7 +65,7 @@ final readonly class ContactForm
         }
         $lines[] = $t('company').$t('deux_points').StoredText::decode($this->settings->string('company'));
         $lines[] = $t('email').$t('deux_points').$message->replyTo;
-        $html = HtmlValue::of(implode("\n", [...$lines, '', $message->text]));
+        $html = HtmlValue::of(implode("\n", [...$lines, '', $message->message]));
         $subject = trim((string) preg_replace('/\s+/', ' ', "{$t('subject_mail1')} - $message->subject"));
 
         return $this->mailer->send(new MailMessage('contact', $locale, $subject, $html), [$recipient], $message->replyTo);

@@ -29,16 +29,16 @@ class Group
     #[ORM\Column(name: 'archive')]
     private bool $isArchived;
 
-    public function __construct(string $name, string $description, bool $isArchived)
+    public function __construct(GroupDetails $details)
     {
-        $this->configure($name, $description, $isArchived);
+        $this->configure($details);
     }
 
-    public function configure(string $name, string $description, bool $isArchived): void
+    public function configure(GroupDetails $details): void
     {
-        $this->name = StoredText::encode($name, self::NAME_LENGTH);
-        $this->description = StoredText::encode($description);
-        $this->isArchived = $isArchived;
+        $this->name = StoredText::encode($details->name, self::NAME_LENGTH);
+        $this->description = StoredText::encode($details->description);
+        $this->isArchived = $details->isArchived;
     }
 
     public function id(): int

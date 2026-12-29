@@ -15,6 +15,7 @@
         "doctrine/orm": "^3.8",
         "dompdf/dompdf": "^3",
         "gregwar/captcha": "^2.1",
+        "phpdocumentor/type-resolver": "^2.1",
         "phpstan/phpdoc-parser": "^2",
         "symfony/clock": "^7.4",
         "symfony/console": "7.4.*",

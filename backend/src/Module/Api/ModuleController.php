@@ -10,9 +10,9 @@ use App\Module\Module;
 use App\Module\Modules;
 use App\Module\ModuleSettings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -38,9 +38,9 @@ final readonly class ModuleController
 
     /** Active ou désactive un module, en l'installant au besoin. */
     #[Route('/{id}', methods: ['PUT'])]
-    public function change(string $id, Request $request): JsonResponse
+    public function change(string $id, #[MapRequestPayload] ModuleActivation $activation): JsonResponse
     {
-        $this->modules->activate($this->find($id), Payload::of($request)->bool('isActive'));
+        $this->modules->activate($this->find($id), $activation->isActive);
 
         return new JsonResponse(null, 204);
     }
@@ -56,7 +56,7 @@ final readonly class ModuleController
     #[Route('/{id}/settings', methods: ['PUT'])]
     public function saveSettings(string $id, Request $request): JsonResponse
     {
-        $this->settings->save($this->configurable($id), Payload::of($request));
+        $this->settings->save($this->configurable($id), $request->getPayload());
 
         return new JsonResponse(null, 204);
     }

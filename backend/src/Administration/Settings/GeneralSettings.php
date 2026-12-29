@@ -9,9 +9,9 @@ use App\Localization\Locales;
 use App\Settings\FrameAncestors;
 use App\Settings\Settings;
 use App\Settings\Theme;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\InputBag;
 
 final readonly class GeneralSettings extends SettingsForm
 {
@@ -62,12 +62,13 @@ final readonly class GeneralSettings extends SettingsForm
         return [...parent::values(), 'langues_dispo' => array_column($this->locales->available(), 'code')];
     }
 
-    public function save(Payload $payload, User $user): array
+    /** @param InputBag<string|int|float|bool|null> $values */
+    public function save(InputBag $values, User $user): array
     {
-        $notices = parent::save($payload, $user);
-        if ($payload->has('langues_dispo')) {
+        $notices = parent::save($values, $user);
+        if ($values->has('langues_dispo')) {
             // La langue par défaut est toujours disponible
-            $codes = array_unique([...$payload->strings('langues_dispo'), $this->locales->default()]);
+            $codes = array_unique([...array_filter($values->all('langues_dispo'), is_string(...)), $this->locales->default()]);
             $this->settings->write('langues_dispo', implode(';', array_filter($codes, Locales::exists(...))));
         }
 

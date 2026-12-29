@@ -6,10 +6,8 @@ namespace App\ExternalLogin\Api;
 
 use App\Administration\AdminPage;
 use App\ExternalLogin\AccountPurge;
-use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -18,14 +16,13 @@ final readonly class AccountPurgeController
 {
     /** Renvoie le nombre de réservations, de droits et de comptes effacés ; nul pour ce qui n'était pas demandé. */
     #[Route('/api/admin/account-purge', methods: ['POST'])]
-    public function __invoke(Request $request, AccountPurge $purge): JsonResponse
+    public function __invoke(#[MapRequestPayload] PurgeRequest $request, AccountPurge $purge): JsonResponse
     {
-        return new JsonResponse(match (Payload::of($request)->string('action')) {
-            'links' => ['bookings' => null, 'links' => $purge->cleanLinks(), 'accounts' => null],
-            'unprivileged' => $purge->run(keepsPrivileged: true, removesBookings: false),
-            'accounts' => $purge->run(keepsPrivileged: false, removesBookings: false),
-            'bookings' => $purge->run(keepsPrivileged: false, removesBookings: true),
-            default => throw new ApiProblem(400, 'invalid_parameters'),
+        return new JsonResponse(match ($request->action) {
+            PurgeAction::Links => ['bookings' => null, 'links' => $purge->cleanLinks(), 'accounts' => null],
+            PurgeAction::Unprivileged => $purge->run(keepsPrivileged: true, removesBookings: false),
+            PurgeAction::Accounts => $purge->run(keepsPrivileged: false, removesBookings: false),
+            PurgeAction::AccountsAndBookings => $purge->run(keepsPrivileged: false, removesBookings: true),
         });
     }
 }

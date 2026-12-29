@@ -12,9 +12,6 @@ use Doctrine\DBAL\Connection;
 /** Statut GRR donné, à la première connexion, selon la fonction que transmet le serveur CAS. */
 final readonly class StatusMappings
 {
-    private const CODE_LENGTH = 30;
-    private const LABEL_LENGTH = 200;
-
     private string $table;
 
     public function __construct(private Connection $connection, Tables $tables)
@@ -34,29 +31,23 @@ final readonly class StatusMappings
     /** Une fonction encore inconnue est ajoutée à la liste, pour que l'administrateur lui choisisse un statut. */
     public function statusOf(string $code, string $label, UserStatus $default): UserStatus
     {
-        $code = mb_substr($code, 0, self::CODE_LENGTH);
+        $code = mb_substr($code, 0, StatusMapping::CODE_LENGTH);
         $status = $this->connection->fetchOne("SELECT statut_grr FROM {$this->table} WHERE code_fonction = ?", [$code]);
         if (\is_string($status)) {
             return UserStatus::tryFrom($status) ?? $default;
         }
-        $this->insert($code, mb_substr($label, 0, self::LABEL_LENGTH), $default);
+        $this->insert($code, mb_substr($label, 0, StatusMapping::LABEL_LENGTH), $default);
 
         return $default;
     }
 
-    public function add(string $code, string $label, UserStatus $status): void
+    public function add(StatusMapping $mapping): void
     {
-        $code = mb_strtoupper($code);
-        if ('' === $code || '' === $label) {
-            throw new ApiProblem(422, 'champs_non_remplis');
-        }
-        if (mb_strlen($code) > self::CODE_LENGTH || mb_strlen($label) > self::LABEL_LENGTH) {
-            throw new ApiProblem(422, 'admin_corresp_statut_trop_long');
-        }
+        $code = mb_strtoupper($mapping->code);
         if (false !== $this->connection->fetchOne("SELECT 1 FROM {$this->table} WHERE code_fonction = ?", [$code])) {
             throw new ApiProblem(409, 'admin_corresp_statut_existe');
         }
-        $this->insert($code, mb_strtoupper(mb_substr($label, 0, 1)).mb_substr($label, 1), $status);
+        $this->insert($code, mb_strtoupper(mb_substr($mapping->label, 0, 1)).mb_substr($mapping->label, 1), $mapping->status);
     }
 
     /** @throws ApiProblem si la correspondance n'existe plus */

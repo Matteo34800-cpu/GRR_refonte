@@ -10,9 +10,8 @@ use App\ExternalLogin\Ldap\LdapConfiguration;
 use App\ExternalLogin\Ldap\LdapFailure;
 use App\ExternalLogin\Ldap\LdapServer;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -21,9 +20,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AdminPage::Ldap->value)]
 final readonly class LdapController
 {
-    private const ADDRESS = '#^ldaps?://[a-zA-Z0-9.\-:]+$#';
-    private const PATH = '/^[a-zA-Z0-9]+=[^,]*(,\s*[a-zA-Z0-9]+=[^,]*)*$/';
-
     public function __construct(private LdapConfiguration $configuration, private LdapServer $server)
     {
     }
@@ -47,10 +43,10 @@ final readonly class LdapController
 
     /** Essaie une adresse et propose les chemins de l'annuaire. */
     #[Route('/paths', methods: ['POST'])]
-    public function paths(Request $request): JsonResponse
+    public function paths(#[MapRequestPayload] LdapForm $form): JsonResponse
     {
         try {
-            $this->server->connect($this->read(Payload::of($request)));
+            $this->server->connect($this->read($form));
         } catch (LdapFailure $failure) {
             throw new ApiProblem(422, $failure->getMessage());
         }
@@ -60,41 +56,17 @@ final readonly class LdapController
 
     /** Un chemin où la recherche échoue est quand même enregistré, avec un avertissement. */
     #[Route(methods: ['PUT'])]
-    public function save(Request $request): JsonResponse
+    public function save(#[MapRequestPayload(validationGroups: ['Default', LdapForm::WITH_PATH])] LdapForm $form): JsonResponse
     {
-        $access = $this->read(Payload::of($request));
-        if ('' !== $access->base && 1 !== preg_match(self::PATH, $access->base)) {
-            throw new ApiProblem(422, 'admin_config_ldap_chemin_invalide');
-        }
-        if (!self::isFilter($access->filter)) {
-            throw new ApiProblem(422, 'admin_config_ldap_chemin_filtre_invalide');
-        }
+        $access = $this->read($form);
         $this->configuration->save($access);
 
         return new JsonResponse(['problems' => array_values(array_filter($this->test($access)))]);
     }
 
-    /** Un mot de passe nul est celui déjà enregistré pour ce compte. */
-    private function read(Payload $payload): LdapAccess
+    private function read(LdapForm $form): LdapAccess
     {
-        if (!$this->configuration->isAvailable()) {
-            throw new ApiProblem(422, 'LDAPinactive');
-        }
-        $address = $payload->string('address');
-        if (1 !== preg_match(self::ADDRESS, $address)) {
-            throw new ApiProblem(422, 'admin_config_ldap_adresse_invalide');
-        }
-        $port = $payload->int('port');
-        if ($port < 1 || $port > 65535) {
-            throw new ApiProblem(400, 'invalid_parameters');
-        }
-        $login = $payload->string('login');
-        $known = $this->configuration->access();
-        // Pour un autre serveur, il faut le saisir de nouveau : il ne doit pas partir n'importe où
-        $keeps = null !== $known && $known->login === $login && $known->address === $address && $known->port === $port;
-        $password = null === $payload->raw('password') ? ($keeps ? $known->password : '') : $payload->password();
-
-        return new LdapAccess($address, $port, $login, $password, $payload->bool('usesTls'), $payload->string('base'), $payload->string('filter'));
+        return $this->configuration->isAvailable() ? $form->access($this->configuration->access()) : throw new ApiProblem(422, 'LDAPinactive');
     }
 
     /** @return array{?string, ?string} problème de connexion, puis de chemin : des clés de traduction */
@@ -113,10 +85,5 @@ final readonly class LdapController
             [] => "admin_config_ldap_{$kind}_vide",
             default => null,
         }];
-    }
-
-    private static function isFilter(string $filter): bool
-    {
-        return '' === $filter || (str_starts_with($filter, '(') && str_ends_with($filter, ')') && substr_count($filter, '(') === substr_count($filter, ')'));
     }
 }

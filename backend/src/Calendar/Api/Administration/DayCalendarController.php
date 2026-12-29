@@ -12,12 +12,11 @@ use App\Calendar\DayCalendar;
 use App\Calendar\FrenchHolidays;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -55,15 +54,13 @@ final readonly class DayCalendarController
 
     /** Remplace les jours cochés d'une année. */
     #[Route(methods: ['PUT'])]
-    public function change(DayCalendar $calendar, Request $request, #[CurrentUser] User $user, ClosedDays $closedDays): JsonResponse
+    public function change(DayCalendar $calendar, #[MapRequestPayload] CalendarYear $chosen, #[CurrentUser] User $user, ClosedDays $closedDays): JsonResponse
     {
-        $payload = Payload::of($request);
-        $year = $payload->int('year');
-        if (!\in_array($year, $this->years(), true)) {
+        if (!\in_array($chosen->year, $this->years(), true)) {
             throw new ApiProblem(422, 'invalid_parameters');
         }
-        $days = $this->period->keepOpen($payload->strings('days'), $year);
-        [$first, $last] = $this->range($year);
+        $days = $this->period->keepOpen($chosen->days, $chosen->year);
+        [$first, $last] = $this->range($chosen->year);
         if (DayCalendar::Closed === $calendar) {
             $closedDays->replace($first, $last, $days, $user);
         } else {
