@@ -86,7 +86,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Mails | envoyés pendant la requête, une alerte s'affiche si l'envoi échoue | envoyés juste après la réponse, l'échec est noté dans l'historique des mails |
 | Mails | une série envoie le même mail pour chaque réservation touchée | un seul mail par série |
 | Mails | le réglage « copie cachée » envoie en SMTP une copie visible (CC) | la copie est réellement cachée |
-| Tâches du jour | page `verif_auto_grr.php` protégée par un mot de passe et appelée par le planificateur | commande `php bin/console app:daily-tasks` lancée par le planificateur |
+| Tâches du jour | script `verif_auto_grr.php`, appelé avec un mot de passe ou inclus dans la première page du jour | même adresse et même mot de passe, ou commande `php bin/console app:daily-tasks` ; sinon la première connexion de la journée |
 | Demande de réservation | l'adresse du formulaire répond même quand l'administrateur l'a désactivé | l'accès est refusé si le formulaire est désactivé, ou réservé aux visiteurs connectés |
 | Demande de réservation | minutes, durée ou adresse invalides ne sont contrôlées que par le navigateur | elles sont aussi contrôlées par le serveur |
 | Formulaire de contact | le message part toujours au gestionnaire du site, même quand on écrit à un utilisateur ou au support | il part à la personne choisie, si les réglages autorisent à la contacter |
@@ -161,8 +161,9 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Nettoyage de la base | Les deux intitulés du tableau des tables étaient inversés | Remis dans le bon ordre |
 | Nettoyage de la base | Effacer des réservations laissait leurs fichiers et leurs participants | Ils sont effacés avec elles |
 | Restauration | Toutes les requêtes du fichier étaient exécutées | Seules celles qui recréent les tables de GRR le sont, les autres sont signalées |
-| Sauvegarde | Adresse à appeler avec un mot de passe, ou ligne de commande | Commande `php bin/console app:backup <dossier>` ; l'adresse viendra avec les applications internes |
+| Sauvegarde | Adresse à appeler avec un mot de passe, ou ligne de commande | Commande `php bin/console app:backup <dossier>` en plus de l'ancienne adresse |
 | Informations | Montrait `config.inc.php` | Montre les réglages du serveur équivalents, sans mot de passe ni clé |
 | Import de réservations | Une réservation sur plusieurs jours finissait le premier jour, et une ligne refusée était comptée comme importée | La date de fin est respectée et l'échec est signalé |
 | Import d'utilisateurs | Une colonne absente remettait le compte à zéro (actif, local) et un mot de passe vide était enregistré | Le compte garde ce que le fichier ne dit pas ; un compte local sans mot de passe est refusé |
 | Import | Le lien apparaissait aux administrateurs de domaine, à qui la page était refusée | Le lien n'apparaît qu'aux administrateurs |
+| Applications internes : chemin du dossier de GRR | À saisir pour lancer le script en ligne de commande | Supprimé : la commande `app:daily-tasks` n'en a pas besoin |
