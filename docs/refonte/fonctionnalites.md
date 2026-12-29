@@ -6,9 +6,9 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Connexion par compte local, blocage après échecs, restrictions d'IP et d'horaires
 - [x] Déconnexion et expiration de session
 - [ ] Double authentification
-- [ ] Changement de mot de passe obligatoire
-- [ ] Réinitialisation du mot de passe
-- [ ] Demande de création de compte
+- [x] Changement de mot de passe obligatoire
+- [x] Réinitialisation du mot de passe
+- [x] Demande de création de compte
 - [ ] LDAP, IMAP, SSO (CAS, LemonLDAP, HTTP)
 - [x] Niveaux de droits par site, domaine et ressource
 
@@ -41,10 +41,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Pages de contenu et contact
 
 ## Compte
-- [x] Mot de passe oublié
-- [ ] Demande de création de compte
-- [ ] Double authentification
-- [ ] Mon compte, mes réservations, mes connexions
+- [x] Mon compte, mes réservations, mes connexions
 
 ## Administration
 - [ ] Configuration générale, page de connexion, réservations, comptes, couleurs
@@ -54,6 +51,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Mails et modèles de mails
 - [ ] Modules et points d'accroche
 - [ ] Journaux, sauvegarde, import, nettoyage
+- [ ] Mode démonstration
 
 ## Technique
 - [ ] API v1 par jetons
