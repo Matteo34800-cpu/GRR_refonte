@@ -22,7 +22,7 @@ final readonly class Field
     public static function toggle(bool $default = false): self
     {
         return new self(
-            static fn (?string $stored): bool => null === $stored ? $default : 1 === (int) $stored,
+            static fn (?string $stored): bool => null === $stored ? $default : filter_var($stored, \FILTER_VALIDATE_BOOL),
             static fn (mixed $value): ?string => \is_bool($value) ? (string) (int) $value : null,
         );
     }
@@ -82,6 +82,16 @@ final readonly class Field
             static fn (?string $stored): string => $normalize($stored ?? '') ?? $default,
             static fn (mixed $value): ?string => \is_string($value) ? $normalize(trim($value)) : null,
         );
+    }
+
+    /**
+     * Mot de passe : jamais montré. Vide, il est effacé.
+     *
+     * @param \Closure(string): string $encrypt
+     */
+    public static function secret(\Closure $encrypt): self
+    {
+        return new self(static fn (): null => null, static fn (mixed $value): ?string => \is_string($value) ? $encrypt($value) : null);
     }
 
     /** Texte mis en forme : nettoyé à l'affichage. */
