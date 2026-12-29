@@ -7,14 +7,24 @@ export interface CurrentUser {
   login: string;
   firstName: string;
   lastName: string;
-  status: 'visiteur' | 'utilisateur' | 'gestionnaire_utilisateur' | 'administrateur';
   mustChangePassword: boolean;
   theme: string | null;
   locale: string | null;
 }
 
+export interface Session {
+  user: CurrentUser | null;
+  permissions: { administrate: boolean; search: boolean; requestBooking: boolean };
+  /** Nombre de personnes connectées, visible des seuls administrateurs. */
+  connectedUsers: number | null;
+}
+
+export function useSession(): Session {
+  return useSuspenseQuery({ queryKey: ['me'], queryFn: () => api.get<Session>('/me') }).data;
+}
+
 export function useCurrentUser(): CurrentUser | null {
-  return useSuspenseQuery({ queryKey: ['me'], queryFn: () => api.get<{ user: CurrentUser | null }>('/me') }).data.user;
+  return useSession().user;
 }
 
 export async function signIn(login: string, password: string): Promise<void> {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 
-import { useCurrentUser, type CurrentUser } from '../../features/authentication/session';
+import { useSession, type Session } from '../../features/authentication/session';
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
@@ -13,7 +13,7 @@ const COLLAPSED_COOKIE = /(?:^|;\s*)grr_header=collapsed(?:;|$)/;
 /** Bandeau commun à toutes les pages. Le choix de le masquer est mémorisé un an, dans le même cookie que l'ancienne version. */
 export function Header() {
   const config = useConfig();
-  const user = useCurrentUser();
+  const session = useSession();
   const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(() => COLLAPSED_COOKIE.test(document.cookie));
   const [navOpen, setNavOpen] = useState(false);
@@ -52,7 +52,8 @@ export function Header() {
             </button>
           </div>
           <nav id="grr-header-nav" className={`grr-header__nav ${navOpen ? 'is-open' : ''}`}>
-            <UserLinks user={user} />
+            <ActionLinks session={session} />
+            <UserLinks session={session} />
             <div className="grr-header__group grr-header__group--meta">
               <LanguageMenu />
             </div>
@@ -78,10 +79,46 @@ export function Header() {
   );
 }
 
-function UserLinks({ user }: { user: CurrentUser | null }) {
+function ActionLinks({ session: { permissions, connectedUsers } }: { session: Session }) {
+  const { t } = useI18n();
+  if (!permissions.requestBooking && !permissions.administrate) {
+    return null;
+  }
+  return (
+    <div className="grr-header__group grr-header__group--actions">
+      {permissions.requestBooking && (
+        <Link className="grr-header__btn" to="/contactresa">
+          <Icon name="calendar-plus" />
+          {t('reserver')}
+        </Link>
+      )}
+      {permissions.administrate && (
+        <Link className="grr-header__link" to="/admin">
+          <Icon name="gear" />
+          {t('admin')}
+        </Link>
+      )}
+      {connectedUsers !== null && (
+        <Link className="grr-header__link" to="/admin/connexions">
+          <Icon name="users" />
+          {connectedUsers}
+          {t(connectedUsers === 1 ? 'one_connected' : 'several_connected')}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function UserLinks({ session: { user, permissions } }: { session: Session }) {
   const { t } = useI18n();
   return (
     <div className="grr-header__group grr-header__group--user">
+      {permissions.search && (
+        <Link className="grr-header__link" to="/report">
+          <Icon name="chart-column" />
+          {t('report')}
+        </Link>
+      )}
       {user ? (
         <AccountMenu user={user} />
       ) : (
