@@ -4,29 +4,27 @@ declare(strict_types=1);
 
 namespace App\Resource\Api;
 
-use App\Access\AccessLevel;
-use App\Access\UserAccessLoader;
+use App\Access\PlaceVoter;
+use App\Access\UserAccess;
 use App\Resource\AccessLists;
 use App\Resource\Room;
 use App\Resource\RoomPictures;
-use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\User\User;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/api/rooms/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]
+#[Route('/api/rooms/{id:room}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+#[IsGranted(PlaceVoter::SEE, 'room')]
 final readonly class RoomController
 {
     public function __construct(
-        private RoomRepository $rooms,
         private RoomPictures $pictures,
         private AccessLists $accessLists,
-        private UserAccessLoader $accessLoader,
         private Settings $settings,
         private HtmlSanitizerInterface $htmlSanitizer,
     ) {
@@ -34,9 +32,9 @@ final readonly class RoomController
 
     /** Les limites de réservation valent null quand il n'y en a pas. */
     #[Route('/sheet')]
-    public function sheet(int $id, #[CurrentUser] ?User $user): JsonResponse
+    public function sheet(Room $room, UserAccess $access): JsonResponse
     {
-        [$room, $level] = $this->open($id, $user);
+        $level = $access->levelOn($room);
         $area = $room->area();
         $limit = static fn (int $value): ?int => $value < 0 ? null : $value;
 
@@ -50,14 +48,13 @@ final readonly class RoomController
             'maxAreaBookings' => $limit($area->maxBookingsPerUser()),
             'maxDaysAhead' => $limit($room->maxDaysAhead()),
             'minMinutesAhead' => $room->minMinutesAhead(),
-            'pictures' => array_map(static fn (string $name): string => \sprintf('/api/rooms/%d/pictures/%s', $id, rawurlencode($name)), $this->pictures->names($room)),
+            'pictures' => array_map(static fn (string $name): string => \sprintf('/api/rooms/%d/pictures/%s', $room->id(), rawurlencode($name)), $this->pictures->names($room)),
         ]);
     }
 
     #[Route('/pictures/{name}')]
-    public function picture(int $id, string $name, #[CurrentUser] ?User $user): BinaryFileResponse
+    public function picture(Room $room, string $name): BinaryFileResponse
     {
-        [$room] = $this->open($id, $user);
         $path = $this->pictures->path($room, $name) ?? throw new ApiProblem(404, "Le fichier n'existe pas.");
 
         return new BinaryFileResponse($path, 200, ['X-Content-Type-Options' => 'nosniff'], false);
@@ -65,13 +62,9 @@ final readonly class RoomController
 
     /** Personnes qui ont des droits particuliers sur la ressource. */
     #[Route('/access')]
-    public function access(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(PlaceVoter::ADMINISTER, 'room')]
+    public function access(Room $room): JsonResponse
     {
-        [$room, $level] = $this->open($id, $user);
-        if (!$level->atLeast(AccessLevel::AreaAdministrator)) {
-            throw new ApiProblem(403, 'norights');
-        }
-
         return new JsonResponse([
             ...$this->presentPlace($room),
             'areaAdministrators' => $this->accessLists->areaAdministrators($room->area()),
@@ -80,20 +73,6 @@ final readonly class RoomController
             'areaMembers' => $this->accessLists->areaMembers($room->area()),
             'bookers' => $room->hasBookingList() ? $this->accessLists->bookers($room) : null,
         ]);
-    }
-
-    /** @return array{Room, AccessLevel} */
-    private function open(int $id, ?User $user): array
-    {
-        $room = $this->rooms->find($id) ?? throw new ApiProblem(404, 'ressource_ou_domaine_non_defini');
-        $access = $this->accessLoader->load($user);
-        $level = $access->levelOn($room);
-        $isAreaOpen = $access->canSeeArea($room->area()) || $level->atLeast(AccessLevel::AreaAdministrator);
-        if (!$isAreaOpen || !$access->canSeeRoom($room)) {
-            throw new ApiProblem(403, 'norights');
-        }
-
-        return [$room, $level];
     }
 
     /** @return array<string, mixed> */

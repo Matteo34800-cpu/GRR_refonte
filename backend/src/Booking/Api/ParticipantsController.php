@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Booking\Api;
 
 use App\Booking\Booking;
-use App\Booking\BookingOpener;
-use App\Booking\BookingRules;
+use App\Booking\BookingVoter;
 use App\Booking\Participants;
 use App\Shared\Api\ApiProblem;
 use App\User\PersonPresenter;
@@ -14,14 +13,15 @@ use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/api/bookings/{id}', requirements: ['id' => '\d+'])]
+#[Route('/api/bookings/{id:booking}', requirements: ['id' => Requirement::DIGITS])]
+#[IsGranted(BookingVoter::OPEN, 'booking')]
 final readonly class ParticipantsController
 {
     public function __construct(
-        private BookingOpener $opener,
-        private BookingRules $rules,
         private Participants $participants,
         private PersonPresenter $people,
     ) {
@@ -29,9 +29,9 @@ final readonly class ParticipantsController
 
     /** La personne connectée s'inscrit. */
     #[Route('/participation', methods: ['PUT'])]
-    public function join(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(BookingVoter::PARTICIPATE, 'booking')]
+    public function join(Booking $booking, #[CurrentUser] User $user): JsonResponse
     {
-        [$booking, $user] = $this->openToParticipate($id, $user);
         if (!$this->participants->join($booking, $user)) {
             throw new ApiProblem(409, 'Réservation complète');
         }
@@ -40,27 +40,27 @@ final readonly class ParticipantsController
     }
 
     #[Route('/participation', methods: ['DELETE'])]
-    public function leave(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(BookingVoter::PARTICIPATE, 'booking')]
+    public function leave(Booking $booking, #[CurrentUser] User $user): JsonResponse
     {
-        [$booking, $user] = $this->openToParticipate($id, $user);
         $this->participants->leave($booking, $user);
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/participants', methods: ['GET'])]
-    public function choices(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(BookingVoter::REGISTER_OTHERS, 'booking')]
+    public function choices(Booking $booking): JsonResponse
     {
-        [$booking] = $this->openToRegisterOthers($id, $user);
         $registered = $this->participants->of($booking);
 
         return new JsonResponse(['people' => $this->people->choices($registered), 'registered' => array_map(strtoupper(...), $registered)]);
     }
 
     #[Route('/participants', methods: ['PUT'])]
-    public function register(int $id, #[MapRequestPayload] ParticipantList $list, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(BookingVoter::REGISTER_OTHERS, 'booking')]
+    public function register(Booking $booking, #[MapRequestPayload] ParticipantList $list, #[CurrentUser] User $user): JsonResponse
     {
-        [$booking, $user] = $this->openToRegisterOthers($id, $user);
         $logins = array_values(array_unique($list->logins));
         $registered = array_map(strtoupper(...), $this->participants->of($booking));
         if (\count($logins) > $booking->maxParticipants()) {
@@ -73,27 +73,5 @@ final readonly class ParticipantsController
         $this->participants->replace($booking, $logins, $user);
 
         return new JsonResponse(null, 204);
-    }
-
-    /** @return array{Booking, User} */
-    private function openToParticipate(int $id, ?User $user): array
-    {
-        [$booking, $access] = $this->opener->open($id, $user);
-        if (null === $user || !$this->rules->canParticipate($user, $access, $booking)) {
-            throw new ApiProblem(403, 'norights');
-        }
-
-        return [$booking, $user];
-    }
-
-    /** @return array{Booking, User} */
-    private function openToRegisterOthers(int $id, ?User $user): array
-    {
-        [$booking, $access] = $this->opener->open($id, $user);
-        if (null === $user || !$this->rules->canRegisterOthers($user, $access, $booking)) {
-            throw new ApiProblem(403, 'norights');
-        }
-
-        return [$booking, $user];
     }
 }

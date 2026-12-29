@@ -95,6 +95,17 @@ final class BookingSheetTest extends PlanningTestCase
         $this->getJson('/api/bookings/999999', 404);
     }
 
+    public function testNothingCanBeDoneWithoutSigningIn(): void
+    {
+        $id = $this->book('10:00', '11:00');
+        $this->client->getCookieJar()->clear();
+
+        foreach (['DELETE' => '', 'PUT' => '/participation'] as $method => $action) {
+            $this->client->jsonRequest($method, "/api/bookings/$id$action");
+            self::assertResponseStatusCodeSame(401);
+        }
+    }
+
     public function testHistoryIsForManagers(): void
     {
         $id = $this->book('10:00', '11:00');

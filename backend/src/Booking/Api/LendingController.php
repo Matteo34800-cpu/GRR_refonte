@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Booking\Api;
 
-use App\Booking\BookingOpener;
+use App\Booking\Booking;
+use App\Booking\BookingVoter;
 use App\Booking\Borrowing;
 use App\Booking\Lending;
 use App\Booking\Notification\BookingNotifier;
@@ -14,17 +15,17 @@ use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted(BookingVoter::OPEN, 'booking')]
+#[IsGranted(BookingVoter::TRACK_LENDING, 'booking')]
 final readonly class LendingController
 {
-    #[Route('/api/bookings/{id}/lending', requirements: ['id' => '\d+'], methods: ['PUT'])]
-    public function __invoke(int $id, #[MapRequestPayload] LendingChange $change, #[CurrentUser] ?User $user, BookingOpener $opener, Lending $lending, BookingNotifier $notifier): JsonResponse
+    #[Route('/api/bookings/{id:booking}/lending', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    public function __invoke(Booking $booking, #[MapRequestPayload] LendingChange $change, #[CurrentUser] ?User $user, Lending $lending, BookingNotifier $notifier): JsonResponse
     {
-        [$booking, $access] = $opener->open($id, $user);
-        if (!$lending->canTrack($access, $booking)) {
-            throw new ApiProblem(403, 'norights');
-        }
         $borrowing = null === $change->state ? null : Borrowing::fromKey($change->state);
         if (Borrowing::BorrowedWithReminder === $borrowing && !$lending->canRemind($booking)) {
             throw new ApiProblem(422, 'necessite_fonction_mail_automatique');

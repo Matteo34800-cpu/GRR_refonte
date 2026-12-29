@@ -53,8 +53,9 @@ function formQuery(query: URLSearchParams): URLSearchParams {
   const [year, month, day] = ['year', 'month', 'day'].map((name) => Number(query.get(name)));
   const hour = query.get('hour');
   const period = query.get('period');
+  const room = query.get('room');
   return new URLSearchParams({
-    room: query.get('room') ?? '',
+    ...(room ? { room } : {}),
     date: year && month ? calendarDate(year, month, day || 1) : today(),
     ...(hour ? { time: `${hour}:${(query.get('minute') ?? '0').padStart(2, '0')}` } : {}),
     ...(period ? { period } : {}),

@@ -28,7 +28,6 @@ final readonly class BookingSheet
         private Lending $lending,
         private Moderation $moderation,
         private ModerationDecisions $decisions,
-        private ConfirmationLetter $confirmation,
         private Settings $settings,
     ) {
     }
@@ -64,7 +63,7 @@ final readonly class BookingSheet
             'attachments' => $this->rules->canSeeAttachments($access, $room)
                 ? array_map(static fn (Attachment $attachment): array => ['id' => $attachment->id(), 'name' => $attachment->name()], $this->attachments->of($booking))
                 : [],
-            'lending' => $this->lending->canTrack($access, $booking) ? $this->lending->describe($booking, $access) : null,
+            'lending' => $this->rules->canTrackLending($access, $booking) ? $this->lending->describe($booking, $access) : null,
             'moderation' => $this->moderation($booking, $access),
             'series' => $this->series($booking),
             'can' => $this->permissions($booking, $user, $access),
@@ -165,7 +164,7 @@ final readonly class BookingSheet
             'attach' => $this->rules->canAttach($user, $access, $booking),
             'deleteAttachments' => $this->rules->canDeleteAttachments($user, $access, $booking),
             'moderate' => $booking->awaitsModeration() && $this->moderation->canModerate($access, $booking),
-            'writeConfirmation' => $this->confirmation->canWrite($access, $booking),
+            'writeConfirmation' => $this->rules->canWriteConfirmation($access, $booking),
             'seeHistory' => $this->rules->canSeeHistory($access, $booking),
         ];
     }

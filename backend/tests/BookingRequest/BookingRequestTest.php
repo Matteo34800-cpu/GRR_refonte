@@ -62,7 +62,7 @@ final class BookingRequestTest extends PlanningTestCase
         $this->submit();
         $id = (int) $this->connection->fetchOne('SELECT id FROM grr_demande_resa');
         $this->login('ALICE');
-        self::assertSame(404, $this->decide($id, ['isAccepted' => false]));
+        self::assertSame(403, $this->decide($id, ['isAccepted' => false]));
         $this->getJson('/api/booking-requests', 403);
 
         $this->login('BOB');

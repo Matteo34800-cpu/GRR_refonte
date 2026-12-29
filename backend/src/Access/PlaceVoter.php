@@ -18,6 +18,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  */
 final class PlaceVoter extends Voter
 {
+    public const SEE = 'PLACE_SEE';
     public const ADMINISTER = 'PLACE_ADMINISTER';
     /** Régler les ressources, à partir du niveau choisi dans la configuration générale. */
     public const CONFIGURE_ROOMS = 'PLACE_CONFIGURE_ROOMS';
@@ -29,7 +30,7 @@ final class PlaceVoter extends Voter
 
     public function supportsAttribute(string $attribute): bool
     {
-        return \in_array($attribute, [self::ADMINISTER, self::CONFIGURE_ROOMS, self::DELETE_AREA], true);
+        return \in_array($attribute, [self::SEE, self::ADMINISTER, self::CONFIGURE_ROOMS, self::DELETE_AREA], true);
     }
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -43,6 +44,8 @@ final class PlaceVoter extends Voter
         $level = $subject instanceof Room ? $access->levelOn($subject) : $access->levelOnArea($subject);
 
         return match ($attribute) {
+            self::SEE => ($level->atLeast(AccessLevel::AreaAdministrator) || $access->canSeeArea($subject instanceof Room ? $subject->area() : $subject))
+                && ($subject instanceof Area || $access->canSeeRoom($subject)),
             self::ADMINISTER => $level->atLeast(AccessLevel::AreaAdministrator) && ($subject instanceof Area || $access->canSeeRoom($subject)),
             self::CONFIGURE_ROOMS => $level->atLeast($this->settings->int('acces_config') ?: AccessLevel::RoomManager),
             self::DELETE_AREA => $level->atLeast(AccessLevel::SiteAdministrator),

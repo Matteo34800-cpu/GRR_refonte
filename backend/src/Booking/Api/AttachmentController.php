@@ -7,44 +7,37 @@ namespace App\Booking\Api;
 use App\Booking\Attachment;
 use App\Booking\Attachments;
 use App\Booking\Booking;
-use App\Booking\BookingOpener;
-use App\Booking\BookingRules;
+use App\Booking\BookingVoter;
 use App\Shared\Api\ApiProblem;
-use App\User\User;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/api/bookings/{id}/attachments', requirements: ['id' => '\d+', 'attachmentId' => '\d+'])]
+#[Route('/api/bookings/{id:booking}/attachments', requirements: ['id' => Requirement::DIGITS, 'attachmentId' => Requirement::DIGITS])]
+#[IsGranted(BookingVoter::OPEN, 'booking')]
 final readonly class AttachmentController
 {
-    public function __construct(private BookingOpener $opener, private BookingRules $rules, private Attachments $attachments)
+    public function __construct(private Attachments $attachments)
     {
     }
 
     /** Formulaire multipart, champ « file ». */
     #[Route(methods: ['POST'])]
-    public function add(int $id, #[MapUploadedFile] UploadedFile $file, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(BookingVoter::ATTACH, 'booking')]
+    public function add(Booking $booking, #[MapUploadedFile] UploadedFile $file): JsonResponse
     {
-        [$booking, $access] = $this->opener->open($id, $user);
-        if (!$this->rules->canAttach($user, $access, $booking)) {
-            throw new ApiProblem(403, 'norights');
-        }
-
         return new JsonResponse(['id' => $this->attachments->add($booking, $file)->id()], 201);
     }
 
     #[Route('/{attachmentId}', methods: ['GET'])]
-    public function download(int $id, int $attachmentId, #[CurrentUser] ?User $user): BinaryFileResponse
+    #[IsGranted(BookingVoter::SEE_ATTACHMENTS, 'booking')]
+    public function download(Booking $booking, int $attachmentId): BinaryFileResponse
     {
-        [$booking, $access] = $this->opener->open($id, $user);
-        if (!$this->rules->canSeeAttachments($access, $booking->room())) {
-            throw new ApiProblem(403, 'norights');
-        }
         $attachment = $this->find($booking, $attachmentId);
         $path = $this->attachments->path($attachment);
         if (!is_file($path)) {
@@ -59,12 +52,9 @@ final readonly class AttachmentController
     }
 
     #[Route('/{attachmentId}', methods: ['DELETE'])]
-    public function delete(int $id, int $attachmentId, #[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted(BookingVoter::DELETE_ATTACHMENTS, 'booking')]
+    public function delete(Booking $booking, int $attachmentId): JsonResponse
     {
-        [$booking, $access] = $this->opener->open($id, $user);
-        if (!$this->rules->canDeleteAttachments($user, $access, $booking)) {
-            throw new ApiProblem(403, 'norights');
-        }
         $this->attachments->remove($this->find($booking, $attachmentId));
 
         return new JsonResponse(null, 204);

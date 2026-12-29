@@ -6,25 +6,26 @@ namespace App\Booking\Api;
 
 use App\Access\UserAccess;
 use App\Booking\Booking;
-use App\Booking\BookingOpener;
 use App\Booking\BookingTime;
 use App\Booking\BookingTypeRepository;
+use App\Booking\BookingVoter;
 use App\Booking\Editing\TimeRange;
 use App\Booking\Exchange\BookingExchange;
 use App\Booking\Exchange\Exchange;
 use App\Planning\PlanningColors;
 use App\Resource\Room;
-use App\Shared\Api\ApiProblem;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/api/bookings/{id}/exchanges', requirements: ['id' => '\d+', 'otherId' => '\d+'])]
+#[Route('/api/bookings/{id:booking}/exchanges', requirements: ['id' => Requirement::DIGITS, 'otherId' => Requirement::DIGITS])]
+#[IsGranted(BookingVoter::OPEN, 'booking')]
 final readonly class ExchangeController
 {
     public function __construct(
-        private BookingOpener $opener,
         private BookingExchange $exchange,
         private BookingTime $time,
         private BookingTypeRepository $types,
@@ -34,10 +35,8 @@ final readonly class ExchangeController
 
     /** Réservations avec lesquelles celle-ci peut être échangée. */
     #[Route(methods: ['GET'])]
-    public function choices(int $id, #[CurrentUser] ?User $user): JsonResponse
+    public function choices(Booking $booking, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        [$booking, $user, $access] = $this->open($id, $user);
-
         return new JsonResponse([
             'booking' => $this->summary($booking),
             'others' => array_map(
@@ -50,9 +49,8 @@ final readonly class ExchangeController
 
     /** Places avant et après l'échange, à confirmer. */
     #[Route('/{otherId}', methods: ['GET'])]
-    public function preview(int $id, int $otherId, #[CurrentUser] ?User $user): JsonResponse
+    public function preview(Booking $booking, int $otherId, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        [$booking, $user, $access] = $this->open($id, $user);
         $exchange = $this->exchange->prepare($booking, $otherId, $user, $access);
 
         return new JsonResponse([
@@ -63,20 +61,11 @@ final readonly class ExchangeController
     }
 
     #[Route('/{otherId}', methods: ['POST'])]
-    public function perform(int $id, int $otherId, #[CurrentUser] ?User $user): JsonResponse
+    public function perform(Booking $booking, int $otherId, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        [$booking, $user, $access] = $this->open($id, $user);
         $this->exchange->perform($booking, $otherId, $user, $access);
 
         return new JsonResponse(null, 204);
-    }
-
-    /** @return array{Booking, User, UserAccess} */
-    private function open(int $id, ?User $user): array
-    {
-        [$booking, $access] = $this->opener->open($id, $user);
-
-        return [$booking, $user ?? throw new ApiProblem(403, 'norights'), $access];
     }
 
     /** @return array<string, mixed> */
