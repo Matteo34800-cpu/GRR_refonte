@@ -9,6 +9,8 @@ use App\Settings\Settings;
 use App\Shared\Database\Tables;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Copie de toute la base dans un fichier SQL, au format de l'ancienne version : chacune restaure les fichiers de l'autre. */
 final readonly class Backup
@@ -23,6 +25,15 @@ final readonly class Backup
     public function fileName(): string
     {
         return \sprintf('%s_le_%s.sql', $this->connection->getDatabase(), $this->now()->format('Y_m_d_\\a_H\hi'));
+    }
+
+    public function download(): StreamedResponse
+    {
+        return new StreamedResponse($this->sql(), headers: [
+            'Content-Type' => 'application/sql',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $this->fileName()),
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     /** @return iterable<string> morceaux du fichier, à écrire au fur et à mesure */

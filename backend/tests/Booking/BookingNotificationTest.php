@@ -118,7 +118,7 @@ final class BookingNotificationTest extends PlanningTestCase
 
         $this->runDailyTasks();
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT supprimer FROM grr_entry WHERE id = ?', [$expired]));
-        self::assertSame(['mails_resa_4_2_fr-fr', 'mails_resa_7_2_fr-fr', 'mails_resa_7_3_fr-fr', 'mails_hebdo_fr-fr'], $this->connection->fetchFirstColumn('SELECT template FROM grr_log_mail'));
+        self::assertSame(['mails_resa_7_2_fr-fr', 'mails_resa_7_3_fr-fr', 'mails_resa_4_2_fr-fr', 'mails_hebdo_fr-fr'], $this->connection->fetchFirstColumn('SELECT template FROM grr_log_mail'));
         self::assertStringContainsString('Bientôt', (string) $this->sent->mails[3]->getHtmlBody());
 
         $this->sent->mails = [];

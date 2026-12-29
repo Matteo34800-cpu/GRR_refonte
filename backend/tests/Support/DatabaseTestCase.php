@@ -37,6 +37,8 @@ abstract class DatabaseTestCase extends WebTestCase
         $this->setting('authentification_obli', '1');
         $this->setting('default_language', 'fr-fr');
         $this->setting('sessionMaxLength', '60');
+        // Sinon la première connexion lancerait les tâches de la journée
+        $this->setting('verif_reservation_auto', '1');
     }
 
     protected function tearDown(): void
