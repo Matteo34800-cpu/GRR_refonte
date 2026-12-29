@@ -1,9 +1,9 @@
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 
 import { api } from '../../shared/api/client';
 
 export interface Installation {
-  state: 'missing' | 'unreachable' | 'tables_missing' | 'settings_missing' | 'installed';
+  state: 'missing' | 'unreachable' | 'outdated' | 'tables_missing' | 'settings_missing' | 'installed';
   missingTables: string[];
   version: string;
   locale: string;
@@ -57,3 +57,20 @@ export const useDatabases = () => useMutation({ mutationFn: (connection: Connect
 export const useDatabaseChoice = () => useMutation({ mutationFn: (choice: { connection: Connection; isNew: boolean }) => api.post<void>('/installation/database', choice) });
 
 export const useInstall = () => useMutation({ mutationFn: (request: { connection: Connection; site: NewSite }) => api.post<void>('/installation', request) });
+
+export interface Upgrade {
+  isNeeded: boolean;
+  version: string;
+  newVersion: string;
+  locale: string;
+  texts: Record<string, string>;
+}
+
+const UPGRADE = ['installation', 'upgrade'];
+
+export const useUpgradeState = () => useSuspenseQuery({ queryKey: UPGRADE, queryFn: () => api.get<Upgrade>('/installation/update') }).data;
+
+export function useUpgrade() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: () => api.post<void>('/installation/update'), onSuccess: () => client.invalidateQueries({ queryKey: UPGRADE }) });
+}

@@ -22,3 +22,13 @@ docker compose exec frontend npm test
 ```
 
 Les tests du backend utilisent une base à part (`grr_test`), recréée avec le vrai schéma d'installation.
+
+## Changer la structure de la base
+
+La base d'une ancienne version se met à jour depuis le navigateur (`/installation/maj.php`) ou avec `php bin/console doctrine:migrations:migrate`. Les deux lancent les migrations Doctrine du dossier `backend/migrations`.
+
+Pour une nouvelle table ou une nouvelle colonne :
+
+1. la décrire dans `tables.my.sql`, qui sert aux installations neuves ;
+2. augmenter `GrrWebsite::DATABASE_VERSION` ;
+3. ajouter une migration qui ne fait rien (`skipIf`) quand la base est déjà à cette version, et qui écrit le nouveau numéro dans le réglage `version` à la fin.

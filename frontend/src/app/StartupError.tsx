@@ -6,12 +6,15 @@ const MESSAGES: Record<string, string> = {
   database_unreachable: 'La base de données ne répond pas. Si cela dure, vérifiez les informations de connexion du fichier « connect.inc.php ».',
 };
 
+const SETUP_PAGES: Record<string, string> = { not_installed: '/installation', update_required: '/installation/maj.php' };
+
 /** Rien n'a pu être chargé, pas même les traductions. */
 export function StartupError() {
   const error = useRouteError();
   const key = error instanceof ApiError ? error.message : '';
-  if (key === 'not_installed') {
-    return <Navigate to="/installation" replace />;
+  const page = SETUP_PAGES[key];
+  if (page) {
+    return <Navigate to={page} replace />;
   }
   return (
     <div style={{ textAlign: 'center' }} role="alert">

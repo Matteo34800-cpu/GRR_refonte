@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Installation;
 
 use App\Shared\Database\Tables;
+use App\Upgrade\DatabaseUpgrade;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DatabaseException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -17,6 +18,7 @@ final readonly class Installation
         private Connection $connection,
         private Tables $tables,
         private Schema $schema,
+        private DatabaseUpgrade $upgrade,
     ) {
     }
 
@@ -31,8 +33,12 @@ final readonly class Installation
             return InstallationState::Missing;
         }
         try {
+            $missing = $this->missingTables();
+
             return match (true) {
-                [] !== $this->missingTables() => InstallationState::TablesMissing,
+                \in_array($this->tables->name('setting'), $missing, true) => InstallationState::TablesMissing,
+                $this->upgrade->isNeeded() => InstallationState::Outdated,
+                [] !== $missing => InstallationState::TablesMissing,
                 false === $this->connection->fetchOne(\sprintf("SELECT 1 FROM %s WHERE NAME = 'sessionMaxLength'", $this->tables->name('setting'))) => InstallationState::SettingsMissing,
                 default => InstallationState::Installed,
             };

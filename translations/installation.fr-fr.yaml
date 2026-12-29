@@ -105,6 +105,7 @@ etape5_erreur_titre: 'Étape 5 - Erreur'
 erreur_tables: "L'installation n'a pas pu se terminer normalement : des tables sont manquantes."
 erreur_reglages: "L'installation n'a pas pu se terminer normalement : la table %table% est vide ou n'existe pas."
 deja_installe: 'Accès interdit : GRR est déjà installé.'
+version_trop_ancienne: 'Cette base vient d''une version de GRR antérieure à la 3.2. Mettez-la d''abord à jour avec GRR 4.6, puis recommencez.'
 etape5_titre: 'Étape 5 - Terminé'
 termine_texte: 'Vous pouvez maintenant commencer à utiliser le système de Gestion et Réservation de Ressources.'
 termine_connexion: "Pour vous connecter la première fois en tant qu'administrateur, utilisez l'identifiant %identifiant% et le mot de passe choisi."

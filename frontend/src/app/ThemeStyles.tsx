@@ -1,5 +1,6 @@
 const BOOTSTRAP = 'jslib/bootstrap/css/bootstrap.min.css';
 const FONT_AWESOME = 'jslib/fontawesome-free/css/all.min.css';
+const DEFAULT_THEME = 'css/themes/default/css/style.css';
 const ADMINISTRATION = [FONT_AWESOME, 'jslib/toastr/toastr.min.css', 'jslib/summernote/summernote-lite.min.css', 'css/adminlte/adminlte.min.css'];
 
 /** L'administration a son propre habillage : on y entre et on en sort par un chargement complet de la page. */
@@ -18,7 +19,7 @@ interface Props {
 function sheetsFor(pathname: string, { theme, customColors, customCss }: Props): string[] {
   return [
     ...(pathname === '/login' ? [] : [legacy(BOOTSTRAP)]),
-    legacy('css/themes/default/css/style.css'),
+    legacy(DEFAULT_THEME),
     ...(theme === 'default' ? [] : [legacy(`css/themes/${theme}/css/style.css`)]),
     legacy('css/grr-header.css'),
     ...(theme === 'perso' && customColors ? [customColors] : []),
@@ -37,6 +38,11 @@ export function ThemeStyles(props: Props) {
 
 export function AdministrationStyles() {
   return <Sheets paths={ADMINISTRATION.map(legacy)} />;
+}
+
+/** Habillage de base, avant de connaître le thème choisi. */
+export function DefaultStyles() {
+  return <Sheets paths={[legacy(DEFAULT_THEME)]} />;
 }
 
 function Sheets({ paths }: { paths: string[] }) {

@@ -1,0 +1,11 @@
+doctrine_migrations:
+    migrations_paths:
+        'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    storage:
+        table_storage:
+            table_name: '%env(TABLE_PREFIX)%_migration'
+    # MySQL valide de lui-même chaque changement de table : une transaction ne protégerait rien
+    transactional: false
+    enable_profiler: false
+    services:
+        Doctrine\Migrations\Version\MigrationFactory: App\Upgrade\MigrationFactory

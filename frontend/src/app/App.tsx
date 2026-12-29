@@ -11,6 +11,7 @@ import { ThemeStyles } from './ThemeStyles';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const router = createBrowserRouter([
+  { path: 'installation/maj.php', lazy: async () => ({ Component: (await import('../features/installation/UpgradePage')).UpgradePage }) },
   // Avant l'installation, il n'y a encore ni réglages ni traductions du site
   { path: 'installation/*', lazy: async () => ({ Component: (await import('../features/installation/InstallationPage')).InstallationPage }) },
   { element: <Site />, errorElement: <StartupError />, children: routes },
