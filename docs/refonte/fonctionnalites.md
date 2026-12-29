@@ -33,7 +33,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Emprunt, clés, courrier
 - [x] Historique
 - [x] PDF
-- [ ] Formulaire de demande de réservation
+- [x] Formulaire de demande de réservation
 
 ## Consultation
 - [ ] Recherche, rapports et statistiques

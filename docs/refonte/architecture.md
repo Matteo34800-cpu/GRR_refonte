@@ -87,3 +87,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Mails | une série envoie le même mail pour chaque réservation touchée | un seul mail par série |
 | Mails | le réglage « copie cachée » envoie en SMTP une copie visible (CC) | la copie est réellement cachée |
 | Tâches du jour | page `verif_auto_grr.php` protégée par un mot de passe et appelée par le planificateur | commande `php bin/console app:daily-tasks` lancée par le planificateur |
+| Demande de réservation | l'adresse du formulaire répond même quand l'administrateur l'a désactivé | l'accès est refusé si le formulaire est désactivé, ou réservé aux visiteurs connectés |
+| Demande de réservation | minutes, durée ou adresse invalides ne sont contrôlées que par le navigateur | elles sont aussi contrôlées par le serveur |

@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router';
 import { LoggedOutPage } from '../features/authentication/LoggedOutPage';
 import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
+import { BookingRequestPage } from '../features/booking-requests/BookingRequestPage';
 import { BookingHistoryPage } from '../features/bookings/BookingHistoryPage';
 import { BookingSheetPage } from '../features/bookings/BookingSheetPage';
 import { ConfirmationLetterPage } from '../features/bookings/ConfirmationLetterPage';
@@ -26,8 +27,14 @@ import { NotPortedPage } from './NotPortedPage';
 export const routes: RouteObject[] = [
   { path: 'login', element: <LoginPage /> },
   { path: 'deconnexion', element: <LoggedOutPage /> },
-  ...['reinitmdp', 'creationcompte', 'contactresa', 'contact', 'page'].map((path) => ({ path, element: <NotPortedPage /> })),
-  { element: <MainLayout />, children: [{ path: 'desinscription', element: <UnsubscribePage /> }] },
+  ...['reinitmdp', 'creationcompte', 'contact', 'page'].map((path) => ({ path, element: <NotPortedPage /> })),
+  {
+    element: <MainLayout />,
+    children: [
+      { path: 'contactresa', element: <BookingRequestPage /> },
+      { path: 'desinscription', element: <UnsubscribePage /> },
+    ],
+  },
   {
     element: <RequireAccess />,
     children: [

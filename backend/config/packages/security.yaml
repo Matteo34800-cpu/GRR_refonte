@@ -25,5 +25,5 @@ security:
                 path: api_logout
 
     access_control:
-        - { path: ^/api/(config|translations|images|me|login|logout|mail-unsubscription)(/|$), roles: PUBLIC_ACCESS }
+        - { path: ^/api/(config|translations|images|me|login|logout|mail-unsubscription|booking-request-form|captcha)(/|$), roles: PUBLIC_ACCESS }
         - { path: ^/api/, roles: APPLICATION_ACCESS }

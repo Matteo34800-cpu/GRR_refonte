@@ -4,11 +4,13 @@ import { Link } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { Icon } from '../../../shared/ui/Dropdown';
+import { SuccessMessage } from '../../../shared/ui/SuccessMessage';
+import { PendingRequests } from '../../booking-requests/PendingRequests';
 import { ErrorMessage } from '../BookingSheet';
 import { useBookingFormat } from '../format';
 import { useDecision, usePendingBookings, type PendingBooking } from './api';
 
-/** Toutes les réservations que la personne peut accepter ou refuser. */
+/** Demandes de réservation et réservations que la personne peut accepter ou refuser. */
 export function ModerationPage() {
   const { data, error } = usePendingBookings();
   const decision = useDecision();
@@ -26,13 +28,11 @@ export function ModerationPage() {
     <div id="container">
       {decision.error && <ErrorMessage error={decision.error} />}
       {decision.data && (
-        <div className="alert alert-success alert-dismissible" role="status">
-          <h4>
-            <i className="icon fa fa-check" aria-hidden="true" />
-          </h4>
+        <SuccessMessage>
           {decision.data.moderated} modération(s) {decision.variables.isAccepted ? 'acceptée(s)' : 'refusée(s)'}
-        </div>
+        </SuccessMessage>
       )}
+      {data && <PendingRequests />}
       {data && data.bookings.length > 0 && (
         <PendingBookings
           bookings={data.bookings}
