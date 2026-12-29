@@ -43,8 +43,9 @@ final readonly class ExceptionListener
             // Le message de Symfony nomme la classe ou l'adresse cherchée
             $event->setResponse(new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], 404));
         } elseif ($exception instanceof HttpExceptionInterface && \in_array($exception->getStatusCode(), [400, 415, 422], true)) {
-            // Demande illisible, vide ou d'un autre format
-            $event->setResponse(new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], $exception->getStatusCode()));
+            // Demande illisible, vide ou d'un autre format. PHP vide aussi un envoi de fichier plus gros que ce qu'il accepte
+            $isFileMissing = 'form' === $event->getRequest()->getContentTypeFormat() && 0 === $event->getRequest()->files->count();
+            $event->setResponse(new JsonResponse(['error' => $isFileMissing ? 'Erreur, aucun fichier transmis' : 'invalid_parameters', 'params' => (object) []], $exception->getStatusCode()));
         } elseif ($exception instanceof HttpExceptionInterface) {
             $event->setResponse(new JsonResponse(['error' => $exception->getMessage()], $exception->getStatusCode(), $exception->getHeaders()));
         } elseif ($exception instanceof ConnectionException) {

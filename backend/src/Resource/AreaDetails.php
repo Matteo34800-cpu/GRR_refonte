@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resource;
 
-use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
+use App\Shared\Validation\ListOf;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /** Ce que l'administrateur règle sur un domaine. Les valeurs par défaut sont celles d'un nouveau domaine. */
 final readonly class AreaDetails
@@ -23,8 +23,10 @@ final readonly class AreaDetails
         public int $position = 0,
         public bool $isRestricted = false,
         public int $weekStart = 1,
+        #[ListOf('int')]
         public array $displayedDays = [0, 1, 2, 3, 4, 5, 6],
         public bool $usesPeriods = false,
+        #[ListOf('string')]
         public array $periods = [],
         public int $openingHour = 8,
         public int $closingHour = 19,
@@ -44,51 +46,46 @@ final readonly class AreaDetails
     ) {
     }
 
-    /** Ramène les valeurs incohérentes à la plus proche qui convient, comme l'ancienne version. */
-    public static function fromPayload(Payload $payload): self
+    #[Assert\IsTrue(message: 'invalid_parameters')]
+    public function hasPossiblePeriods(): bool
     {
-        $usesPeriods = $payload->bool('usesPeriods');
-        $periods = array_values($payload->stringsById('periods'));
-        if ($usesPeriods && ([] === $periods || \count($periods) > self::MAX_PERIODS)) {
-            throw new ApiProblem(422, 'invalid_parameters');
-        }
-        $displayedDays = array_values(array_intersect(range(0, 6), $payload->ints('displayedDays')));
-        $weekStart = self::within(0, $payload->int('weekStart'), 6);
+        return !$this->usesPeriods || ([] !== $this->periods && \count($this->periods) <= self::MAX_PERIODS);
+    }
+
+    /** Ramène les valeurs incohérentes à la plus proche qui convient, comme l'ancienne version. */
+    public function coherent(): self
+    {
+        $displayedDays = array_values(array_intersect(range(0, 6), $this->displayedDays));
+        $weekStart = self::within(0, $this->weekStart, 6);
         while ([] !== $displayedDays && !\in_array($weekStart, $displayedDays, true)) {
             $weekStart = ($weekStart + 1) % 7;
         }
-        $slot = $payload->int('slotSeconds') > 0 ? $payload->int('slotSeconds') : 1800;
-        $defaultDuration = intdiv(max($slot, $payload->int('defaultDuration')), $slot) * $slot;
-        $maxDuration = max(-1, $payload->int('maxDuration', -1));
-        if (!$usesPeriods && $maxDuration >= 0) {
+        $slot = $this->slotSeconds > 0 ? $this->slotSeconds : 1800;
+        $defaultDuration = intdiv(max($slot, $this->defaultDuration), $slot) * $slot;
+        $maxDuration = max(-1, $this->maxDuration);
+        if (!$this->usesPeriods && $maxDuration >= 0) {
             $maxDuration = max($maxDuration, intdiv($defaultDuration, 60));
         }
-        $openingHour = self::within(0, $payload->int('openingHour'), 23);
+        $openingHour = self::within(0, $this->openingHour, 23);
 
-        return new self(
-            name: $payload->string('name'),
-            position: $payload->int('position'),
-            isRestricted: $payload->bool('isRestricted'),
-            weekStart: $weekStart,
-            displayedDays: $displayedDays,
-            usesPeriods: $usesPeriods,
-            periods: $usesPeriods ? $periods : [],
-            openingHour: $openingHour,
-            closingHour: self::within($openingHour, $payload->int('closingHour'), 23),
-            closingMinutes: self::within(0, $payload->int('closingMinutes'), 59),
-            slotSeconds: $slot,
-            defaultDuration: $defaultDuration,
-            usesTwentyFourHourFormat: $payload->bool('usesTwentyFourHourFormat'),
-            titlePolicy: (TitlePolicy::tryFrom($payload->int('titlePolicy')) ?? TitlePolicy::Required)->value,
-            descriptionPolicy: (DescriptionPolicy::tryFrom($payload->int('descriptionPolicy')) ?? DescriptionPolicy::Optional)->value,
-            acceptsAttachments: $payload->bool('acceptsAttachments'),
-            minimumLevelToSeeAttachments: self::within(1, $payload->int('minimumLevelToSeeAttachments'), 6),
-            minimumLevelToAttach: self::within(1, $payload->int('minimumLevelToAttach'), 6),
-            ipAddress: $payload->string('ipAddress'),
-            maxBookingsPerUser: max(-1, $payload->int('maxBookingsPerUser', -1)),
-            maxDuration: $maxDuration,
-            maxSeriesDays: max(-1, $payload->int('maxSeriesDays', -1)),
-        );
+        return new self(...[
+            ...get_object_vars($this),
+            'weekStart' => $weekStart,
+            'displayedDays' => $displayedDays,
+            'periods' => $this->usesPeriods ? $this->periods : [],
+            'openingHour' => $openingHour,
+            'closingHour' => self::within($openingHour, $this->closingHour, 23),
+            'closingMinutes' => self::within(0, $this->closingMinutes, 59),
+            'slotSeconds' => $slot,
+            'defaultDuration' => $defaultDuration,
+            'titlePolicy' => (TitlePolicy::tryFrom($this->titlePolicy) ?? TitlePolicy::Required)->value,
+            'descriptionPolicy' => (DescriptionPolicy::tryFrom($this->descriptionPolicy) ?? DescriptionPolicy::Optional)->value,
+            'minimumLevelToSeeAttachments' => self::within(1, $this->minimumLevelToSeeAttachments, 6),
+            'minimumLevelToAttach' => self::within(1, $this->minimumLevelToAttach, 6),
+            'maxBookingsPerUser' => max(-1, $this->maxBookingsPerUser),
+            'maxDuration' => $maxDuration,
+            'maxSeriesDays' => max(-1, $this->maxSeriesDays),
+        ]);
     }
 
     private static function within(int $minimum, int $value, int $maximum): int

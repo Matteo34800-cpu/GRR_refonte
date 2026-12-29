@@ -7,10 +7,9 @@ namespace App\Administration\Settings;
 use App\Administration\AdminPageVoter;
 use App\Settings\PublicImage;
 use App\Settings\PublicImages;
-use App\Shared\Api\ApiProblem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -24,10 +23,9 @@ final readonly class PublicImageAdministrationController
     }
 
     #[Route(methods: ['POST'])]
-    public function upload(PublicImage $image, Request $request): JsonResponse
+    public function upload(PublicImage $image, #[MapUploadedFile] UploadedFile $file): JsonResponse
     {
-        $file = $request->files->get('file');
-        $this->images->save($image, $file instanceof UploadedFile ? $file : throw new ApiProblem(400, 'invalid_parameters'));
+        $this->images->save($image, $file);
 
         return new JsonResponse(null, 204);
     }

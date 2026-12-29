@@ -18,6 +18,7 @@ use App\User\User;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -53,12 +54,8 @@ final readonly class ImportController
 
     /** Champs « file » et « separator ». */
     #[Route('/file', methods: ['POST'])]
-    public function read(Request $request): JsonResponse
+    public function read(#[MapUploadedFile] UploadedFile $file, Request $request): JsonResponse
     {
-        $file = $request->files->get('file');
-        if (!$file instanceof UploadedFile) {
-            throw new ApiProblem(422, 'admin_import_users_csv11');
-        }
         if (!$file->isValid()) {
             throw new ApiProblem(422, 'admin_import_fichier_illisible');
         }

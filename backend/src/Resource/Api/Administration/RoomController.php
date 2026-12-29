@@ -19,13 +19,12 @@ use App\Resource\Room;
 use App\Resource\RoomDetails;
 use App\Resource\RoomPictures;
 use App\Settings\Settings;
-use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -64,11 +63,10 @@ final readonly class RoomController
     #[Route('/areas/{id:area}/rooms', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(AdminPage::Room->value)]
     #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'area')]
-    public function create(Area $area, Request $request, UserAccess $access): JsonResponse
+    public function create(Area $area, #[MapRequestPayload] RoomDetails $details, #[MapRequestPayload] AreaChoice $chosen, UserAccess $access): JsonResponse
     {
-        $payload = Payload::of($request);
         $isAdministrator = $access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator);
-        $room = new Room($this->chosenArea($payload, $area, $access), RoomDetails::fromPayload($payload, $isAdministrator ? null : new RoomDetails()));
+        $room = new Room($this->chosenArea($chosen, $area, $access), ($isAdministrator ? $details : $details->lockedTo(new RoomDetails()))->coherent());
         $this->entityManager->persist($room);
         $this->save($room);
 
@@ -78,12 +76,11 @@ final readonly class RoomController
     #[Route('/rooms/{id:room}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
     #[IsGranted(AdminPage::Room->value)]
     #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
-    public function update(Room $room, Request $request, UserAccess $access, Lending $lending): JsonResponse
+    public function update(Room $room, #[MapRequestPayload] RoomDetails $details, #[MapRequestPayload] AreaChoice $chosen, UserAccess $access, Lending $lending): JsonResponse
     {
-        $payload = Payload::of($request);
         $isAdministrator = $access->levelOn($room)->atLeast(AccessLevel::AreaAdministrator);
-        $room->configure(RoomDetails::fromPayload($payload, $isAdministrator ? null : $room->details()));
-        $room->moveTo($this->chosenArea($payload, $room->area(), $access));
+        $room->configure(($isAdministrator ? $details : $details->lockedTo($room->details()))->coherent());
+        $room->moveTo($this->chosenArea($chosen, $room->area(), $access));
         $this->save($room);
         $lending->returnEverythingUntracked($room);
 
@@ -119,10 +116,9 @@ final readonly class RoomController
     #[Route('/rooms/{id:room}/pictures', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(AdminPage::Room->value)]
     #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
-    public function addPicture(Room $room, Request $request): JsonResponse
+    public function addPicture(Room $room, #[MapUploadedFile] UploadedFile $file): JsonResponse
     {
-        $file = $request->files->get('file');
-        $name = $this->pictures->add($room, $file instanceof UploadedFile ? $file : throw new ApiProblem(400, 'invalid_parameters'));
+        $name = $this->pictures->add($room, $file);
         if ('' === $room->mainPicture()) {
             $room->chooseMainPicture($name);
             $this->entityManager->flush();
@@ -135,15 +131,13 @@ final readonly class RoomController
     #[Route('/rooms/{id:room}/pictures', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
     #[IsGranted(AdminPage::Room->value)]
     #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
-    public function arrangePictures(Room $room, Request $request): JsonResponse
+    public function arrangePictures(Room $room, #[MapRequestPayload] PictureArrangement $arrangement): JsonResponse
     {
-        $payload = Payload::of($request);
-        foreach ($payload->strings('removed') as $name) {
+        foreach ($arrangement->removed as $name) {
             $this->pictures->remove($room, $name);
         }
         $left = $this->pictures->names($room);
-        $main = $payload->string('main');
-        $room->chooseMainPicture(\in_array($main, $left, true) ? $main : $left[0] ?? '');
+        $room->chooseMainPicture(\in_array($arrangement->main, $left, true) ? $arrangement->main : $left[0] ?? '');
         $this->entityManager->flush();
 
         return new JsonResponse(null, 204);
@@ -166,10 +160,10 @@ final readonly class RoomController
         ));
     }
 
-    private function chosenArea(Payload $payload, Area $current, UserAccess $access): Area
+    private function chosenArea(AreaChoice $chosen, Area $current, UserAccess $access): Area
     {
         foreach ($this->possibleAreas($current, $access) as $area) {
-            if ($area->id() === $payload->int('areaId')) {
+            if ($area->id() === $chosen->areaId) {
                 return $area;
             }
         }

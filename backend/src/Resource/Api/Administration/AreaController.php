@@ -19,10 +19,10 @@ use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Resource\Site;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -56,12 +56,10 @@ final readonly class AreaController
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, UserAccess $access): JsonResponse
+    public function create(#[MapRequestPayload] AreaDetails $details, #[MapRequestPayload] SiteChoice $chosen, UserAccess $access): JsonResponse
     {
-        $payload = Payload::of($request);
-        $details = AreaDetails::fromPayload($payload);
-        $area = new Area($details);
-        $site = $this->chosenSite($payload, $access);
+        $area = new Area($details->coherent());
+        $site = $this->chosenSite($chosen, $access);
         if (null === $site && AccessLevel::Administrator !== $access->highestLevel()) {
             throw new ApiProblem(403, 'norights');
         }
@@ -76,11 +74,9 @@ final readonly class AreaController
 
     #[Route('/{id:area}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
     #[IsGranted(PlaceVoter::ADMINISTER, 'area')]
-    public function update(Area $area, Request $request, UserAccess $access, RoomRepository $rooms, BookingPurge $bookingPurge): JsonResponse
+    public function update(Area $area, #[MapRequestPayload] AreaDetails $details, #[MapRequestPayload] SiteChoice $chosen, UserAccess $access, RoomRepository $rooms, BookingPurge $bookingPurge): JsonResponse
     {
-        $payload = Payload::of($request);
-        $details = AreaDetails::fromPayload($payload);
-        $site = $this->multisite->isEnabled() && $payload->int('siteId') === $area->site()?->id() ? $area->site() : $this->chosenSite($payload, $access);
+        $site = $this->multisite->isEnabled() && $chosen->siteId === $area->site()?->id() ? $area->site() : $this->chosenSite($chosen, $access);
         $changesSlots = $area->usesPeriods() !== $details->usesPeriods;
 
         $this->entityManager->wrapInTransaction(function () use ($area, $details, $site, $changesSlots, $rooms, $bookingPurge): void {
@@ -88,7 +84,7 @@ final readonly class AreaController
                 // Une heure n'a pas de sens parmi des créneaux intitulés, et inversement
                 $bookingPurge->ofRooms(array_map(static fn (Room $room): int => $room->id(), $rooms->ofArea($area)));
             }
-            $area->configure($details);
+            $area->configure($details->coherent());
             if (null !== $site) {
                 $area->moveTo($site);
             }
@@ -108,12 +104,12 @@ final readonly class AreaController
     }
 
     /** @return ?Site null sans le module multisite */
-    private function chosenSite(Payload $payload, UserAccess $access): ?Site
+    private function chosenSite(SiteChoice $chosen, UserAccess $access): ?Site
     {
         if (!$this->multisite->isEnabled()) {
             return null;
         }
-        $site = $this->entityManager->find(Site::class, $payload->int('siteId')) ?? throw new ApiProblem(422, 'choose_a_site');
+        $site = $this->entityManager->find(Site::class, $chosen->siteId ?? 0) ?? throw new ApiProblem(422, 'choose_a_site');
 
         return $access->administersSite($site) ? $site : throw new ApiProblem(403, 'norights');
     }

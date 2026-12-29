@@ -57,15 +57,15 @@ class Site
 
     public function configure(SiteDetails $details): void
     {
-        $this->code = StoredText::encode($details->code, 10);
+        $this->code = StoredText::encode(mb_strtoupper($details->code), 10);
         $this->name = StoredText::encode($details->name, 50);
         $this->access = $details->isRestricted ? 'r' : 'a';
         $this->address1 = StoredText::encode($details->address1, 38);
         $this->address2 = StoredText::encode($details->address2, 38);
         $this->address3 = StoredText::encode($details->address3, 38);
         $this->postalCode = StoredText::encode($details->postalCode, 5);
-        $this->city = StoredText::encode($details->city, 50);
-        $this->country = StoredText::encode($details->country, 50);
+        $this->city = StoredText::encode(mb_strtoupper($details->city), 50);
+        $this->country = StoredText::encode(mb_strtoupper($details->country), 50);
         $this->phone = StoredText::encode($details->phone, 25);
         $this->fax = StoredText::encode($details->fax, 25);
     }

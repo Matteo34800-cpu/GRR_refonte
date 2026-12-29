@@ -10,11 +10,10 @@ use App\Resource\ResourceDeletion;
 use App\Resource\Site;
 use App\Resource\SiteDetails;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -45,9 +44,9 @@ final readonly class SiteController
 
     #[Route(methods: ['POST'])]
     #[IsGranted(AdminPage::Sites->value)]
-    public function create(Request $request): JsonResponse
+    public function create(#[MapRequestPayload] SiteDetails $details): JsonResponse
     {
-        $site = new Site(SiteDetails::fromPayload(Payload::of($request)));
+        $site = new Site($details);
         $this->entityManager->persist($site);
         $this->save();
 
@@ -56,9 +55,9 @@ final readonly class SiteController
 
     #[Route('/{id:site}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
     #[IsGranted(AdminPage::Sites->value)]
-    public function update(Site $site, Request $request): JsonResponse
+    public function update(Site $site, #[MapRequestPayload] SiteDetails $details): JsonResponse
     {
-        $site->configure(SiteDetails::fromPayload(Payload::of($request)));
+        $site->configure($details);
         $this->save();
 
         return new JsonResponse(null, 204);
@@ -75,10 +74,10 @@ final readonly class SiteController
 
     #[Route('/module', methods: ['PUT'], priority: 1)]
     #[IsGranted(AdminPage::GeneralSettings->value)]
-    public function toggleModule(Request $request, Multisite $multisite): JsonResponse
+    public function toggleModule(#[MapRequestPayload] MultisiteActivation $activation, Multisite $multisite): JsonResponse
     {
         // Le réglage concerne toute l'application
-        Payload::of($request)->bool('isEnabled') ? $multisite->enable() : $multisite->disable();
+        $activation->isEnabled ? $multisite->enable() : $multisite->disable();
 
         return new JsonResponse(null, 204);
     }

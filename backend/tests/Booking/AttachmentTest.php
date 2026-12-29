@@ -67,6 +67,13 @@ final class AttachmentTest extends PlanningTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testRequiresAFile(): void
+    {
+        $this->client->request('POST', "/api/bookings/{$this->booking}/attachments", server: ['CONTENT_TYPE' => 'multipart/form-data']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('aucun fichier transmis', $this->responseJson()['error']);
+    }
+
     private function attach(string $name, string $base64): int
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'grr');

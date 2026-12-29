@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Authentication\Api;
 
 use App\Authentication\TwoFactor\CodeRequests;
+use App\Authentication\TwoFactor\ReceivedCode;
 use App\Authentication\TwoFactor\TrustedDevices;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 
@@ -47,10 +48,9 @@ final readonly class TwoFactorController
     }
 
     #[Route(methods: ['POST'])]
-    public function verify(Request $request, Security $security, TrustedDevices $devices): Response
+    public function verify(#[MapRequestPayload] ReceivedCode $received, Request $request, Security $security, TrustedDevices $devices): Response
     {
-        $payload = Payload::of($request);
-        $user = $this->codes->verify(self::requestKey($request), $payload->string('code'), (string) $request->getClientIp());
+        $user = $this->codes->verify(self::requestKey($request), $received->code, (string) $request->getClientIp());
         $request->getSession()->remove(self::SESSION_KEY);
         try {
             $response = $security->login($user, 'json_login', 'main') ?? new JsonResponse(null, 204);
@@ -58,7 +58,7 @@ final readonly class TwoFactorController
             // L'heure limite a pu passer depuis la saisie du mot de passe
             throw new ApiProblem(403, $refusal->getMessageKey());
         }
-        $cookie = $payload->bool('trustDevice') ? $devices->trust($user, $request) : null;
+        $cookie = $received->trustDevice ? $devices->trust($user, $request) : null;
         if (null !== $cookie) {
             $response->headers->setCookie($cookie);
         }

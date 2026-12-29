@@ -12,8 +12,8 @@ use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Attribute\MapUploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -38,22 +38,15 @@ final readonly class BackupController
 
     /** Première étape, sans rien changer : ce que contient le fichier. */
     #[Route('/api/admin/restoration/check', methods: ['POST'])]
-    public function check(Request $request, Restoration $restoration): JsonResponse
+    public function check(#[MapUploadedFile] UploadedFile $file, Restoration $restoration): JsonResponse
     {
-        return new JsonResponse($restoration->read(self::file($request)));
+        return new JsonResponse($restoration->read($file));
     }
 
     /** Déconnecte tout le monde : le journal des connexions est remplacé lui aussi. */
     #[Route('/api/admin/restoration', methods: ['POST'])]
-    public function restore(Request $request, Restoration $restoration): JsonResponse
+    public function restore(#[MapUploadedFile] UploadedFile $file, Restoration $restoration): JsonResponse
     {
-        return new JsonResponse($restoration->run(self::file($request)));
-    }
-
-    private static function file(Request $request): UploadedFile
-    {
-        $file = $request->files->get('file');
-
-        return $file instanceof UploadedFile ? $file : throw new ApiProblem(422, 'admin_import_users_csv11');
+        return new JsonResponse($restoration->run($file));
     }
 }
