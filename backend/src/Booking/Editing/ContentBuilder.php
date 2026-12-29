@@ -71,6 +71,6 @@ final readonly class ContentBuilder
             return $input->confirmBefore;
         }
 
-        return null === $existing->confirmBefore() ? null : $submission->range->start->setTimestamp($existing->confirmBefore());
+        return null === $existing->confirmBefore() ? null : $submission->occurrences[0]->start->setTimestamp($existing->confirmBefore());
     }
 }

@@ -11,6 +11,7 @@ use App\Booking\BookingRules;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Booking\CustomField;
+use App\Booking\RepetitionCalendar;
 use App\Planning\BookingPresenter;
 use App\Resource\Area;
 use App\Resource\AreaRepository;
@@ -38,6 +39,7 @@ final readonly class EditingForm
         private PersonPresenter $people,
         private BookingPresenter $planningPresenter,
         private BookingRules $rules,
+        private RepetitionCalendar $repetitions,
         private EntityManagerInterface $entityManager,
         private Settings $settings,
     ) {
@@ -57,14 +59,19 @@ final readonly class EditingForm
 
         return [
             'mode' => $mode->value,
-            'id' => FormMode::Change === $mode ? $booking?->id() : null,
-            'creator' => FormMode::Change === $mode && null !== $booking ? $this->creator($booking, $access) : null,
+            'id' => FormMode::Copy !== $mode ? $booking?->id() : null,
+            'creator' => FormMode::Copy !== $mode && null !== $booking ? $this->creator($booking, $access) : null,
             'firstDay' => $day('begin_bookings'),
             'lastDay' => $day('end_bookings'),
             'roomListSize' => $this->settings->int('longueur_liste_ressources_max', 20),
             'isCentered' => $this->settings->bool('form_layout_centered'),
             'asksMail' => $this->settings->bool('show_courrier'),
             'asksExternalEmail' => $this->settings->bool('automatic_mail'),
+            'cycleDayCount' => $this->settings->bool('jours_cycles_actif') ? $this->settings->int('nombre_jours_Jours_Cycles') : 0,
+            'canSkipPublicHolidays' => $this->repetitions->offersPublicHolidays(),
+            'canSkipSchoolHolidays' => $this->repetitions->offersSchoolHolidays(),
+            // Modifiée seule, une réservation garde sa série
+            'isInSeries' => FormMode::Change === $mode && null !== $booking?->seriesId(),
             'areas' => $areas,
             'people' => $canChooseBeneficiary ? $this->people($user, $booking) : [],
             'values' => $values,
@@ -104,6 +111,7 @@ final readonly class EditingForm
         return [
             'id' => $area->id(),
             'name' => $area->name(),
+            'weekStart' => $area->weekStart(),
             'periods' => $area->usesPeriods() ? $this->periodNames->of($area) : null,
             'opening' => \sprintf('%02d:00', $area->openingHour()),
             'closing' => \sprintf('%02d:%02d', $area->closingHour() + intdiv($area->closingMinutes(), 60), $area->closingMinutes() % 60),
@@ -124,7 +132,7 @@ final readonly class EditingForm
         ];
     }
 
-    /** @return array{id: int, name: string, description: string, isModerated: bool, asksDuration: bool, canChooseBeneficiary: bool, canNotify: bool, confirmationDays: int, asksKey: bool, asksBorrowing: bool, defaultMaxParticipants: ?int} */
+    /** @return array{id: int, name: string, description: string, isModerated: bool, asksDuration: bool, canChooseBeneficiary: bool, canNotify: bool, maxSeriesDays: ?int, confirmationDays: int, asksKey: bool, asksBorrowing: bool, defaultMaxParticipants: ?int} */
     private function room(Room $room, FormMode $mode, UserAccess $access): array
     {
         $level = $access->levelOn($room);
@@ -137,8 +145,9 @@ final readonly class EditingForm
             'isModerated' => $room->isModerated(),
             'asksDuration' => $room->asksDuration(),
             // Un simple utilisateur choisit le bénéficiaire à la création, mais ne le change plus ensuite
-            'canChooseBeneficiary' => $this->rules->canBookForOthers($access, $room) && ($isManager || FormMode::Change !== $mode),
+            'canChooseBeneficiary' => $this->rules->canBookForOthers($access, $room) && ($isManager || \in_array($mode, [FormMode::Create, FormMode::Copy], true)),
             'canNotify' => $isManager && $this->settings->mailEnabled(),
+            'maxSeriesDays' => $this->rules->maxSeriesDays($access, $room),
             'confirmationDays' => $room->confirmationDays(),
             'asksKey' => $room->tracksKeys(),
             'asksBorrowing' => $isManager && $room->tracksBorrowing(),

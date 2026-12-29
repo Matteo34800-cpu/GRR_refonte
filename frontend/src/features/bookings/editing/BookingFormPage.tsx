@@ -1,6 +1,5 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
-import { NotPortedPage } from '../../../app/NotPortedPage';
 import { calendarDate, today } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { dayUrl } from '../../planning/address';
@@ -17,10 +16,6 @@ export function BookingFormPage() {
   const { data: form, error } = useBookingForm(formQuery(query));
   const page = query.get('page') ?? 'jour';
 
-  // La modification d'une série viendra avec la périodicité
-  if (query.get('edit_type') === 'series') {
-    return <NotPortedPage />;
-  }
   if (error) {
     return (
       <div className="alert alert-danger" role="alert">
@@ -53,7 +48,7 @@ export function BookingFormPage() {
 function formQuery(query: URLSearchParams): URLSearchParams {
   const id = query.get('id');
   if (id && id !== '0') {
-    return new URLSearchParams({ booking: id, ...(query.has('copier') ? { copy: '1' } : {}) });
+    return new URLSearchParams({ booking: id, ...(query.has('copier') ? { copy: '1' } : query.get('edit_type') === 'series' ? { series: '1' } : {}) });
   }
   const [year, month, day] = ['year', 'month', 'day'].map((name) => Number(query.get(name)));
   const hour = query.get('hour');

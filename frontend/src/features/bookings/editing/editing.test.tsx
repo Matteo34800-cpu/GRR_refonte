@@ -6,23 +6,23 @@ import type { AreaOptions, BookingFormData, RoomOption } from './api';
 
 const mercure: RoomOption = {
   id: 1, name: 'Mercure', description: '', isModerated: false, asksDuration: true, canChooseBeneficiary: true, canNotify: false,
-  confirmationDays: 0, asksKey: false, asksBorrowing: false, defaultMaxParticipants: null,
+  maxSeriesDays: null, confirmationDays: 0, asksKey: false, asksBorrowing: false, defaultMaxParticipants: null,
 };
 
 const area: AreaOptions = {
-  id: 1, name: 'Bâtiment A', periods: null, opening: '08:00', closing: '19:00', title: 'required', description: 'optional',
+  id: 1, name: 'Bâtiment A', weekStart: 1, periods: null, opening: '08:00', closing: '19:00', title: 'required', description: 'optional',
   durationUnits: ['minutes', 'hours'], types: [{ letter: 'A', name: 'Cours' }, { letter: 'B', name: 'Réunion' }], defaultType: null,
   customFields: [], rooms: [mercure, { ...mercure, id: 2, name: 'Vénus' }],
 };
 
 const form: BookingFormData = {
   mode: 'create', id: null, creator: null, firstDay: '2026-01-01', lastDay: '2027-12-31', roomListSize: 20, isCentered: false,
-  asksMail: false, asksExternalEmail: true, areas: [area],
+  cycleDayCount: 0, canSkipPublicHolidays: false, canSkipSchoolHolidays: false, isInSeries: false, asksMail: false, asksExternalEmail: true, areas: [area],
   people: [{ login: 'ALICE', name: 'Martin Alice' }, { login: 'ZOE', name: 'Émile Zoé' }],
   values: {
     roomIds: [1], title: '', description: '', type: null, beneficiary: 'ALICE', externalBeneficiary: null,
     start: { date: '2026-12-30', time: '10:00' }, end: { date: '2026-12-30', time: '10:30' }, duration: { count: 30, unit: 'minutes' },
-    customFields: {}, confirmBefore: null, maxParticipants: null, isKeyGiven: false, isMailReceived: false, isBorrowed: false,
+    customFields: {}, confirmBefore: null, maxParticipants: null, isKeyGiven: false, isMailReceived: false, isBorrowed: false, repetition: null,
   },
 };
 
@@ -148,4 +148,33 @@ test('explique pourquoi le formulaire est refusé', async () => {
   renderForm({}, { 'GET /api/booking-form?booking=7': { status: 403, body: { error: 'norights' } } }, '/editentree?id=7');
 
   expect(within(await screen.findByRole('alert')).getByText('norights')).toBeVisible();
+});
+
+test('répète une réservation chaque semaine', async () => {
+  const { sent } = renderForm({ values: { ...form.values, title: 'Conseil', type: 'A' } });
+
+  await userEvent.click(await screen.findByRole('button', { name: /periodicite_titre/ }));
+  await userEvent.selectOptions(screen.getByLabelText('rep_type_2', { selector: 'select' }), 'week_1_of_2');
+  await save();
+  expect(screen.getByText('choose_a_day')).toBeVisible();
+  await userEvent.click(screen.getByLabelText('jeudi'));
+  await userEvent.clear(screen.getByLabelText('rep_end_date'));
+  await userEvent.type(screen.getByLabelText('rep_end_date'), '2027-01-31');
+  await save();
+
+  expect(sent('POST', '/api/bookings')[0]).toMatchObject({ changesSeries: false, repetition: { rule: 2, weeksInterval: 2, weekdays: [4], lastDay: '2027-01-31' } });
+});
+
+test('modifie toute une série, sans pouvoir la réduire à une réservation', async () => {
+  const repetition = { rule: 5, weeksInterval: 1, weekdays: [], rank: 0, weekday: 0, cycleDay: 0, lastDay: '2027-06-30', skipsPublicHolidays: false, skipsSchoolHolidays: false };
+  const { sent } = renderForm({}, {
+    'GET /api/booking-form?booking=7&series=1': { body: { ...form, mode: 'changeSeries', id: 7, values: { ...form.values, title: 'Conseil', type: 'A', repetition } } },
+  }, '/editentree?id=7&edit_type=series');
+
+  expect(await screen.findByRole('heading', { name: 'editseries' })).toBeVisible();
+  expect(screen.queryByLabelText('rep_type_0')).toBeNull();
+  expect(screen.getByLabelText('rep_type_3')).toHaveValue('5');
+  await save();
+
+  expect(sent('PUT', '/api/bookings/7')[0]).toMatchObject({ changesSeries: true, repetition });
 });

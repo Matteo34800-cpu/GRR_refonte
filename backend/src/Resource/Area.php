@@ -65,6 +65,9 @@ class Area
     #[ORM\Column(name: 'duree_max_resa_area')]
     private int $maxDuration = -1;
 
+    #[ORM\Column(name: 'duree_max_periodicite')]
+    private int $maxSeriesDays = -1;
+
     #[ORM\Column(name: 'id_type_par_defaut')]
     private int $defaultBookingType = -1;
 
@@ -176,6 +179,12 @@ class Area
     public function maxDuration(): int
     {
         return $this->maxDuration;
+    }
+
+    /** Étendue maximale d'une série en jours ; 0 : pas de série, -1 : pas de limite. */
+    public function maxSeriesDays(): int
+    {
+        return $this->maxSeriesDays;
     }
 
     /** Identifiant du type de réservation proposé d'office ; -1 : aucun. */

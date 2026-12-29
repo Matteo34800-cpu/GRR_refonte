@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Booking\Editing;
 
 use App\Booking\Booking;
+use App\Booking\BookingSeries;
 use App\Booking\BookingTime;
 use App\Booking\CustomField;
+use App\Booking\RepetitionRule;
 use App\Resource\Area;
 use App\Resource\Room;
 use App\User\User;
@@ -46,6 +48,7 @@ final readonly class FormValues
             'isKeyGiven' => false,
             'isMailReceived' => false,
             'isBorrowed' => false,
+            'repetition' => null,
         ];
     }
 
@@ -73,6 +76,40 @@ final readonly class FormValues
             'isKeyGiven' => $booking->isKeyGiven(),
             'isMailReceived' => $booking->isMailReceived(),
             'isBorrowed' => $booking->isBorrowed(),
+            'repetition' => null,
+        ];
+    }
+
+    /**
+     * Contenu de la réservation, avec les heures et la répétition de sa série.
+     *
+     * @param Booking $first réservation à partir de laquelle la série sera reposée
+     *
+     * @return array<string, mixed>
+     */
+    public function fromSeries(Booking $booking, Booking $first): array
+    {
+        $values = $this->from($booking);
+        $series = null !== $booking->seriesId() ? $this->entityManager->find(BookingSeries::class, $booking->seriesId()) : null;
+        if (null === $series) {
+            return $values;
+        }
+        $range = new TimeRange($this->time->local($series->start()), $this->time->local($series->end()));
+
+        return [
+            ...$values,
+            ...$this->times($range->on($this->time->local($first->start())->setTime(0, 0)), $booking->room()->area()),
+            'repetition' => [
+                'rule' => $series->rule()?->value,
+                'weeksInterval' => $series->weeksInterval(),
+                'weekdays' => RepetitionRule::Weekly === $series->rule() ? $series->weekdays() : [],
+                'rank' => $series->rank(),
+                'weekday' => $series->rankedWeekday(),
+                'cycleDay' => $booking->cycleDay(),
+                'lastDay' => $this->time->day($series->lastDay()),
+                'skipsPublicHolidays' => $series->skipsPublicHolidays(),
+                'skipsSchoolHolidays' => $series->skipsSchoolHolidays(),
+            ],
         ];
     }
 

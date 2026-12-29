@@ -124,6 +124,17 @@ final readonly class BookingRules
             || $seconds <= $area->maxDuration() * ($area->usesPeriods() ? self::DAY : 60);
     }
 
+    /** Écart le plus grand entre la première et la dernière réservation d'une série. Null : pas de limite ; 0 : pas de série. */
+    public function maxSeriesDays(UserAccess $access, Room $room): ?int
+    {
+        if (!$this->settings->bool('periodicite')) {
+            return 0;
+        }
+        $days = $room->area()->maxSeriesDays();
+
+        return $days < 0 || $access->levelOn($room)->atLeast(AccessLevel::RoomManager) ? null : $days;
+    }
+
     public function canBookForOthers(UserAccess $access, Room $room): bool
     {
         return $access->levelOn($room)->atLeast($room->minimumLevelToBookForOthers());

@@ -31,13 +31,19 @@ final readonly class BookingDeletion
      */
     public function delete(Booking $booking, DeletionScope $scope, ?User $user, UserAccess $access): int
     {
-        $deletable = array_values(array_filter(
-            $this->concernedBy($booking, $scope),
-            fn (Booking $candidate): bool => $this->rules->canDelete($user, $access, $candidate),
-        ));
+        $deletable = $this->deletable($booking, $scope, $user, $access);
         $this->remove($deletable, $user);
 
         return \count($deletable);
+    }
+
+    /** @return list<Booking> dans l'ordre du temps */
+    public function deletable(Booking $booking, DeletionScope $scope, ?User $user, UserAccess $access): array
+    {
+        return array_values(array_filter(
+            $this->concernedBy($booking, $scope),
+            fn (Booking $candidate): bool => $this->rules->canDelete($user, $access, $candidate),
+        ));
     }
 
     /**
@@ -45,7 +51,7 @@ final readonly class BookingDeletion
      *
      * @param list<Booking> $bookings
      */
-    public function remove(array $bookings, ?User $user): void
+    public function remove(array $bookings, ?User $user, bool $areReplaced = false): void
     {
         if ([] === $bookings) {
             return;
@@ -58,7 +64,7 @@ final readonly class BookingDeletion
                 $this->connection->delete($this->tables->name('participants'), ['idresa' => $booking->id()]);
             }
         });
-        $this->events->dispatch(new BookingsDeleted($bookings, $user));
+        $this->events->dispatch(new BookingsDeleted($bookings, $user, $areReplaced));
     }
 
     /** @return list<Booking> */

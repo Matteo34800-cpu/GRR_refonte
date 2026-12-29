@@ -24,10 +24,13 @@ final readonly class SubmissionChecks
 
     public function verify(Submission $submission): void
     {
-        $this->verifyDates($submission->range, $submission->area());
+        $this->verifyDates($submission->occurrences[0], $submission->area());
         foreach ($submission->rooms as $room) {
             $this->verifyRights($submission, $room);
-            $this->verifyTime($submission, $room);
+            $this->verifySeries($submission, $room);
+            foreach ($submission->occurrences as $occurrence) {
+                $this->verifyTime($submission, $room, $occurrence);
+            }
         }
         $this->verifyQuotas($submission);
     }
@@ -94,16 +97,33 @@ final readonly class SubmissionChecks
         }
     }
 
-    private function verifyTime(Submission $submission, Room $room): void
+    private function verifySeries(Submission $submission, Room $room): void
+    {
+        if (!$submission->isSeries()) {
+            return;
+        }
+        $first = $submission->occurrences[0];
+        $last = $submission->occurrences[\count($submission->occurrences) - 1];
+        if (isset($submission->occurrences[1]) && $submission->occurrences[1]->start < $first->end) {
+            throw new ApiProblem(422, 'error_chevauchement');
+        }
+        $maxDays = $this->rules->maxSeriesDays($submission->access, $room);
+        $days = (int) $first->start->setTime(0, 0)->diff($last->start->setTime(0, 0))->days;
+        if (null !== $maxDays && (0 === $maxDays || $days > $maxDays)) {
+            throw new ApiProblem(422, 'error_duree_max_periodicite', ['days' => $maxDays]);
+        }
+    }
+
+    private function verifyTime(Submission $submission, Room $room, TimeRange $occurrence): void
     {
         $access = $submission->access;
-        $start = $submission->range->start->getTimestamp();
-        $isPast = null !== $submission->existingIn($room)
-            ? $this->rules->endsInPast($access, $room, $submission->range->end->getTimestamp())
+        $start = $occurrence->start->getTimestamp();
+        $isPast = !$submission->isSeries() && null !== $submission->existingIn($room)
+            ? $this->rules->endsInPast($access, $room, $occurrence->end->getTimestamp())
             : $this->rules->isPast($access, $room, $start);
         $problem = match (true) {
             $isPast => 'booking_in_past',
-            !$this->rules->isShortEnough($access, $room, $submission->range->seconds()) => 'duree_max_resa_aera',
+            !$this->rules->isShortEnough($access, $room, $occurrence->seconds()) => 'duree_max_resa_aera',
             !$this->rules->isSoonEnough($access, $room, $start) => 'error_delais_max_resa_room',
             !$this->rules->isLateEnough($access, $room, $start) => 'error_delais_min_resa_room',
             default => null,
@@ -113,17 +133,17 @@ final readonly class SubmissionChecks
         }
         $confirmBefore = $submission->existingIn($room)?->confirmBefore() ?? $submission->input->confirmBefore?->getTimestamp();
         if ($room->confirmationDays() > 0 && !$submission->input->isConfirmed && null !== $confirmBefore
-            && $confirmBefore >= $submission->range->start->setTime(0, 0)->getTimestamp()) {
+            && $confirmBefore >= $occurrence->start->setTime(0, 0)->getTimestamp()) {
             throw new ApiProblem(422, 'error_date_confirm_reservation');
         }
     }
 
     private function verifyQuotas(Submission $submission): void
     {
-        $isNew = static fn (Room $room): bool => null === $submission->existingIn($room);
-        $total = \count(array_filter($submission->rooms, $isNew));
+        $new = static fn (Room $room): int => max(0, \count($submission->occurrences) - \count($submission->freedIn($room)));
+        $total = array_sum(array_map($new, $submission->rooms));
         foreach ($submission->rooms as $room) {
-            if ($total > 0 && !$this->rules->isUnderQuota($submission->user, $submission->access, $room, (int) $isNew($room), $total)) {
+            if ($total > 0 && !$this->rules->isUnderQuota($submission->user, $submission->access, $room, $new($room), $total)) {
                 throw new ApiProblem(403, 'accessdeniedtoomanybooking');
             }
         }

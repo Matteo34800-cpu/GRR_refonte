@@ -9,12 +9,14 @@ interface Props {
   isPending: boolean;
   isFree: boolean;
   error: ApiError | null;
-  /** Supprime les réservations en conflit et enregistre. Absent tant que l'enregistrement n'a pas été refusé. */
-  onReplace?: (() => void) | undefined;
+  /** Enregistre malgré les conflits. Absent tant que l'enregistrement n'a pas été refusé. */
+  onOverride?: ((policy: 'delete' | 'skip') => void) | undefined;
+  /** Dans une série, on peut aussi ne pas poser les réservations qui gênent. */
+  canSkip: boolean;
 }
 
 /** Dit, au-dessus des boutons, si la réservation peut être enregistrée et sinon pourquoi. */
-export function Availability({ isPending, isFree, error, onReplace }: Props) {
+export function Availability({ isPending, isFree, error, onOverride, canSkip }: Props) {
   const { t } = useI18n();
   return (
     <div id="verification_resa" aria-live="polite">
@@ -28,13 +30,13 @@ export function Availability({ isPending, isFree, error, onReplace }: Props) {
           <i className="fas fa-circle-check me-1" aria-hidden="true" /> {t('verif_resa_ok')}
         </div>
       ) : (
-        error && <Refusal error={error} onReplace={onReplace} />
+        error && <Refusal error={error} onOverride={onOverride} canSkip={canSkip} />
       )}
     </div>
   );
 }
 
-function Refusal({ error, onReplace }: { error: ApiError; onReplace: Props['onReplace'] }) {
+function Refusal({ error, onOverride, canSkip }: Pick<Props, 'onOverride' | 'canSkip'> & { error: ApiError }) {
   const { t } = useI18n();
   const conflicts = error.status === 409 ? (error.details as ConflictDetails) : null;
   return (
@@ -44,10 +46,17 @@ function Refusal({ error, onReplace }: { error: ApiError; onReplace: Props['onRe
       </strong>
       <Explanation error={error} />
       {conflicts && <ConflictList {...conflicts} />}
-      {onReplace ? (
-        <button type="button" className="btn btn-danger mt-1 replace-conflicts" onClick={onReplace}>
-          {t('del_entry_in_conflict')}
-        </button>
+      {onOverride ? (
+        <>
+          <button type="button" className="btn btn-danger mt-1 override-conflicts" onClick={() => onOverride('delete')}>
+            {t('del_entry_in_conflict')}
+          </button>
+          {canSkip && (
+            <button type="button" className="btn btn-success mt-1 override-conflicts" onClick={() => onOverride('skip')}>
+              {t('skip_entry_in_conflict')}
+            </button>
+          )}
+        </>
       ) : (
         conflicts?.canOverride && <div className="mt-1 fst-italic">{t('verif_resa_conflit_gestionnaire')}</div>
       )}
@@ -61,6 +70,12 @@ function Explanation({ error: { message, params } }: { error: ApiError }) {
   switch (message) {
     case 'booking_in_past':
       return <div className="mt-1">{t('booking_in_past_explain')}</div>;
+    case 'error_duree_max_periodicite':
+      return (
+        <div className="mt-1">
+          {t('duree_max_periodicite_2')} {params.days} {t('days')}
+        </div>
+      );
     case 'is_not_numeric':
       return <div className="mt-1">{params.field}</div>;
     case 'nobookings':

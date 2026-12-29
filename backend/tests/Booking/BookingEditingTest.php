@@ -285,7 +285,7 @@ final class BookingEditingTest extends PlanningTestCase
         $form = $this->getJson("/api/booking-form?booking=$id");
         self::assertSame(['change', $id, "L'essai"], [$form['mode'], $form['id'], $form['values']['description']]);
 
-        $this->client->jsonRequest('PUT', "/api/bookings/$id", [...$form['values'], 'customFields' => []]);
+        $this->client->jsonRequest('PUT', "/api/bookings/$id", [...$form['values'], 'customFields' => [], 'end' => null]);
 
         self::assertResponseIsSuccessful();
         self::assertSame('', $this->connection->fetchOne('SELECT infoscomp FROM grr_log_resa WHERE idresa = ?', [$id]));

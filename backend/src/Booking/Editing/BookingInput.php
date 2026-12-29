@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Booking\Editing;
 
+use App\Booking\Repetition;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
 
@@ -12,9 +13,10 @@ final readonly class BookingInput
 {
     /**
      * @param list<int>          $roomIds
-     * @param string|null        $beneficiary  identifiant ; null si la personne n'a pas eu le choix
-     * @param array<int, string> $customFields choix multiples séparés par « | »
-     * @param bool|null          $isKeyGiven   null si la case n'a pas été proposée, comme les deux suivantes
+     * @param string|null        $beneficiary   identifiant ; null si la personne n'a pas eu le choix
+     * @param array<int, string> $customFields  choix multiples séparés par « | »
+     * @param bool|null          $isKeyGiven    null si la case n'a pas été proposée, comme les deux suivantes
+     * @param bool               $changesSeries la modification remplace toute la série, pas une seule réservation
      */
     public function __construct(
         public array $roomIds,
@@ -37,6 +39,8 @@ final readonly class BookingInput
         public ?bool $isBorrowed,
         public bool $notifiesBeneficiary,
         public ConflictPolicy $conflictPolicy,
+        public ?Repetition $repetition,
+        public bool $changesSeries,
     ) {
     }
 
@@ -45,6 +49,7 @@ final readonly class BookingInput
         $external = $payload->child('externalBeneficiary');
         $duration = $payload->child('duration');
         $end = $payload->child('end');
+        $repetition = $payload->child('repetition');
 
         return new self(
             $payload->ints('roomIds'),
@@ -67,6 +72,8 @@ final readonly class BookingInput
             $payload->optionalBool('isBorrowed'),
             $payload->bool('notifiesBeneficiary', true),
             ConflictPolicy::tryFrom($payload->string('conflicts', 'refuse')) ?? throw new ApiProblem(400, 'invalid_parameters'),
+            $repetition ? Repetition::fromPayload($repetition, $timezone) : null,
+            $payload->bool('changesSeries'),
         );
     }
 }

@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace App\Booking\Editing;
 
-use App\Access\AccessLevel;
 use App\Access\UserAccess;
 use App\Booking\Booking;
-use App\Booking\BookingAction;
 use App\Booking\BookingDeletion;
-use App\Booking\BookingHistory;
 use App\Booking\BookingRules;
 use App\Booking\BookingSaved;
-use App\Booking\BookingTime;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Booking\CustomField;
-use App\Booking\ModerationState;
+use App\Booking\DeletionScope;
+use App\Booking\RepetitionCalendar;
+use App\Resource\Area;
 use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Shared\Api\ApiProblem;
@@ -27,17 +25,18 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 /** Crée et modifie des réservations. */
 final readonly class BookingEditor
 {
+    private const MAX_OCCURRENCES = 365;
+
     public function __construct(
         private RoomRepository $rooms,
         private BookingTypeRepository $types,
         private TimeRangeReader $timeRanges,
         private SubmissionChecks $checks,
         private ConflictFinder $conflicts,
-        private ContentBuilder $contents,
+        private BookingWriter $writer,
         private BookingRules $rules,
         private BookingDeletion $deletion,
-        private BookingHistory $history,
-        private BookingTime $time,
+        private RepetitionCalendar $repetitions,
         private BookingLock $lock,
         private EntityManagerInterface $entityManager,
         private EventDispatcherInterface $events,
@@ -52,7 +51,7 @@ final readonly class BookingEditor
         $this->conflicts->refuse($submission);
     }
 
-    /** @return non-empty-list<Booking> une par ressource */
+    /** @return non-empty-list<Booking> une par ressource, la première d'une série */
     public function save(BookingInput $input, ?Booking $existing, User $user, UserAccess $access): array
     {
         $submission = $this->submission($input, $existing, $user, $access);
@@ -62,12 +61,16 @@ final readonly class BookingEditor
 
         $saved = $this->lock->during(function () use ($submission, $fields): array {
             $this->checks->verify($submission);
+            $occurrences = $this->allowedOccurrences($submission);
             $replaced = $this->conflictsToDelete($submission);
 
-            return $this->entityManager->wrapInTransaction(function () use ($submission, $fields, $replaced): array {
+            return $this->entityManager->wrapInTransaction(function () use ($submission, $fields, $occurrences, $replaced): array {
                 $this->deletion->remove($replaced, $submission->user);
+                if ($submission->isSeries()) {
+                    $this->deletion->remove($submission->freed, $submission->user, areReplaced: true);
+                }
 
-                return array_map(fn (Room $room): BookingSaved => $this->write($submission, $room, $fields), $submission->rooms);
+                return array_map(fn (Room $room): BookingSaved => $this->writer->write($submission, $room, $occurrences[$room->id()] ?? [], $fields), $submission->rooms);
             });
         });
         foreach ($saved as $event) {
@@ -95,7 +98,60 @@ final readonly class BookingEditor
             }
         }
 
-        return new Submission($input, $rooms, $this->timeRanges->read($input, $rooms[0]->area()), $existing, $user, $access);
+        $freed = null === $existing ? [] : $this->freedBy($input, $existing, $user, $access);
+
+        return new Submission($input, $rooms, $this->occurrences($input, $rooms[0]->area()), $existing, $freed, $user, $access);
+    }
+
+    /** @return list<Booking> */
+    private function freedBy(BookingInput $input, Booking $existing, User $user, UserAccess $access): array
+    {
+        // Les réservations passées que la personne ne peut plus supprimer restent en place
+        return $input->changesSeries ? $this->deletion->deletable($existing, DeletionScope::Series, $user, $access) : [$existing];
+    }
+
+    /** @return non-empty-list<TimeRange> */
+    private function occurrences(BookingInput $input, Area $area): array
+    {
+        $range = $this->timeRanges->read($input, $area);
+        if (null === $input->repetition) {
+            return [$range];
+        }
+        $days = $this->repetitions->days($input->repetition, $range->start->setTime(0, 0), $area);
+        if ([] === $days) {
+            throw new ApiProblem(422, 'all_entries_in_conflict');
+        }
+        if (\count($days) > self::MAX_OCCURRENCES) {
+            throw new ApiProblem(422, 'too_may_entrys');
+        }
+
+        return array_map($range->on(...), $days);
+    }
+
+    /**
+     * Occurrences à poser dans chaque ressource : toutes, ou seulement celles qui ne gênent rien si c'est demandé.
+     *
+     * @return array<int, list<TimeRange>>
+     */
+    private function allowedOccurrences(Submission $submission): array
+    {
+        $skips = $this->overrides($submission, ConflictPolicy::Skip);
+        $allowed = [];
+        foreach ($submission->rooms as $room) {
+            $allowed[$room->id()] = $skips
+                ? $this->conflicts->freeOccurrences($submission, $room)
+                : $submission->occurrences;
+            if ([] === $allowed[$room->id()]) {
+                throw new ApiProblem(422, 'all_entries_in_conflict');
+            }
+        }
+
+        return $allowed;
+    }
+
+    private function overrides(Submission $submission, ConflictPolicy $policy): bool
+    {
+        return $policy === $submission->input->conflictPolicy && $this->conflicts->canOverride($submission);
     }
 
     /** Un type retiré depuis de ce domaine reste accepté sur les réservations qui l'ont déjà. */
@@ -111,54 +167,13 @@ final readonly class BookingEditor
     /** @return list<Booking> */
     private function conflictsToDelete(Submission $submission): array
     {
-        if (ConflictPolicy::Delete === $submission->input->conflictPolicy && $this->conflicts->canOverride($submission)) {
+        if ($this->overrides($submission, ConflictPolicy::Delete)) {
             return $this->conflicts->find($submission);
         }
-        $this->conflicts->refuse($submission);
+        if (!$this->overrides($submission, ConflictPolicy::Skip)) {
+            $this->conflicts->refuse($submission);
+        }
 
         return [];
-    }
-
-    /** @param list<CustomField> $fields */
-    private function write(Submission $submission, Room $room, array $fields): BookingSaved
-    {
-        $content = $this->contents->build($submission, $room, $fields);
-        $existing = $submission->existingIn($room);
-        $range = $submission->range;
-        if (null === $existing) {
-            $booking = new Booking($room, $range->start, $range->end, $submission->user);
-            $booking->describe($content);
-            $booking->moderate($this->moderation($submission, $room, null));
-            $this->entityManager->persist($booking);
-            $this->entityManager->flush();
-            $this->history->add($booking, BookingAction::Created, $submission->user);
-        } else {
-            $booking = $existing;
-            $changes = new BookingChanges($booking, $this->time);
-            $booking->move($room, $range->start, $range->end);
-            $booking->describe($content);
-            $booking->changeAlone();
-            $booking->moderate($this->moderation($submission, $room, $booking));
-            $this->entityManager->flush();
-            $this->history->add($booking, BookingAction::Changed, $submission->user, $changes->toHtml());
-        }
-        $isManager = $submission->access->levelOn($room)->atLeast(AccessLevel::RoomManager);
-
-        return new BookingSaved(
-            $booking,
-            null === $existing ? BookingAction::Created : BookingAction::Changed,
-            $submission->user,
-            !$isManager || $submission->input->notifiesBeneficiary,
-        );
-    }
-
-    /** Dans une ressource modérée, tout ce que fait un simple utilisateur est à valider, même une modification. */
-    private function moderation(Submission $submission, Room $room, ?Booking $existing): ModerationState
-    {
-        return match (true) {
-            !$room->isModerated() => ModerationState::None,
-            !$submission->access->levelOn($room)->atLeast(AccessLevel::RoomManager) => ModerationState::Pending,
-            default => $existing?->moderation() ?? ModerationState::None,
-        };
     }
 }
