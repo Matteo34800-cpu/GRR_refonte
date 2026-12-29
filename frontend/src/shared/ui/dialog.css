@@ -9,6 +9,11 @@
   text-align: left;
 }
 
+.grr-dialog.is-wide {
+  width: min(800px, 95vw);
+  font-size: 1em;
+}
+
 .grr-dialog::backdrop {
   background: transparent;
 }

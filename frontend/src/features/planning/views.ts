@@ -14,3 +14,8 @@ export type PlanningView = keyof typeof views;
 export function isRoomView(view: PlanningView): boolean {
   return view === 'semaine' || view === 'mois';
 }
+
+/** Le mois en tableau est trop serré pour y déplacer une réservation à la souris. */
+export function canMoveIn(view: PlanningView): boolean {
+  return view !== 'mois2_all';
+}

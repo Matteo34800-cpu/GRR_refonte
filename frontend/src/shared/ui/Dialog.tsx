@@ -4,8 +4,17 @@ import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/i18n';
 import './dialog.css';
 
+interface DialogProps {
+  label: string;
+  onClose: () => void;
+  /** Boutons du bas ; sans eux, un simple bouton « Fermer ». */
+  footer?: ReactNode;
+  isWide?: boolean;
+  children: ReactNode;
+}
+
 /** Fenêtre par-dessus la page : se ferme avec son bouton, Échap ou un clic à l'extérieur. */
-export function Dialog({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ label, onClose, footer, isWide = false, children }: DialogProps) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -14,7 +23,7 @@ export function Dialog({ label, onClose, children }: { label: string; onClose: (
   return createPortal(
     <dialog
       ref={dialog}
-      className="grr-dialog"
+      className={`grr-dialog ${isWide ? 'is-wide' : ''}`}
       aria-label={label}
       onClose={onClose}
       onClick={(event) => {
@@ -27,9 +36,11 @@ export function Dialog({ label, onClose, children }: { label: string; onClose: (
     >
       <div className="grr-dialog-content">
         {children}
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          {t('fermer')}
-        </button>
+        {footer ?? (
+          <button type="button" className="btn btn-primary" onClick={onClose}>
+            {t('fermer')}
+          </button>
+        )}
       </div>
     </dialog>,
     document.body,

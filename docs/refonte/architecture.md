@@ -79,3 +79,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Fichiers joints, suppression | corbeille montrée à tous, sans confirmation ; retour au planning de la semaine | montrée à ceux qui peuvent supprimer, avec confirmation ; on reste sur la fiche |
 | Fichiers joints, même nom | un nom déjà présent sur le serveur était refusé | accepté |
 | Échange de réservations | Une réservation échangée vers une ressource modérée garde son état de modération | Elle est à valider, comme après une modification par un simple utilisateur |
+| Glisser-déposer | Dans le calendrier du mois, seuls le numéro du jour et le lien « + » reçoivent la réservation | Toute la case du jour la reçoit |
+| Échange par glisser-déposer | Un échange impossible est refusé par une alerte du navigateur | Le refus s'affiche dans la fenêtre de confirmation, qui montre aussi le type des réservations |

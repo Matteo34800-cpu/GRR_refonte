@@ -159,6 +159,12 @@ class Area
         return $this->closingMinutes;
     }
 
+    /** Durée du plus petit créneau réservable. Les créneaux intitulés sont enregistrés comme des minutes. */
+    public function bookingUnit(): int
+    {
+        return $this->usesPeriods() ? 60 : max(1, $this->slotSeconds);
+    }
+
     public function slotSeconds(): int
     {
         return $this->slotSeconds;

@@ -4,7 +4,9 @@ import type { CalendarDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import type { Slot, SlotColumn } from './api';
 import { BookingBlock, bookingClass } from './BookingBlock';
-import { ClosedIcon, NewBookingLink } from './cells';
+import { ClosedIcon, FreePlace, NewBookingLink } from './cells';
+import { useMovableBooking } from './moving/moving';
+import { StretchHandles } from './moving/StretchHandles';
 import type { PlanningView } from './views';
 
 export interface Column extends SlotColumn {
@@ -55,7 +57,7 @@ export function SlotTable({ className, caption, slots, usesPeriods, columns, ...
           <tr key={index}>
             <td className={index % 2 ? 'cell_hours' : 'cell_hours2'}>{slot.label}</td>
             {columns.map((column) => (
-              <SlotCell key={column.key} {...cell} column={column} slot={slot} index={index} />
+              <SlotCell key={column.key} {...cell} slots={slots} column={column} slot={slot} index={index} />
             ))}
           </tr>
         ))}
@@ -64,21 +66,19 @@ export function SlotTable({ className, caption, slots, usesPeriods, columns, ...
   );
 }
 
-interface CellProps extends Pick<Props, 'view' | 'returnRoom' | 'isPrinted'> {
+interface CellProps extends Pick<Props, 'view' | 'slots' | 'returnRoom' | 'isPrinted'> {
   column: Column;
   slot: Slot;
   index: number;
 }
 
-function SlotCell({ column, slot, index, view, returnRoom, isPrinted }: CellProps) {
+function SlotCell({ column, slots, slot, index, view, returnRoom, isPrinted }: CellProps) {
   const booking = column.bookings.find(({ firstSlot, slotCount }) => index >= firstSlot && index < firstSlot + slotCount);
   if (booking) {
     // Une réservation occupe plusieurs lignes : sa case n'est écrite que sur la première
     return (
       index === booking.firstSlot && (
-        <td rowSpan={booking.slotCount} className={`resadrag ${bookingClass(booking)}`}>
-          <BookingBlock booking={booking} date={column.date} page={view} />
-        </td>
+        <BookedCell booking={booking} date={column.date} slots={slots} view={view} />
       )
     );
   }
@@ -95,8 +95,20 @@ function SlotCell({ column, slot, index, view, returnRoom, isPrinted }: CellProp
     return <td className={className} />;
   }
   return (
-    <td className={`dragdrop ${className}`}>
+    <FreePlace place={{ room: column.room, date: column.date, slot }} className={className}>
       <NewBookingLink room={column.room} date={column.date} view={view} returnRoom={returnRoom} slot={slot} />
+    </FreePlace>
+  );
+}
+
+type BookedCellProps = Pick<Props, 'view' | 'slots'> & { booking: SlotColumn['bookings'][number]; date: CalendarDate };
+
+function BookedCell({ booking, date, slots, view }: BookedCellProps) {
+  const { className, ...events } = useMovableBooking(booking.id);
+  return (
+    <td {...events} rowSpan={booking.slotCount} className={`resadrag ${bookingClass(booking)} ${className}`}>
+      <BookingBlock booking={booking} date={date} page={view} />
+      <StretchHandles booking={booking} date={date} slots={slots} />
     </td>
   );
 }

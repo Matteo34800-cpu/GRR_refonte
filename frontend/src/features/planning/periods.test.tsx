@@ -11,6 +11,8 @@ const navigation: Navigation = {
   showsDateField: false,
   calendarCount: 1,
   printOpensNewWindow: false,
+  canMoveBookings: false,
+  canSwapBookings: false,
   weekStart: 1,
   displayedDays: [1, 2, 3, 4, 5],
   site: null,

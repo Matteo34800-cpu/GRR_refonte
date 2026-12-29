@@ -11,7 +11,6 @@ use App\Shared\Api\ApiProblem;
 /** Calcule le début et la fin d'une réservation à partir de la saisie : une date de fin, une durée, ou toute la journée. */
 final readonly class TimeRangeReader
 {
-    private const PERIOD_SECONDS = 60;
     private const DAY = 86400;
 
     public function __construct(private PeriodNames $periodNames)
@@ -65,7 +64,7 @@ final readonly class TimeRangeReader
     /** Une réservation occupe un nombre entier de créneaux, au moins un. */
     private function roundUp(\DateTimeImmutable $start, \DateTimeImmutable $end, Area $area): \DateTimeImmutable
     {
-        $slot = $area->usesPeriods() ? self::PERIOD_SECONDS : max(1, $area->slotSeconds());
+        $slot = $area->bookingUnit();
         $seconds = $end->getTimestamp() - $start->getTimestamp();
         $excess = $seconds % $slot;
 

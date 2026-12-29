@@ -26,6 +26,10 @@ export interface Navigation {
   showsDateField: boolean;
   calendarCount: number;
   printOpensNewWindow: boolean;
+  /** Déplacer et étirer les réservations à la souris. */
+  canMoveBookings: boolean;
+  /** Lâcher une réservation sur une autre pour les échanger. */
+  canSwapBookings: boolean;
   /** 0 pour dimanche. */
   weekStart: number;
   displayedDays: number[];

@@ -3,12 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { ApiError } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
-import { BbText } from '../../../shared/text/BbText';
 import { Icon } from '../../../shared/ui/Dropdown';
 import { PlanningColors } from '../../planning/PlanningColors';
-import { useBookingFormat } from '../format';
 import { usePlanningUrl } from '../usePlanningUrl';
-import { useExchange, useExchangeChoices, useExchangePreview, type ExchangeableBooking, type MovedBooking, type Place } from './api';
+import { useExchange, useExchangeChoices, useExchangePreview } from './api';
+import { BeforeAfter, Cells, Headings } from './tables';
 
 /** Échange de deux réservations : on choisit la seconde, puis on confirme. */
 export function ExchangePage() {
@@ -132,62 +131,6 @@ function Confirmation({ id, otherId, onLeave }: { id: number; otherId: number; o
           {t('OK')}
         </button>
       </Buttons>
-    </>
-  );
-}
-
-function BeforeAfter({ booking, isMain = false }: { booking: MovedBooking; isMain?: boolean }) {
-  const { t } = useI18n();
-  return (
-    <table className="table table-bordered exchange-preview">
-      <thead>
-        <tr>
-          <Headings />
-        </tr>
-      </thead>
-      <tbody>
-        <tr className={isMain ? 'info' : undefined}>
-          <Cells booking={booking} />
-        </tr>
-        <tr className="fw-bold">
-          <td>{t('swap_entry_apres')}</td>
-          <PlaceCells place={booking.after} usesPeriods={booking.usesPeriods} />
-          <td colSpan={2} />
-        </tr>
-      </tbody>
-    </table>
-  );
-}
-
-function Headings() {
-  const { t } = useI18n();
-  return ['description', 'date', 'fin_reservation', 'room', 'sum_by_creator', 'type'].map((key) => <th key={key}>{t(key)}</th>);
-}
-
-function Cells({ booking }: { booking: ExchangeableBooking }) {
-  return (
-    <>
-      <td>
-        {booking.title}
-        <br />
-        <i>
-          <BbText text={booking.description} />
-        </i>
-      </td>
-      <PlaceCells place={booking} usesPeriods={booking.usesPeriods} />
-      <td>{booking.beneficiary}</td>
-      <td className={`type${booking.color}`}>{booking.type}</td>
-    </>
-  );
-}
-
-function PlaceCells({ place, usesPeriods }: { place: Place; usesPeriods: boolean }) {
-  const format = useBookingFormat();
-  return (
-    <>
-      <td>{format.moment(place.start, usesPeriods)}</td>
-      <td>{format.moment(place.end, usesPeriods)}</td>
-      <td>{place.room}</td>
     </>
   );
 }

@@ -1,0 +1,68 @@
+/* Reprise des repères de l'ancienne version pendant un déplacement, un étirement ou un échange */
+.resa-deplacee { opacity: 0.5; }
+
+.resa-deplacement-cible,
+.resa-echange-cible {
+  outline: 3px solid #f0ad4e;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 999px rgba(240, 173, 78, 0.25);
+}
+
+.resa-echange-possible {
+  outline: 2px dashed rgba(240, 173, 78, 0.7);
+  outline-offset: -2px;
+}
+
+/* La couleur de la réservation masquerait la teinte du tableau qui l'entoure */
+table.resa-echange-cible td { box-shadow: inset 0 0 0 999px rgba(240, 173, 78, 0.25); }
+
+.resa-resize-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 8px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.resa-resize-handle.bord-start { top: 0; }
+.resa-resize-handle.bord-end { bottom: 0; }
+
+.resa-resize-handle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  margin-left: -12px;
+  border-top: 3px double rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.resa-resize-handle.bord-start::after { top: 2px; }
+.resa-resize-handle.bord-end::after { bottom: 2px; }
+td.resadrag:hover .resa-resize-handle::after { opacity: 1; }
+
+.resa-resize-preview {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  border: 2px dashed #337ab7;
+  background: rgba(51, 122, 183, 0.18);
+  pointer-events: none;
+}
+
+.resa-resize-preview span {
+  position: absolute;
+  right: 2px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #337ab7;
+  color: #fff;
+  font-size: 11px;
+}
+
+.resa-resize-preview.bord-start span { top: 2px; }
+.resa-resize-preview.bord-end span { bottom: 2px; }

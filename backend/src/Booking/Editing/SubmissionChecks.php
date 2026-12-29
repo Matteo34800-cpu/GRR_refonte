@@ -93,10 +93,8 @@ final readonly class SubmissionChecks
     {
         $isChanged = !$submission->isSeries() && null !== $submission->existingIn($room);
         $this->places->verifyDelays($occurrence, $room, $submission->access, $isChanged);
-        $confirmBefore = $submission->existingIn($room)?->confirmBefore() ?? $submission->input->confirmBefore?->getTimestamp();
-        if ($room->confirmationDays() > 0 && !$submission->input->isConfirmed && null !== $confirmBefore
-            && $confirmBefore >= $occurrence->start->setTime(0, 0)->getTimestamp()) {
-            throw new ApiProblem(422, 'error_date_confirm_reservation');
+        if (!$submission->input->isConfirmed) {
+            $this->places->verifyConfirmation($occurrence, $room, $submission->existingIn($room)?->confirmBefore() ?? $submission->input->confirmBefore?->getTimestamp());
         }
     }
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import type { CalendarDate } from '../../shared/date';
@@ -6,6 +7,8 @@ import { dayUrl } from './address';
 import type { ListedBooking, Slot } from './api';
 import { BookingBlock, bookingClass, CompactBookingBlock } from './BookingBlock';
 import { PlanningIcon } from './icons';
+import type { Place } from './moving/api';
+import { useFreePlace, useMovableBooking } from './moving/moving';
 import type { PlanningView } from './views';
 
 export function ClosedIcon() {
@@ -36,6 +39,16 @@ function slotParams({ hour, minute, period }: Slot): Record<string, string | num
   return period === null ? { hour: String(hour).padStart(2, '0'), minute: String(minute).padStart(2, '0') } : { period };
 }
 
+/** Case de tableau où une réservation peut être déplacée. */
+export function FreePlace({ place, className = '', children }: { place: Place; className?: string; children: ReactNode }) {
+  const { className: hoverClass, ...events } = useFreePlace(place);
+  return (
+    <td {...events} className={`dragdrop ${className} ${hoverClass}`}>
+      {children}
+    </td>
+  );
+}
+
 interface DayBookingsProps {
   bookings: (ListedBooking & { room?: string })[];
   /** Au-delà, des points de suspension. */
@@ -51,17 +64,24 @@ export function DayBookings({ bookings, max = Infinity, date, page, compact = fa
   return (
     <>
       {bookings.slice(0, max).map(({ room, ...booking }) => (
-        <table key={booking.id} className="resadrag pleine center table-bordered">
-          <tbody>
-            <tr>
-              <td className={bookingClass(booking)}>
-                <Block booking={booking} date={date} page={page} room={room} />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <BookingTable key={booking.id} booking={booking}>
+          <Block booking={booking} date={date} page={page} room={room} />
+        </BookingTable>
       ))}
       {bookings.length > max && <p>...</p>}
     </>
+  );
+}
+
+function BookingTable({ booking, children }: { booking: ListedBooking; children: ReactNode }) {
+  const { className, ...events } = useMovableBooking(booking.id);
+  return (
+    <table {...events} className={`resadrag pleine center table-bordered ${className}`}>
+      <tbody>
+        <tr>
+          <td className={bookingClass(booking)}>{children}</td>
+        </tr>
+      </tbody>
+    </table>
   );
 }
