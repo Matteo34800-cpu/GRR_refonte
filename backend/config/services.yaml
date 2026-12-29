@@ -82,6 +82,29 @@ services:
         arguments:
             $isEnabled: '%env(bool:RESTORATION_ENABLED)%'
 
+    App\ExternalLogin\Ldap\LdapGroups:
+        arguments:
+            $base: '%env(LDAP_GROUP_BASE)%'
+            $filter: '%env(LDAP_GROUP_FILTER)%'
+            $members: '%env(LDAP_GROUP_MEMBERS)%'
+            $memberName: '%env(LDAP_GROUP_MEMBER_NAME)%'
+
+    App\ExternalLogin\SingleSignOn\SingleSignOn:
+        arguments:
+            $loginVariable: '%env(SSO_LOGIN_VARIABLE)%'
+
+    App\ExternalLogin\SingleSignOn\CasServer:
+        arguments:
+            $checksCertificate: '%env(bool:CAS_CERTIFICATE_CHECKED)%'
+
+    App\ExternalLogin\SingleSignOn\Api\SingleSignOnController:
+        arguments:
+            $serviceUrl: '%env(CAS_SERVICE_URL)%'
+
+    App\Administration\AdminPages:
+        arguments:
+            $hidden: '%env(csv:HIDDEN_ADMIN_PAGES)%'
+
     App\Authentication\TwoFactor\TwoFactor:
         arguments:
             $isDisabled: '%env(bool:TWO_FACTOR_DISABLED)%'
@@ -92,9 +115,13 @@ services:
 when@test:
     services:
         App\Tests\Support\SentMails: ~
+        App\Tests\Support\HttpAnswers: { public: true }
         App\Tests\Support\GreetingModule:
             autowire: true
             autoconfigure: true
+        App\ExternalLogin\Ldap\LdapServer:
+            class: App\Tests\Support\FakeLdapServer
+            public: true
         Symfony\Component\Mailer\Transport\TransportInterface:
             alias: App\Tests\Support\SentMails
             public: true

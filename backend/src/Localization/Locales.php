@@ -27,6 +27,17 @@ final readonly class Locales
         return isset(self::NAMES[$locale]);
     }
 
+    /** Langue écrite autrement, comme « fr » ou « fr_FR ». */
+    public static function match(string $locale): ?string
+    {
+        $code = strtolower(str_replace('_', '-', $locale));
+        if (self::exists($code)) {
+            return $code;
+        }
+
+        return self::exists("$code-$code") ? "$code-$code" : ['en' => 'en-gb', 'da' => 'da-dk', 'el' => 'el-gr', 'sv' => 'sv-se'][substr($code, 0, 2)] ?? null;
+    }
+
     /** @return non-empty-list<string> */
     public static function codes(): array
     {

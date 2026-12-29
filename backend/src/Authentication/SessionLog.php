@@ -137,6 +137,11 @@ final readonly class SessionLog
         ], $rows);
     }
 
+    public function closeSession(string $sessionId): void
+    {
+        $this->connection->executeStatement("UPDATE {$this->table} SET AUTOCLOSE = '0', END = NOW() - INTERVAL 1 SECOND WHERE SESSION_ID = ? AND END >= NOW()", [$sessionId]);
+    }
+
     /** Déconnecte une personne partout : sa prochaine action la ramènera à la page de connexion. */
     public function closeAllOf(string $login): void
     {
