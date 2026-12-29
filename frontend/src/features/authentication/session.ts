@@ -17,7 +17,7 @@ export interface CurrentUser {
 
 export interface Session {
   user: CurrentUser | null;
-  permissions: { administrate: boolean; search: boolean; requestBooking: boolean; myConnections: boolean; myBookings: boolean };
+  permissions: { administrate: boolean; search: boolean; requestBooking: boolean; twoFactor: boolean; myConnections: boolean; myBookings: boolean };
   /** Liens ajoutés au bandeau par l'administrateur. */
   headerLinks: CustomLink[];
   hasAnnouncement: boolean;
@@ -39,8 +39,23 @@ export function useCurrentUser(): CurrentUser | null {
   return useSession().user;
 }
 
-export async function signIn(login: string, password: string): Promise<void> {
-  await api.post('/login', { login, password });
+/** Vérifie le mot de passe et renvoie l'adresse à ouvrir ensuite : la page demandée, ou la saisie du code reçu par mail. */
+export async function signIn(login: string, password: string, returnUrl: string | null): Promise<string> {
+  const { needsCode } = await api.post<{ needsCode?: boolean }>('/login', { login, password });
+  if (needsCode) {
+    return `/doubleauth${returnUrl ? `?url=${encodeURIComponent(returnUrl)}` : ''}`;
+  }
+  forgetPreviousSession();
+  return safeReturnPath(returnUrl);
+}
+
+/** Termine une connexion en deux étapes. */
+export async function signInWithCode(code: string, trustDevice: boolean): Promise<void> {
+  await api.post('/login/code', { code, trustDevice });
+  forgetPreviousSession();
+}
+
+function forgetPreviousSession(): void {
   showAnnouncementAgain();
   forgetChosenLocale();
 }

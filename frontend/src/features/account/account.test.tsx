@@ -85,3 +85,20 @@ it('liste les réservations à venir, puis toutes', async () => {
   expect(within((await screen.findByText('Annulée')).closest('tr')!).getByLabelText('Supprimée')).toBeVisible();
   expect(screen.getByText('2 entries_found')).toBeVisible();
 });
+
+it('active la double authentification avec un code', async () => {
+  const state = { isActive: false, isMandatory: false, isChosen: false, canReceiveCode: true, email: 'al***@example.test', codeLength: 6, validityMinutes: 15, trustDays: 30, devices: [] };
+  const page = renderApp('/account?pc=doubleauth', {
+    'GET /api/me': signedIn({}, { twoFactor: true }),
+    'GET /api/account/two-factor': { body: state },
+    'POST /api/account/two-factor/code': { body: null },
+    'POST /api/account/two-factor': { body: null },
+  });
+
+  await userEvent.click(await screen.findByRole('button', { name: 'double_auth_utiliser double_auth_methode_mail' }));
+  await userEvent.type(await screen.findByLabelText('double_auth_code'), '123456');
+  await userEvent.click(screen.getByRole('button', { name: 'double_auth_valider' }));
+
+  expect(await screen.findByText('message_records')).toBeVisible();
+  expect(sent(page, 'POST')).toContainEqual(['/api/account/two-factor', { code: '123456' }]);
+});

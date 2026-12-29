@@ -25,6 +25,10 @@ services:
         arguments:
             $directory: '%env(resolve:ROOM_PICTURES_DIR)%'
 
+    App\Authentication\TwoFactor\TwoFactor:
+        arguments:
+            $isDisabled: '%env(bool:TWO_FACTOR_DISABLED)%'
+
     Symfony\Component\Mailer\Transport\TransportInterface: '@App\Mail\ConfiguredTransport'
     Symfony\Component\Translation\TranslatorBagInterface: '@translator'
 

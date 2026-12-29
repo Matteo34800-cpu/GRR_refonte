@@ -117,10 +117,10 @@ final class UserAccessTest extends DatabaseTestCase
     {
         $this->setting('allow_search_level', '2');
         $this->setting('mail_etat_destinataire', '1');
-        self::assertSame(['administrate' => false, 'search' => false, 'myConnections' => false, 'myBookings' => false, 'requestBooking' => true], $this->getJson('/api/me')['permissions']);
+        self::assertSame(['administrate' => false, 'search' => false, 'twoFactor' => false, 'myConnections' => false, 'myBookings' => false, 'requestBooking' => true], $this->getJson('/api/me')['permissions']);
 
         $me = $this->login('ALICE');
-        self::assertSame(['administrate' => false, 'search' => true, 'myConnections' => false, 'myBookings' => false, 'requestBooking' => false], $me['permissions']);
+        self::assertSame(['administrate' => false, 'search' => true, 'twoFactor' => false, 'myConnections' => false, 'myBookings' => false, 'requestBooking' => false], $me['permissions']);
         self::assertNull($me['connectedUsers']);
     }
 

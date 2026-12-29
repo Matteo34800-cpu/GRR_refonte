@@ -110,3 +110,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Mes réservations : couleurs | Les demandes à modérer restent vertes, à cause d'une mauvaise colonne | Orange, comme prévu |
 | Mes réservations : description | Balises de mise en forme affichées telles quelles | Mise en forme appliquée |
 | Mot de passe trop faible | Renvoi vers le changement de mot de passe, contournable selon les pages | Toute l'API est fermée tant qu'il n'est pas changé |
+| Double authentification : méthodes ajoutées par des modules | Points d'accroche PHP | Code par mail seulement, en attendant le portage des modules |
+| Double authentification : secours | `$gc_double_auth_desactive` dans configperso.inc.php | `TWO_FACTOR_DISABLED=1` dans `.env.local` |

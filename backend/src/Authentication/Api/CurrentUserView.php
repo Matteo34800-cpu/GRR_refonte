@@ -9,6 +9,8 @@ use App\Access\UserAccessLoader;
 use App\Account\AccountRequests;
 use App\Account\AccountRights;
 use App\Authentication\SessionLog;
+use App\Authentication\TwoFactor\TwoFactor;
+use App\Authentication\TwoFactor\TwoFactorMode;
 use App\Booking\Moderation;
 use App\BookingRequest\BookingRequests;
 use App\BookingRequest\RequestForm;
@@ -30,6 +32,7 @@ final readonly class CurrentUserView
         private ContentPages $pages,
         private AccountRequests $accountRequests,
         private AccountRights $accountRights,
+        private TwoFactor $twoFactor,
     ) {
     }
 
@@ -52,6 +55,7 @@ final readonly class CurrentUserView
             'permissions' => [
                 'administrate' => $access->canAdministrate(),
                 'search' => $level->atLeast($this->settings->int('allow_search_level')),
+                'twoFactor' => null !== $user && TwoFactorMode::Off !== $this->twoFactor->mode(),
                 'myConnections' => null !== $user && $this->settings->bool('allow_my_connections'),
                 'myBookings' => null !== $user && $this->settings->bool('allow_my_reservations'),
                 'requestBooking' => $this->requestForm->isOfferedTo($user, $level),

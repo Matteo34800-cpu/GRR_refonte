@@ -75,3 +75,9 @@ export function dayName(dayOfWeek: number, locale: string, width: 'weekday' | 's
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** « 2026-12-29 14:05 » devient « 29/12/2026 14:05 ». */
+export function formatDateTime(dateTime: string): string {
+  const [date = '', time = ''] = dateTime.split(' ');
+  return `${date.split('-').reverse().join('/')} ${time}`;
+}
