@@ -14,6 +14,8 @@ docker compose up
 
 Puis ouvrir http://localhost:5173 et se connecter avec `ADMINISTRATEUR` / `Demo-1234`. La base contient des données de démonstration.
 
+Swagger UI, pour lire et essayer l'API : http://localhost:5173/api/docs. L'API v1 s'active dans Système > Application interne. L'API interne, pour un administrateur connecté, est à http://localhost:5173/api/docs/internal.
+
 ## Mettre en ligne
 
 Il faut PHP 8.3 ou plus récent et une base MySQL ou MariaDB. Les étapes sont dans [docs/mise-en-ligne.md](docs/mise-en-ligne.md).
