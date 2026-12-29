@@ -1,0 +1,57 @@
+# Inventaire des fonctionnalités
+
+Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. Une case est cochée quand la fonctionnalité est portée et testée.
+
+## Accès
+- [ ] Connexion par compte local, blocage après échecs, restrictions d'IP et d'horaires
+- [ ] Déconnexion et expiration de session
+- [ ] Double authentification
+- [ ] Changement de mot de passe obligatoire
+- [ ] Réinitialisation du mot de passe
+- [ ] Demande de création de compte
+- [ ] LDAP, IMAP, SSO (CAS, LemonLDAP, HTTP)
+
+## Plannings
+- [ ] Jour
+- [ ] Semaine (une ressource, toutes)
+- [ ] Mois (une ressource, toutes, vue compacte)
+- [ ] Année (une ressource, toutes)
+- [ ] Version imprimable
+- [ ] Glisser-déposer et étirement
+
+## Réservations
+- [ ] Fiche d'une réservation
+- [ ] Création, modification, suppression
+- [ ] Périodicité
+- [ ] Champs additionnels
+- [ ] Modération
+- [ ] Échange de réservations
+- [ ] Participants
+- [ ] Pièces jointes
+- [ ] Emprunt, clés, courrier
+- [ ] Historique
+- [ ] PDF
+- [ ] Formulaire de demande de réservation
+
+## Consultation
+- [ ] Recherche, rapports et statistiques
+- [ ] Fiche et droits d'une ressource ou d'un domaine
+- [ ] Pages de contenu et contact
+
+## Compte
+- [ ] Mon compte, mes réservations, mes connexions
+
+## Administration
+- [ ] Configuration générale, page de connexion, réservations, comptes, couleurs
+- [ ] Sites, domaines, ressources, types, champs additionnels
+- [ ] Utilisateurs, groupes, droits, demandes de compte
+- [ ] Calendriers (hors réservation, fériés, vacances, jours cycle)
+- [ ] Mails et modèles de mails
+- [ ] Modules et points d'accroche
+- [ ] Journaux, sauvegarde, import, nettoyage
+
+## Technique
+- [ ] API v1 par jetons
+- [ ] Installation et mise à jour
+- [ ] Application installable (PWA)
+- [ ] Notifications par mail
