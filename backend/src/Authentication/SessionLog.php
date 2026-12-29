@@ -33,8 +33,9 @@ final readonly class SessionLog
         // Une session n'a pas d'identifiant avant d'être démarrée
         $session->start();
         $start = $this->connection->fetchOne('SELECT NOW()');
+        // Deux connexions dans la même seconde, sur un double clic, ne font qu'une ligne
         $this->connection->executeStatement(
-            "INSERT INTO {$this->table} (LOGIN, START, SESSION_ID, REMOTE_ADDR, USER_AGENT, REFERER, AUTOCLOSE, END)
+            "REPLACE INTO {$this->table} (LOGIN, START, SESSION_ID, REMOTE_ADDR, USER_AGENT, REFERER, AUTOCLOSE, END)
                 VALUES (?, ?, ?, ?, ?, ?, '1', CAST(? AS DATETIME) + INTERVAL ? MINUTE)",
             [
                 $user->getUserIdentifier(), $start, $session->getId(), (string) $request->getClientIp(),
@@ -78,6 +79,29 @@ final readonly class SessionLog
         $count = $this->connection->fetchOne("SELECT COUNT(*) FROM {$this->table} WHERE END > NOW()");
 
         return is_numeric($count) ? (int) $count : 0;
+    }
+
+    /**
+     * Sessions d'une personne, la plus récente d'abord. Leur état : « open », « closed » par une déconnexion, ou « expired ».
+     *
+     * @return list<array{start: string, end: string, ip: string, userAgent: string, referer: string, state: string}>
+     */
+    public function sessionsOf(User $user): array
+    {
+        /** @var list<array<string, string>> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            "SELECT START, END, REMOTE_ADDR, USER_AGENT, REFERER, AUTOCLOSE, END > NOW() AS IS_OPEN FROM {$this->table} WHERE LOGIN = ? ORDER BY START DESC",
+            [$user->getUserIdentifier()],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'start' => $row['START'],
+            'end' => $row['END'],
+            'ip' => $row['REMOTE_ADDR'],
+            'userAgent' => StoredText::decode($row['USER_AGENT']),
+            'referer' => StoredText::decode($row['REFERER']),
+            'state' => $row['IS_OPEN'] ? 'open' : ($row['AUTOCLOSE'] ? 'expired' : 'closed'),
+        ], $rows);
     }
 
     private function maxIdleMinutes(): int

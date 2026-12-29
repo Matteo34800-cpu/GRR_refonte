@@ -7,6 +7,7 @@ namespace App\Authentication\Api;
 use App\Access\AccessLevel;
 use App\Access\UserAccessLoader;
 use App\Account\AccountRequests;
+use App\Account\AccountRights;
 use App\Authentication\SessionLog;
 use App\Booking\Moderation;
 use App\BookingRequest\BookingRequests;
@@ -28,6 +29,7 @@ final readonly class CurrentUserView
         private BookingRequests $requests,
         private ContentPages $pages,
         private AccountRequests $accountRequests,
+        private AccountRights $accountRights,
     ) {
     }
 
@@ -43,12 +45,15 @@ final readonly class CurrentUserView
                 'firstName' => $user->firstName(),
                 'lastName' => $user->lastName(),
                 'mustChangePassword' => $user->mustChangePassword(),
+                'mustCompleteName' => $this->accountRights->mustCompleteName($user),
                 'theme' => $user->theme() ?: null,
                 'locale' => $user->locale() ?: null,
             ] : null,
             'permissions' => [
                 'administrate' => $access->canAdministrate(),
                 'search' => $level->atLeast($this->settings->int('allow_search_level')),
+                'myConnections' => null !== $user && $this->settings->bool('allow_my_connections'),
+                'myBookings' => null !== $user && $this->settings->bool('allow_my_reservations'),
                 'requestBooking' => $this->requestForm->isOfferedTo($user, $level),
             ],
             'headerLinks' => $this->pages->links(LinkPlace::Header, $level),

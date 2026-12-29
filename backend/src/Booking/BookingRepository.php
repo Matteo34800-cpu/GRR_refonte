@@ -54,6 +54,22 @@ class BookingRepository extends ServiceEntityRepository
         return $bookings;
     }
 
+    /** @return list<Booking> réservations d'une personne finies après ce moment, y compris supprimées */
+    public function ofBeneficiary(User $user, int $since): array
+    {
+        /** @var list<Booking> $bookings */
+        $bookings = $this->createQueryBuilder('booking')
+            ->select('booking', 'room', 'area')
+            ->join('booking.room', 'room')->join('room.area', 'area')
+            ->where('booking.beneficiary = :login AND booking.end >= :since')
+            ->orderBy('booking.start')->addOrderBy('booking.id')
+            ->setParameter('login', $user->getUserIdentifier())
+            ->setParameter('since', $since)
+            ->getQuery()->getResult();
+
+        return $bookings;
+    }
+
     /** @return list<Booking> les plus proches d'abord */
     public function awaitingModeration(): array
     {

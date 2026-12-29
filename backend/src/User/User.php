@@ -13,6 +13,9 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Table(name: 'utilisateurs')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    private const NAME_LENGTH = 30;
+    private const PHONE_LENGTH = 20;
+
     #[ORM\Id]
     #[ORM\Column(length: 190)]
     private string $login;
@@ -31,6 +34,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 100)]
     private string $email = '';
+
+    #[ORM\Column(name: 'telephone_mobile', length: 20)]
+    private string $mobilePhone = '';
+
+    #[ORM\Column(name: 'telephone_fixe', length: 20)]
+    private string $landlinePhone = '';
 
     #[ORM\Column(name: 'statut', length: 30)]
     private string $status = '';
@@ -97,6 +106,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function email(): string
     {
         return $this->email;
+    }
+
+    public function mobilePhone(): string
+    {
+        return StoredText::decode($this->mobilePhone);
+    }
+
+    public function landlinePhone(): string
+    {
+        return StoredText::decode($this->landlinePhone);
+    }
+
+    public function rename(string $lastName, string $firstName): void
+    {
+        $this->lastName = StoredText::encode($lastName, self::NAME_LENGTH);
+        $this->firstName = StoredText::encode($firstName, self::NAME_LENGTH);
+    }
+
+    public function changeEmail(string $email): void
+    {
+        $this->email = $email;
+    }
+
+    public function changePhones(string $mobilePhone, string $landlinePhone): void
+    {
+        $this->mobilePhone = StoredText::encode($mobilePhone, self::PHONE_LENGTH);
+        $this->landlinePhone = StoredText::encode($landlinePhone, self::PHONE_LENGTH);
     }
 
     /** Un statut inconnu donne les droits les plus faibles. */
@@ -177,6 +213,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function twoFactorMethod(): string
     {
         return $this->twoFactorMethod;
+    }
+
+    public function preferences(): Preferences
+    {
+        return new Preferences($this->listType, $this->defaultSite, $this->defaultArea, $this->defaultRoom, $this->theme, $this->locale());
+    }
+
+    public function prefer(Preferences $preferences): void
+    {
+        $this->listType = $preferences->listType;
+        $this->defaultSite = $preferences->site;
+        $this->defaultArea = $preferences->area;
+        $this->defaultRoom = $preferences->room;
+        $this->theme = $preferences->theme;
+        $this->locale = $preferences->locale;
     }
 
     public function defaultSite(): int
