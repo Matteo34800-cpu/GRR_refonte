@@ -1,0 +1,60 @@
+# Environnement de développement : docker compose up
+#   http://localhost:5173  nouvelle version
+#   http://localhost:8100  ancienne version, sur la même base (docker compose --profile legacy up)
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: grr
+      MARIADB_USER: grr
+      MARIADB_PASSWORD: grr
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - db:/var/lib/mysql
+      - ./docker/test-database.sql:/docker-entrypoint-initdb.d/test-database.sql:ro
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 3s
+      retries: 40
+
+  backend:
+    build: { context: docker, dockerfile: php.Dockerfile }
+    working_dir: /app/backend
+    environment: &database
+      DATABASE_URL: mysql://grr:grr@db:3306/grr?serverVersion=10.11.2-MariaDB&charset=utf8mb4
+    volumes:
+      - .:/app
+      - backend_vendor:/app/backend/vendor
+      - backend_var:/app/backend/var
+    command: sh -c "composer install --no-interaction && php bin/console app:demo:install && php -S 0.0.0.0:8000 -t public public/index.php"
+    ports: ['8000:8000']
+    depends_on:
+      db: { condition: service_healthy }
+
+  frontend:
+    image: node:22
+    working_dir: /app/frontend
+    environment:
+      API_URL: http://backend:8000
+    volumes:
+      - .:/app
+      - frontend_modules:/app/frontend/node_modules
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports: ['5173:5173']
+
+  legacy:
+    profiles: [legacy]
+    build: { context: docker, dockerfile: php.Dockerfile }
+    working_dir: /app
+    volumes:
+      - .:/app
+      - ./docker/legacy-connect.php:/app/personnalisation/connect.inc.php:ro
+    command: php -S 0.0.0.0:8100 -t /app docker/legacy-router.php
+    ports: ['8100:8100']
+    depends_on: [backend]
+
+volumes:
+  db:
+  backend_vendor:
+  backend_var:
+  frontend_modules:
