@@ -12,6 +12,7 @@ use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Booking\CustomField;
 use App\Booking\RepetitionCalendar;
+use App\Calendar\BookingPeriod;
 use App\Planning\BookingPresenter;
 use App\Resource\Area;
 use App\Resource\AreaRepository;
@@ -38,6 +39,7 @@ final readonly class EditingForm
         private BookingPresenter $planningPresenter,
         private BookingRules $rules,
         private RepetitionCalendar $repetitions,
+        private BookingPeriod $period,
         private EntityManagerInterface $entityManager,
         private Settings $settings,
     ) {
@@ -53,14 +55,12 @@ final readonly class EditingForm
     {
         $areas = $this->offeredAreas($room, $mode, $access);
         $canChooseBeneficiary = \in_array(true, array_column(array_merge(...array_column($areas, 'rooms')), 'canChooseBeneficiary'), true);
-        $day = fn (string $setting): string => (new \DateTimeImmutable('@'.$this->settings->int($setting)))->setTimezone($this->settings->timezone())->format('Y-m-d');
 
         return [
             'mode' => $mode->value,
             'id' => FormMode::Copy !== $mode ? $booking?->id() : null,
             'creator' => FormMode::Copy !== $mode && null !== $booking ? $this->creator($booking, $access) : null,
-            'firstDay' => $day('begin_bookings'),
-            'lastDay' => $day('end_bookings'),
+            ...$this->period->toArray(),
             'roomListSize' => $this->settings->int('longueur_liste_ressources_max', 20),
             'isCentered' => $this->settings->bool('form_layout_centered'),
             'asksMail' => $this->settings->bool('show_courrier'),

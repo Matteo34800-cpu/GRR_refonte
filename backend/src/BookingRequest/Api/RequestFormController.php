@@ -11,6 +11,7 @@ use App\BookingRequest\BookingRequest;
 use App\BookingRequest\BookingRequests;
 use App\BookingRequest\Requester;
 use App\BookingRequest\RequestForm;
+use App\Calendar\BookingPeriod;
 use App\Content\ContentPages;
 use App\Localization\Locales;
 use App\Resource\Area;
@@ -43,19 +44,17 @@ final readonly class RequestFormController
     }
 
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] ?User $user, AreaRepository $areas, ContentPages $pages, ClockInterface $clock): JsonResponse
+    public function show(#[CurrentUser] ?User $user, AreaRepository $areas, ContentPages $pages, ClockInterface $clock, BookingPeriod $period): JsonResponse
     {
         $this->denyUnlessOpen($user);
         $access = $this->accessLoader->load($user);
-        $day = fn (int $time): string => $clock->now()->setTimezone($this->settings->timezone())->setTimestamp($time)->format('Y-m-d');
         $visible = array_filter($areas->findBy([], ['name' => 'ASC']), $access->canSeeArea(...));
 
         return new JsonResponse([
             'introductionHtml' => $pages->find('contactresa')['html'] ?? '',
             'needsCaptcha' => $this->form->needsCaptcha(),
-            'today' => $day($clock->now()->getTimestamp()),
-            'firstDay' => $day($this->settings->int('begin_bookings')),
-            'lastDay' => $day($this->settings->int('end_bookings')),
+            'today' => $clock->now()->setTimezone($this->settings->timezone())->format('Y-m-d'),
+            ...$period->toArray(),
             'requester' => null === $user ? null : ['lastName' => $user->lastName(), 'firstName' => $user->firstName(), 'email' => $user->email()],
             'areas' => array_values(array_map(fn (Area $area): array => [
                 'id' => $area->id(),

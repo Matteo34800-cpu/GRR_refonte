@@ -39,7 +39,7 @@ final readonly class BookingMailListener
     #[AsEventListener]
     public function onDeleted(BookingsDeleted $event): void
     {
-        if (DeletionCause::Replaced === $event->cause) {
+        if (\in_array($event->cause, [DeletionCause::Replaced, DeletionCause::DayClosed], true)) {
             return;
         }
         $kind = DeletionCause::NotConfirmed === $event->cause ? NotificationKind::Expired : NotificationKind::Deleted;
