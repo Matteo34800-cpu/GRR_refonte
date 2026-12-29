@@ -38,6 +38,16 @@ test('affiche la raison du refus', async () => {
   expect(openPage).not.toHaveBeenCalled();
 });
 
+test('se connecte en un clic avec le compte de démo', async () => {
+  const { fetchMock } = renderApp('/login?url=%2Fjour', { 'POST /api/login': { body: { user: alice } } });
+
+  await userEvent.click(await screen.findByRole('button', { name: /Compte de démo/ }));
+
+  await waitFor(() => expect(openPage).toHaveBeenCalledWith('/jour'));
+  const sent = fetchMock.mock.calls.find(([url]) => url === '/api/login')?.[1]?.body;
+  expect(JSON.parse(String(sent))).toMatchObject({ login: 'ALICE' });
+});
+
 test.each([
   [null, '/'],
   ['/jour?area=1', '/jour?area=1'],
