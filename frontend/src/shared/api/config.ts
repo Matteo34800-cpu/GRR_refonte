@@ -9,9 +9,15 @@ export interface AppConfig {
   headerMessageHtml: string;
   logo: string | null;
   theme: string;
+  loginImage: string | null;
+  loginTemplate: 1 | 2;
   loginShowsLogo: boolean;
   loginShowsCompany: boolean;
   loginDisabled: boolean;
+  passwordResetEnabled: boolean;
+  accountRequestsEnabled: boolean;
+  bookingRequestsEnabled: boolean;
+  administratorContactUrl: string | null;
   authenticationRequired: boolean;
   defaultLocale: string;
   locales: { code: string; name: string }[];

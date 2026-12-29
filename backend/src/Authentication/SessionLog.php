@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Authentication;
+
+use App\Settings\Settings;
+use App\Shared\Database\Tables;
+use App\Shared\Text\StoredText;
+use App\User\User;
+use Doctrine\DBAL\Connection;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Journal des connexions (table « log »). Il fait aussi foi pour l'expiration : une session est ouverte tant que sa fin
+ * n'est pas passée, et chaque requête repousse cette fin.
+ */
+final readonly class SessionLog
+{
+    private const START_KEY = 'session_log_start';
+    private const RETENTION_DAYS = 365;
+
+    private string $table;
+
+    public function __construct(private Connection $connection, private Settings $settings, Tables $tables)
+    {
+        $this->table = $tables->name('log');
+    }
+
+    public function open(User $user, Request $request): void
+    {
+        $session = $request->getSession();
+        // Une session n'a pas d'identifiant avant d'être démarrée
+        $session->start();
+        $start = $this->connection->fetchOne('SELECT NOW()');
+        $this->connection->executeStatement(
+            "INSERT INTO {$this->table} (LOGIN, START, SESSION_ID, REMOTE_ADDR, USER_AGENT, REFERER, AUTOCLOSE, END)
+                VALUES (?, ?, ?, ?, ?, ?, '1', CAST(? AS DATETIME) + INTERVAL ? MINUTE)",
+            [
+                $user->getUserIdentifier(), $start, $session->getId(), (string) $request->getClientIp(),
+                $this->header($request, 'User-Agent'), $this->header($request, 'Referer'), $start, $this->maxIdleMinutes(),
+            ],
+        );
+        $session->set(self::START_KEY, $start);
+        if ($user->isAdministrator()) {
+            $this->connection->executeStatement("DELETE FROM {$this->table} WHERE START < NOW() - INTERVAL ? DAY", [self::RETENTION_DAYS]);
+        }
+    }
+
+    /** Repousse la fin de la session. Renvoie false si elle a déjà expiré. */
+    public function extend(Request $request): bool
+    {
+        $session = $request->getSession();
+        $key = [$session->getId(), $session->get(self::START_KEY)];
+        $isOpen = $this->connection->fetchOne("SELECT 1 FROM {$this->table} WHERE SESSION_ID = ? AND START = ? AND END >= NOW()", $key);
+        if (!$isOpen) {
+            return false;
+        }
+        $this->connection->executeStatement(
+            "UPDATE {$this->table} SET END = NOW() + INTERVAL ? MINUTE WHERE SESSION_ID = ? AND START = ?",
+            [$this->maxIdleMinutes(), ...$key],
+        );
+
+        return true;
+    }
+
+    public function close(Request $request): void
+    {
+        $session = $request->getSession();
+        $this->connection->executeStatement(
+            "UPDATE {$this->table} SET AUTOCLOSE = '0', END = NOW() WHERE SESSION_ID = ? AND START = ?",
+            [$session->getId(), $session->get(self::START_KEY)],
+        );
+    }
+
+    private function maxIdleMinutes(): int
+    {
+        $minutes = $this->settings->int('sessionMaxLength');
+
+        return $minutes < 1 ? 30 : $minutes;
+    }
+
+    private function header(Request $request, string $name): string
+    {
+        return mb_strcut(StoredText::encode((string) $request->headers->get($name)), 0, 200);
+    }
+}

@@ -1,8 +1,9 @@
-/** Erreur renvoyée par l'API, avec son code HTTP et le message à afficher. */
+/** Erreur renvoyée par l'API. Le message est une clé de traduction, avec ses paramètres, ou un texte. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly params: Record<string, string | number> = {},
   ) {
     super(message);
   }
@@ -19,8 +20,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const message = (payload as { error?: string } | null)?.error;
-    throw new ApiError(response.status, message ?? `Erreur ${response.status}`);
+    const { error, params } = (payload ?? {}) as { error?: string; params?: Record<string, string | number> };
+    throw new ApiError(response.status, error ?? `Erreur ${response.status}`, params);
   }
   return payload as T;
 }

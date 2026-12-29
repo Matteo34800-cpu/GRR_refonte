@@ -1,0 +1,28 @@
+/* Reprise des règles écrites dans templates/reservation/login2.twig */
+html:has(.illustrated-login),
+html:has(.illustrated-login) body,
+html:has(.illustrated-login) #root {
+  height: 100% !important;
+}
+
+.illustrated-login {
+  display: table;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.illustrated-login > .row {
+  height: 100%;
+  display: table-row;
+}
+
+.illustrated-login > .row > div {
+  height: 100%;
+}
+
+.illustrated-login footer {
+  position: absolute;
+  bottom: 0;
+}

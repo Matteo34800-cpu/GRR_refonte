@@ -1,0 +1,181 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\User;
+
+use App\Shared\Text\StoredText;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: 'utilisateurs')]
+class User implements UserInterface, PasswordAuthenticatedUserInterface
+{
+    #[ORM\Id]
+    #[ORM\Column(length: 190)]
+    private string $login;
+
+    #[ORM\Column(name: 'nom', length: 30)]
+    private string $lastName = '';
+
+    #[ORM\Column(name: 'prenom', length: 30)]
+    private string $firstName = '';
+
+    #[ORM\Column(length: 200)]
+    private string $password = '';
+
+    #[ORM\Column(name: 'changepwd')]
+    private bool $mustChangePassword = false;
+
+    #[ORM\Column(name: 'statut', length: 30)]
+    private string $status = '';
+
+    #[ORM\Column(name: 'etat', length: 20)]
+    private string $state = '';
+
+    #[ORM\Column(length: 10)]
+    private string $source = 'local';
+
+    #[ORM\Column(name: 'double_auth', length: 50)]
+    private string $twoFactorMethod = '';
+
+    #[ORM\Column(name: 'default_site')]
+    private int $defaultSite = 0;
+
+    #[ORM\Column(name: 'default_area')]
+    private int $defaultArea = 0;
+
+    #[ORM\Column(name: 'default_room')]
+    private int $defaultRoom = 0;
+
+    #[ORM\Column(name: 'default_style', length: 50)]
+    private string $theme = '';
+
+    #[ORM\Column(name: 'default_list_type', length: 50)]
+    private string $listType = '';
+
+    #[ORM\Column(name: 'default_language', length: 8)]
+    private string $locale = '';
+
+    public function __construct(string $login)
+    {
+        $this->login = $login;
+    }
+
+    /** L'ancienne version compare et enregistre partout les identifiants en majuscules. */
+    public function getUserIdentifier(): string
+    {
+        return strtoupper($this->login) ?: throw new \LogicException('Compte sans identifiant.');
+    }
+
+    public function firstName(): string
+    {
+        return StoredText::decode($this->firstName);
+    }
+
+    public function lastName(): string
+    {
+        return StoredText::decode($this->lastName);
+    }
+
+    /** Un statut inconnu donne les droits les plus faibles. */
+    public function status(): UserStatus
+    {
+        return UserStatus::tryFrom($this->status) ?? UserStatus::Visitor;
+    }
+
+    public function isAdministrator(): bool
+    {
+        return UserStatus::Administrator === $this->status();
+    }
+
+    public function getRoles(): array
+    {
+        return $this->status()->roles();
+    }
+
+    public function getPassword(): string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $hash): void
+    {
+        $this->password = $hash;
+    }
+
+    #[\Deprecated]
+    public function eraseCredentials(): void
+    {
+    }
+
+    public function isActive(): bool
+    {
+        return 'inactif' !== $this->state;
+    }
+
+    public function isLocal(): bool
+    {
+        return 'local' === $this->source;
+    }
+
+    public function mustChangePassword(): bool
+    {
+        return $this->mustChangePassword;
+    }
+
+    public function requirePasswordChange(): void
+    {
+        $this->mustChangePassword = true;
+    }
+
+    public function twoFactorMethod(): string
+    {
+        return $this->twoFactorMethod;
+    }
+
+    public function defaultSite(): int
+    {
+        return $this->defaultSite;
+    }
+
+    public function defaultArea(): int
+    {
+        return $this->defaultArea;
+    }
+
+    public function defaultRoom(): int
+    {
+        return $this->defaultRoom;
+    }
+
+    public function theme(): string
+    {
+        return $this->theme;
+    }
+
+    public function listType(): string
+    {
+        return $this->listType;
+    }
+
+    public function locale(): string
+    {
+        return trim($this->locale);
+    }
+
+    /**
+     * La session ne contient qu'une empreinte du mot de passe : elle suffit à détecter son changement.
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+
+        return $data;
+    }
+}

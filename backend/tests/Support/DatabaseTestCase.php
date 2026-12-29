@@ -6,6 +6,7 @@ namespace App\Tests\Support;
 
 use App\Demo\InstallationScript;
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -49,6 +50,29 @@ abstract class DatabaseTestCase extends WebTestCase
     protected function setting(string $name, string $value): void
     {
         $this->connection->executeStatement('REPLACE INTO grr_setting (NAME, VALUE) VALUES (?, ?)', [$name, $value]);
+    }
+
+    /** @param array<string, scalar> $values */
+    protected function createUser(string $login, array $values = []): void
+    {
+        $this->connection->insert('grr_utilisateurs', [
+            'login' => $login, 'prenom' => 'Alice', 'nom' => 'O&#039;Neil', 'statut' => 'utilisateur', 'etat' => 'actif',
+            'password' => password_hash('secret', \PASSWORD_BCRYPT, ['cost' => 4]), ...$values,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    protected function login(string $login, string $password = 'secret'): array
+    {
+        $this->client->jsonRequest('POST', '/api/login', ['login' => $login, 'password' => $password]);
+
+        return $this->responseJson();
+    }
+
+    /** À appeler après avoir modifié directement en base une donnée déjà lue par l'application. */
+    protected function clearEntities(): void
+    {
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
     }
 
     /** @return array<string, mixed> */

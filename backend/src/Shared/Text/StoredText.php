@@ -22,4 +22,10 @@ final class StoredText
 
         return $text;
     }
+
+    /** À utiliser à chaque écriture tant que l'ancienne version, qui affiche ces textes tels quels, sert sur la même base. */
+    public static function encode(string $text): string
+    {
+        return htmlspecialchars($text, \ENT_QUOTES | \ENT_HTML401);
+    }
 }

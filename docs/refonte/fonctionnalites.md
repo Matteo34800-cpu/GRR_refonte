@@ -3,8 +3,8 @@
 Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. Une case est cochée quand la fonctionnalité est portée et testée.
 
 ## Accès
-- [ ] Connexion par compte local, blocage après échecs, restrictions d'IP et d'horaires
-- [ ] Déconnexion et expiration de session
+- [x] Connexion par compte local, blocage après échecs, restrictions d'IP et d'horaires
+- [x] Déconnexion et expiration de session
 - [ ] Double authentification
 - [ ] Changement de mot de passe obligatoire
 - [ ] Réinitialisation du mot de passe

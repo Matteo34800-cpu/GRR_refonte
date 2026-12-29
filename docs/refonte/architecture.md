@@ -37,3 +37,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 |---|---|---|
 | Planning, info-bulle | une réservation confidentielle y montrait son bénéficiaire et sa description | ils sont masqués, comme dans la cellule |
 | Planning du jour, accès à la fiche | le droit de la dernière ressource s'appliquait à toutes les colonnes | le droit est vérifié ressource par ressource |
+| Connexion, compte inactif | le refus s'affichait même avec un mauvais mot de passe | il ne s'affiche qu'avec le bon, pour ne pas révéler les comptes existants |
+| Journal des connexions | le navigateur était résumé, avec des erreurs sur les versions récentes | il est enregistré en entier |

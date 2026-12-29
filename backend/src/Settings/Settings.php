@@ -44,6 +44,11 @@ final class Settings implements ResetInterface
         return new \DateTimeZone(\in_array($name, \DateTimeZone::listIdentifiers(), true) ? $name : date_default_timezone_get());
     }
 
+    public function mailEnabled(): bool
+    {
+        return !\in_array($this->string('grr_mail_method'), ['', 'bloque'], true);
+    }
+
     public function reset(): void
     {
         $this->values = null;
