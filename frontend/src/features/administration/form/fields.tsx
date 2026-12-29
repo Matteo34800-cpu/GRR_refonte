@@ -69,7 +69,7 @@ export function NumberField({ id, label, columns, note, tooltip, isLight, value,
 export type Choices<Value> = readonly (readonly [Value, string])[];
 
 /** Les valeurs peuvent être des nombres : l'indice du choix sert de valeur dans la page. */
-export function SelectField<Value extends string | number | null>({ id, label, columns, note, tooltip, isLight, value, onChange, choices }: RowProps & Binding<Value> & { choices: Choices<Value> }) {
+export function SelectField<Value extends string | number | boolean | null>({ id, label, columns, note, tooltip, isLight, value, onChange, choices }: RowProps & Binding<Value> & { choices: Choices<Value> }) {
   return (
     <FormRow {...{ id, label, columns, note, tooltip, isLight }}>
       <Select {...{ id, value, onChange, choices }} />
@@ -77,7 +77,7 @@ export function SelectField<Value extends string | number | null>({ id, label, c
   );
 }
 
-export function Select<Value extends string | number | null>({ value, onChange, choices, ...select }: Binding<Value> & { id?: string; 'aria-label'?: string; choices: Choices<Value> }) {
+export function Select<Value extends string | number | boolean | null>({ value, onChange, choices, ...select }: Binding<Value> & { id?: string; 'aria-label'?: string; choices: Choices<Value> }) {
   return (
     <select {...select} className="form-control" value={choices.findIndex(([choice]) => choice === value)} onChange={(event) => onChange((choices[Number(event.target.value)] as readonly [Value, string])[0])}>
       {choices.map(([, name], index) => (

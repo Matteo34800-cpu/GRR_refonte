@@ -13,6 +13,8 @@ use Doctrine\ORM\Mapping as ORM;
 class AccountRequest
 {
     public const PENDING = 0;
+    private const ACCEPTED = 1;
+    private const REFUSED = 2;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -103,6 +105,13 @@ class AccountRequest
     public function isPending(): bool
     {
         return self::PENDING === $this->status;
+    }
+
+    public function decide(bool $isAccepted, string $managerLogin, \DateTimeImmutable $decidedOn): void
+    {
+        $this->status = $isAccepted ? self::ACCEPTED : self::REFUSED;
+        $this->managerLogin = mb_substr($managerLogin, 0, 40);
+        $this->decidedOn = $decidedOn;
     }
 
     public function managerLogin(): string

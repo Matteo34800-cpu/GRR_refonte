@@ -139,3 +139,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Raccourcis vers les accès depuis la liste des domaines et des sites | Ouvrent la page sans choisir le domaine ou le site | Le domaine ou le site est choisi |
 | Groupe, membre désactivé | Garde les droits du groupe | Ne les a plus tant que son compte est inactif |
 | Listes doubles | Bootstrap Dual Listbox et jQuery | Réécrites, avec le même fonctionnement |
+| Demandes de compte | la décision écrase la date de la demande ; le téléphone est perdu ; un même email peut servir deux fois | les deux dates sont gardées ; le téléphone passe dans le compte ; l'email doit être libre |
+| Suppression d'un compte | laisse ses droits, ses groupes et ses appareils de confiance | les retire (ses réservations restent) |
+| Compte rendu actif ou inactif en masse | les droits venus des groupes ne changent pas | ils sont recalculés |
+| Suppression groupée de comptes | immédiate | demande confirmation |

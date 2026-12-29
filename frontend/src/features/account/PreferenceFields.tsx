@@ -2,11 +2,7 @@ import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import type { Account, Preferences } from './api';
 import { Field } from './Field';
-
-const LIST_TYPES = { list: 'liste_area_list_format', select: 'select_area_list_format', item: 'item_area_list_format' };
-/** Vues de tout le domaine, enregistrées comme des nombres négatifs. */
-const AREA_VIEWS = { [-1]: 'default_room_all', [-2]: 'default_room_week_all', [-3]: 'default_room_month_all', [-4]: 'default_room_month_all_bis' };
-const NONE = -1;
+import { AREA_VIEWS, LIST_TYPES, NO_PLACE } from './preferences';
 
 interface Props {
   account: Account;
@@ -76,8 +72,8 @@ function PlaceFields({ account: { sites, areas }, value: { site, area, room }, o
       <div className="mb-1">{t(sites ? 'explain_default_area_and_room_and_site' : 'explain_default_area_and_room')}</div>
       {sites && (
         <Field id="p_id_site" label={t('default_site')} isWide>
-          <select className="form-select" id="p_id_site" value={site} onChange={(event) => onChange({ site: Number(event.target.value), area: NONE, room: NONE })}>
-            <option value={NONE}>{t('choose_a_site')}</option>
+          <select className="form-select" id="p_id_site" value={site} onChange={(event) => onChange({ site: Number(event.target.value), area: NO_PLACE, room: NO_PLACE })}>
+            <option value={NO_PLACE}>{t('choose_a_site')}</option>
             {sites.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
@@ -87,8 +83,8 @@ function PlaceFields({ account: { sites, areas }, value: { site, area, room }, o
         </Field>
       )}
       <Field id="p_id_area" label={t('default_area')} isWide>
-        <select className="form-select" id="p_id_area" value={area} onChange={(event) => onChange({ area: Number(event.target.value), room: Math.min(room, NONE) })}>
-          <option value={NONE}>{t('choose_an_area')}</option>
+        <select className="form-select" id="p_id_area" value={area} onChange={(event) => onChange({ area: Number(event.target.value), room: Math.min(room, NO_PLACE) })}>
+          <option value={NO_PLACE}>{t('choose_an_area')}</option>
           {offered.map(({ id, name, isRestricted }) => (
             <option key={id} value={id}>
               {name}

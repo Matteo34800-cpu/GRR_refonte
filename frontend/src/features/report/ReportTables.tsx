@@ -36,7 +36,7 @@ export function EntriesTable({ entries, form }: { entries: ReportEntry[]; form: 
     { title: t('moderation'), text: ({ moderation }) => (moderation ? t(MODERATION[moderation]) : '') },
     ...form.customFields.map(({ name }, index) => ({ title: name, text: ({ customFields }: ReportEntry) => customFields[index] || '-' })),
   ];
-  return <DataTable columns={columns} rows={entries} rowKey={({ id }) => id} />;
+  return <DataTable columns={columns} rows={entries} rowKey={({ id }) => id} hasFooter />;
 }
 
 type Line = ReportSummary['lines'][number] & { isTotal?: boolean };
@@ -66,6 +66,7 @@ export function SummaryTable({ summary: { countsPeriods, columns: rooms, lines, 
     <>
       <h1>{t(countsPeriods ? 'summary_header_per' : 'summary_header')}</h1>
       <DataTable
+        hasFooter
         columns={columns}
         rows={lines as Line[]}
         rowKey={({ label, isTotal }) => (isTotal ? 'total' : `line-${label}`)}

@@ -123,6 +123,11 @@ final readonly class CodeRequests
         return $user;
     }
 
+    public function forget(User $user): void
+    {
+        $this->connection->delete($this->table, ['login' => $user->getUserIdentifier()]);
+    }
+
     /** « al***@example.org » */
     public static function mask(string $email): string
     {

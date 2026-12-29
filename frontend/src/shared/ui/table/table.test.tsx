@@ -19,7 +19,7 @@ const rooms = Array.from({ length: 12 }, (_, index) => ({ id: index, name: `Sall
 const names = () => screen.getAllByRole('row').slice(1, -1).map((row) => within(row).getAllByRole('cell')[0]!.textContent);
 
 test('cherche, trie et pagine sans déplacer le total', async () => {
-  render(<DataTable columns={columns} rows={rooms} rowKey={({ id }) => id} lastRows={[{ id: -1, name: 'Total', size: 99 }]} />);
+  render(<DataTable columns={columns} rows={rooms} rowKey={({ id }) => id} hasFooter lastRows={[{ id: -1, name: 'Total', size: 99 }]} />);
 
   expect(names()).toHaveLength(11);
   expect(names().at(-1)).toBe('Total');

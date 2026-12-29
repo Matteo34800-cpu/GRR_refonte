@@ -49,7 +49,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Sites, domaines et ressources
 - [x] Types de réservation et champs additionnels
 - [x] Groupes et droits d'accès
-- [ ] Utilisateurs et demandes de compte
+- [x] Utilisateurs et demandes de compte
 - [ ] Calendriers (hors réservation, fériés, vacances, jours cycle)
 - [ ] Mails et modèles de mails
 - [ ] Modules et points d'accroche

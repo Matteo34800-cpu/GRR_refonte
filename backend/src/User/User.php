@@ -13,6 +13,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Table(name: 'utilisateurs')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    private const ACTIVE = 'actif';
+    private const INACTIVE = 'inactif';
     private const NAME_LENGTH = 30;
     private const PHONE_LENGTH = 20;
 
@@ -74,12 +76,58 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'desactive_mail')]
     private bool $refusesMails = false;
 
+    /** Note des gestionnaires, que la personne ne voit pas. */
+    #[ORM\Column(name: 'commentaire', type: 'text', nullable: true)]
+    private ?string $comment = null;
+
     #[ORM\Column(name: 'popup')]
     private bool $hasUnreadAnnouncement = false;
 
     public function __construct(string $login)
     {
-        $this->login = $login;
+        $this->login = strtoupper($login);
+        $this->state = self::ACTIVE;
+    }
+
+    /** Tout ce qu'un gestionnaire choisit, sauf le mot de passe. */
+    public function configure(UserDetails $details): void
+    {
+        $this->rename($details->lastName, $details->firstName);
+        $this->changeEmail($details->email);
+        $this->changePhones($details->mobilePhone, $details->landlinePhone);
+        $this->prefer($details->preferences);
+        $this->status = $details->status->value;
+        $this->activate($details->isActive);
+        $this->source = $details->isLocal ? 'local' : 'ext';
+        $this->mustChangePassword = $details->mustChangePassword;
+        $this->refusesMails = $details->refusesMails;
+        $this->comment = StoredText::encode($details->comment);
+        if (!$details->isLocal) {
+            $this->password = '';
+        }
+    }
+
+    public function details(): UserDetails
+    {
+        return new UserDetails(
+            lastName: $this->lastName(),
+            firstName: $this->firstName(),
+            email: $this->email,
+            mobilePhone: $this->mobilePhone(),
+            landlinePhone: $this->landlinePhone(),
+            status: $this->status(),
+            isActive: $this->isActive(),
+            isLocal: $this->isLocal(),
+            mustChangePassword: $this->mustChangePassword,
+            refusesMails: $this->refusesMails,
+            comment: StoredText::decode($this->comment),
+            preferences: $this->preferences(),
+        );
+    }
+
+    public function activate(bool $isActive = true): void
+    {
+        $this->state = $isActive ? self::ACTIVE : self::INACTIVE;
     }
 
     /** L'ancienne version compare et enregistre partout les identifiants en majuscules. */
@@ -192,7 +240,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function isActive(): bool
     {
-        return 'inactif' !== $this->state;
+        return self::INACTIVE !== $this->state;
     }
 
     public function isLocal(): bool

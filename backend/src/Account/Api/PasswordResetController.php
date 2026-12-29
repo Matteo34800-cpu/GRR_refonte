@@ -61,7 +61,7 @@ final readonly class PasswordResetController
     {
         $payload = Payload::of($request);
         $user = $this->userOf($payload);
-        $password = $payload->string('password');
+        $password = $payload->password();
         $this->policy->check($password);
         $this->reset->changePassword($user, $password);
 

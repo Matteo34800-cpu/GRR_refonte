@@ -141,6 +141,29 @@ final readonly class Grants
         }
     }
 
+    /** Retire tous ses droits à une personne dont le compte est supprimé. */
+    public function forgetPerson(string $login): void
+    {
+        foreach (Grant::cases() as $grant) {
+            $this->connection->delete($this->peopleTable($grant), ['login' => $login]);
+        }
+    }
+
+    /** @return list<string> identifiants, en majuscules, de tous ceux qui ont ce droit quelque part */
+    public function logins(Grant $grant): array
+    {
+        /** @var list<string> $logins */
+        $logins = $this->connection->fetchFirstColumn("SELECT DISTINCT UPPER(login) FROM {$this->peopleTable($grant)}");
+
+        return $logins;
+    }
+
+    /** @return list<int> lieux où cette personne a ce droit */
+    public function placesOf(User $user, Grant $grant): array
+    {
+        return $this->integers("SELECT DISTINCT {$grant->placeColumn()} FROM {$this->peopleTable($grant)} WHERE login = ?", [$user->getUserIdentifier()], ['string']);
+    }
+
     /** @return list<int> groupes dont les membres administrent ou gèrent quelque chose */
     public function powerfulGroups(): array
     {
@@ -166,8 +189,8 @@ final readonly class Grants
     }
 
     /**
-     * @param list<mixed>                        $params
-     * @param list<ArrayParameterType|'integer'> $types
+     * @param list<mixed>                                 $params
+     * @param list<ArrayParameterType|'integer'|'string'> $types
      *
      * @return list<int>
      */

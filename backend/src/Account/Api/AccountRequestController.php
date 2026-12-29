@@ -53,7 +53,7 @@ final readonly class AccountRequestController
         if ('' !== $phone && 1 !== preg_match(self::PHONE, $phone)) {
             throw new ApiProblem(422, 'Numéro de téléphone invalide');
         }
-        $password = $payload->string('password');
+        $password = $payload->password();
         $this->policy->check($password);
         $this->requests->submit(new AccountRequest(
             self::required($payload, 'lastName'),
