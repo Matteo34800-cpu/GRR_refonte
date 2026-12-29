@@ -46,13 +46,18 @@ final readonly class UserAccess
 
     public function levelOn(Room $room): AccessLevel
     {
-        $area = $room->area();
+        $level = $this->levelOnArea($room->area());
 
+        return AccessLevel::User === $level && \in_array($room->id(), $this->managedRooms, true) ? AccessLevel::RoomManager : $level;
+    }
+
+    /** Droits valables sur toutes les ressources du domaine. */
+    public function levelOnArea(Area $area): AccessLevel
+    {
         return match (true) {
             AccessLevel::User !== $this->baseLevel => $this->baseLevel,
             $this->administersSiteOf($area) => AccessLevel::SiteAdministrator,
             \in_array($area->id(), $this->administeredAreas, true) => AccessLevel::AreaAdministrator,
-            \in_array($room->id(), $this->managedRooms, true) => AccessLevel::RoomManager,
             default => $this->baseLevel,
         };
     }
