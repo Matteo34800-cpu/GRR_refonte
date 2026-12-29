@@ -220,5 +220,5 @@ test('signale que la ressource est empruntée', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'save' }));
 
   const call = fetchMock.mock.calls.find(([, options]) => options?.method === 'PUT');
-  expect(JSON.parse(call?.[1]?.body as string)).toEqual({ state: 'borrowed', isKeyGiven: true, isMailReceived: false });
+  expect(JSON.parse(call?.[1]?.body as string)).toEqual({ state: 'borrowed', isKeyGiven: true, isMailReceived: false, remindsNow: false });
 });
