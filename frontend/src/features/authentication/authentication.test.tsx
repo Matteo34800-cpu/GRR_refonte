@@ -38,6 +38,39 @@ test('affiche la raison du refus', async () => {
   expect(openPage).not.toHaveBeenCalled();
 });
 
+test('demande le code reçu par mail avant d’ouvrir la page demandée', async () => {
+  renderApp('/login?url=%2Fjour', { 'POST /api/login': { status: 202, body: { needsCode: true } } });
+
+  await submitLogin();
+
+  await waitFor(() => expect(openPage).toHaveBeenCalledWith('/doubleauth?url=%2Fjour'));
+});
+
+const codeRequest = { email: 'al***@example.test', codeLength: 6, validityMinutes: 15, trustDays: 30 };
+
+test('vérifie le code et retient l’appareil', async () => {
+  const { fetchMock } = renderApp('/doubleauth?url=%2Fjour', { 'GET /api/login/code': { body: codeRequest }, 'POST /api/login/code': { body: withUser } });
+
+  await userEvent.type(await screen.findByLabelText('double_auth_code'), '123 456');
+  await userEvent.click(screen.getByRole('checkbox'));
+  await userEvent.click(screen.getByRole('button', { name: 'double_auth_valider' }));
+
+  await waitFor(() => expect(openPage).toHaveBeenCalledWith('/jour'));
+  const sent = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')?.[1]?.body;
+  expect(JSON.parse(String(sent))).toEqual({ code: '123 456', trustDevice: true });
+});
+
+test('ramène à la connexion quand le code a expiré', async () => {
+  renderApp('/doubleauth', { 'GET /api/login/code': { body: codeRequest }, 'POST /api/login/code': { status: 410, body: { error: 'double_auth_expire' } } });
+
+  await userEvent.type(await screen.findByLabelText('double_auth_code'), '123456');
+  await userEvent.click(screen.getByRole('button', { name: 'double_auth_valider' }));
+
+  expect(await screen.findByText('double_auth_expire')).toBeVisible();
+  expect(screen.queryByLabelText('double_auth_code')).toBeNull();
+  expect(screen.getByRole('link', { name: 'reinit_mdp_retour_login' })).toHaveAttribute('href', '/login');
+});
+
 test('se connecte en un clic avec le compte de démo', async () => {
   const { fetchMock } = renderApp('/login?url=%2Fjour', { 'POST /api/login': { body: { user: alice } } });
 
@@ -90,7 +123,7 @@ test('change la langue depuis le bandeau', async () => {
 });
 
 test('le bandeau ne montre que les liens permis', async () => {
-  const permissions = { administrate: true, search: false, requestBooking: false, myConnections: false, myBookings: false };
+  const permissions = { administrate: true, search: false, requestBooking: false, twoFactor: false, myConnections: false, myBookings: false };
   renderApp('/jour', { 'GET /api/me': { body: aSession({ user: alice, permissions, connectedUsers: 1 }) } });
 
   expect(await screen.findByRole('link', { name: 'admin' })).toBeVisible();

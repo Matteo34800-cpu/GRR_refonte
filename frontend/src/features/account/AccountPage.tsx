@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useI18n } from '../../shared/i18n/i18n';
 import { useCurrentUser, useSession } from '../authentication/session';
 import './account.css';
+import { AccountTwoFactorPage } from './AccountTwoFactorPage';
 import { ConnectionsPage } from './ConnectionsPage';
 import { OwnBookingsPage } from './OwnBookingsPage';
 import { PasswordPage } from './PasswordPage';
@@ -12,6 +13,7 @@ import { ProfilePage } from './ProfilePage';
 const pages: Record<string, ReactNode> = {
   moncompte: <ProfilePage />,
   changemdp: <PasswordPage />,
+  doubleauth: <AccountTwoFactorPage />,
   mesconnexions: <ConnectionsPage />,
   mesreservations: <OwnBookingsPage />,
 };
@@ -33,6 +35,7 @@ export function AccountPage() {
     <>
       <nav id="menu-compte" className="col col-lg-2 col-md-2 col-xs-12">
         <MenuLink page="moncompte">Mon compte</MenuLink>
+        {permissions.twoFactor && <MenuLink page="doubleauth">{t('double_auth_titre')}</MenuLink>}
         {permissions.myConnections && <MenuLink page="mesconnexions">Mes connexions</MenuLink>}
         {permissions.myBookings && <MenuLink page="mesreservations">Mes réservations</MenuLink>}
         <br />

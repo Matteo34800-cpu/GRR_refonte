@@ -6,6 +6,7 @@ import { PasswordResetPage } from '../features/account/PasswordResetPage';
 import { LoggedOutPage } from '../features/authentication/LoggedOutPage';
 import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
+import { TwoFactorPage } from '../features/authentication/TwoFactorPage';
 import { BookingRequestPage } from '../features/booking-requests/BookingRequestPage';
 import { BookingHistoryPage } from '../features/bookings/BookingHistoryPage';
 import { BookingSheetPage } from '../features/bookings/BookingSheetPage';
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: 'contactresa', element: <BookingRequestPage /> },
       { path: 'page', element: <ContentPage /> },
+      { path: 'doubleauth', element: <TwoFactorPage /> },
       { path: 'reinitmdp', element: <PasswordResetPage /> },
       { path: 'creationcompte', element: <AccountRequestPage /> },
       { path: 'desinscription', element: <UnsubscribePage /> },

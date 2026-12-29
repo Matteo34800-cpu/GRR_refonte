@@ -4,14 +4,14 @@ import { useSearchParams } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { useI18n } from '../../shared/i18n/i18n';
-import { openPage, safeReturnPath, signIn } from './session';
+import { openPage, signIn } from './session';
 
 export function useLoginForm() {
   const { t } = useI18n();
   const [query] = useSearchParams();
   const { mutate, isPending, error } = useMutation({
-    mutationFn: (form: FormData) => signIn(String(form.get('login')), String(form.get('password'))),
-    onSuccess: () => openPage(safeReturnPath(query.get('url'))),
+    mutationFn: (form: FormData) => signIn(String(form.get('login')), String(form.get('password')), query.get('url')),
+    onSuccess: (url) => openPage(url),
   });
 
   return {
