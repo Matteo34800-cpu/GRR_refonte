@@ -78,3 +78,4 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Fichiers joints, type | seul le nom était contrôlé | le contenu doit correspondre à l'extension |
 | Fichiers joints, suppression | corbeille montrée à tous, sans confirmation ; retour au planning de la semaine | montrée à ceux qui peuvent supprimer, avec confirmation ; on reste sur la fiche |
 | Fichiers joints, même nom | un nom déjà présent sur le serveur était refusé | accepté |
+| Échange de réservations | Une réservation échangée vers une ressource modérée garde son état de modération | Elle est à valider, comme après une modification par un simple utilisateur |
