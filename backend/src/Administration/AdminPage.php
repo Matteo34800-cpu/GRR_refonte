@@ -67,7 +67,7 @@ enum AdminPage: string
         return match ($this) {
             self::Dashboard => $access->canAdministrate(),
             self::Rooms, self::CustomFields, self::AreaAccess, self::RoomManagers, self::BookingLists,
-            self::BookingSettings, self::BulkBooking, self::BulkDeletion, self::Import, self::MailRecipients => $level->atLeast(AccessLevel::AreaAdministrator),
+            self::BookingSettings, self::BulkBooking, self::BulkDeletion, self::MailRecipients => $level->atLeast(AccessLevel::AreaAdministrator),
             self::Room => $level->atLeast($settings->int('acces_config') ?: AccessLevel::RoomManager->value),
             self::StatusMapping => $level->atLeast(AccessLevel::SiteAdministrator) && $settings->bool('sso_ac_corr_profil_statut'),
             self::Users, self::Groups, self::ConnectionLog => $managesUsers,
