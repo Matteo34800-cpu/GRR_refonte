@@ -132,3 +132,10 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Types d'un domaine, type par défaut non valide | Remplacé par « aucun » avec un avertissement | L'enregistrement est refusé avec le même message |
 | Suppression d'un champ additionnel | Ses valeurs restent dans les réservations | Elles sont effacées |
 | Tableaux avec recherche et exports | Un habillage différent selon la page | Le même partout |
+| Suppression d'un groupe | Ses membres gardent l'accès aux sites, domaines et ressources restreints reçu par lui | Tous les droits reçus par le groupe sont retirés |
+| Droits, retrait de toute la liste | Enregistré sans aucun message | Le même message que les autres enregistrements |
+| Accès restreints, groupes déjà choisis | Perdus à l'enregistrement suivant : leur identifiant manque dans la page | Gardés |
+| Accès restreint à un domaine | N'importe quel administrateur de domaine peut modifier celui d'un autre domaine en changeant l'adresse | Refusé |
+| Raccourcis vers les accès depuis la liste des domaines et des sites | Ouvrent la page sans choisir le domaine ou le site | Le domaine ou le site est choisi |
+| Groupe, membre désactivé | Garde les droits du groupe | Ne les a plus tant que son compte est inactif |
+| Listes doubles | Bootstrap Dual Listbox et jQuery | Réécrites, avec le même fonctionnement |
