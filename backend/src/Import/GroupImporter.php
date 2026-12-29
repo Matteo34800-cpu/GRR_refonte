@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Import;
 
 use App\Access\Group;
+use App\Access\GroupDetails;
 use App\Access\GroupRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -43,10 +44,11 @@ final readonly class GroupImporter extends RowImporter
         $group = $this->groups->named($row['gr_nom']);
         $description = $row['gr_description'] ?? $group?->description() ?? '';
         $isArchived = isset($row['gr_archiver']) ? '1' === $row['gr_archiver'] : ($group?->isArchived() ?? false);
+        $details = new GroupDetails($row['gr_nom'], $description, $isArchived);
         if (null === $group) {
-            $this->entityManager->persist(new Group($row['gr_nom'], $description, $isArchived));
+            $this->entityManager->persist(new Group($details));
         } else {
-            $group->configure($row['gr_nom'], $description, $isArchived);
+            $group->configure($details);
         }
         $this->entityManager->flush();
     }

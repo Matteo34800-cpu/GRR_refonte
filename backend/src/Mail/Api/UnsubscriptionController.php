@@ -6,9 +6,9 @@ namespace App\Mail\Api;
 
 use App\Mail\Unsubscription;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 /** Ouvrir le lien reçu ne désinscrit pas : les antivirus ouvrent les liens des mails. Il faut confirmer. */
@@ -26,9 +26,9 @@ final readonly class UnsubscriptionController
     }
 
     #[Route(methods: ['POST'])]
-    public function confirm(Request $request): JsonResponse
+    public function confirm(#[MapRequestPayload] UnsubscriptionLink $link): JsonResponse
     {
-        $this->unsubscription->unsubscribe($this->emailOf(Payload::of($request)->string('token')));
+        $this->unsubscription->unsubscribe($this->emailOf($link->token));
 
         return new JsonResponse(null, 204);
     }

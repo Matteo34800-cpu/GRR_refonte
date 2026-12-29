@@ -8,9 +8,8 @@ use App\Administration\AdminPage;
 use App\Localization\Locales;
 use App\Mail\MailTemplates;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -29,13 +28,12 @@ final readonly class MailTemplateController
         return new JsonResponse($this->templates->inLocale(self::known($locale)));
     }
 
-    /** « templates » : ceux qui ont changé, toutes langues confondues. */
     #[Route(methods: ['PUT'])]
-    public function save(Request $request): JsonResponse
+    public function save(#[MapRequestPayload] MailTemplateChanges $changed): JsonResponse
     {
         $changes = [];
-        foreach (Payload::of($request)->children('templates') as $template) {
-            $changes[] = [$this->existing($template->string('name')), self::known($template->string('locale')), $template->string('subject'), $template->string('body')];
+        foreach ($changed->templates as $template) {
+            $changes[] = [$this->existing($template->name), self::known($template->locale), $template->subject, $template->body];
         }
         foreach ($changes as $change) {
             $this->templates->write(...$change);

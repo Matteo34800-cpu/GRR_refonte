@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\ExternalLogin\Api;
 
 use App\Administration\AdminPage;
+use App\ExternalLogin\StatusMapping;
 use App\ExternalLogin\StatusMappings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use App\User\UserStatus;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -31,19 +31,20 @@ final readonly class StatusMappingController
     }
 
     #[Route(methods: ['POST'])]
-    public function add(Request $request, #[CurrentUser] User $user): JsonResponse
+    public function add(#[MapRequestPayload] StatusMapping $mapping, #[CurrentUser] User $user): JsonResponse
     {
-        $payload = Payload::of($request);
-        $this->mappings->add($payload->string('code'), $payload->string('label'), self::status($payload, $user));
+        self::denyUnlessGivable($mapping->status, $user);
+        $this->mappings->add($mapping);
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/{id<\d+>}', methods: ['PUT'])]
-    public function change(int $id, Request $request, #[CurrentUser] User $user): JsonResponse
+    public function change(int $id, #[MapRequestPayload] StatusChoice $chosen, #[CurrentUser] User $user): JsonResponse
     {
         $this->denyUnlessEditable($id, $user);
-        $this->mappings->change($id, self::status(Payload::of($request), $user));
+        self::denyUnlessGivable($chosen->status, $user);
+        $this->mappings->change($id, $chosen->status);
 
         return new JsonResponse(null, 204);
     }
@@ -66,10 +67,10 @@ final readonly class StatusMappingController
         }
     }
 
-    private static function status(Payload $payload, User $user): UserStatus
+    private static function denyUnlessGivable(UserStatus $status, User $user): void
     {
-        $status = UserStatus::tryFrom($payload->string('status'));
-
-        return null !== $status && $user->canGive($status) ? $status : throw new ApiProblem(422, 'champs_non_remplis');
+        if (!$user->canGive($status)) {
+            throw new ApiProblem(422, 'champs_non_remplis');
+        }
     }
 }

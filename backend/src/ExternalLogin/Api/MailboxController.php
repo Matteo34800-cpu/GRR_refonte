@@ -9,9 +9,8 @@ use App\ExternalLogin\Mailbox\Mailboxes;
 use App\ExternalLogin\Mailbox\MailboxFailure;
 use App\ExternalLogin\Mailbox\MailboxServer;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -20,16 +19,15 @@ final readonly class MailboxController
 {
     /** Essaie le serveur de courrier enregistré avec un vrai compte. Son mot de passe n'est pas gardé. */
     #[Route('/api/admin/mailbox/test', methods: ['POST'])]
-    public function test(Request $request, Mailboxes $mailboxes, MailboxServer $server): JsonResponse
+    public function test(#[MapRequestPayload] MailboxCredentials $credentials, Mailboxes $mailboxes, MailboxServer $server): JsonResponse
     {
         $access = $mailboxes->isActive() ? $mailboxes->access() : null;
         if (null === $access) {
             throw new ApiProblem(422, 'invalid_parameters');
         }
-        $payload = Payload::of($request);
         $error = null;
         try {
-            $isAccepted = $server->accepts($access, $payload->string('login'), $payload->password());
+            $isAccepted = $server->accepts($access, $credentials->login, $credentials->password);
         } catch (MailboxFailure $failure) {
             $isAccepted = false;
             $error = $failure->getMessage();

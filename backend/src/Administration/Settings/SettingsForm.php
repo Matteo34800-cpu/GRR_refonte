@@ -7,9 +7,9 @@ namespace App\Administration\Settings;
 use App\Administration\AdminPage;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\HttpFoundation\InputBag;
 
 /** Page de réglages de l'administration. Pour en ajouter une : une classe comme celles de ce dossier, et sa page dans le site. */
 #[AutoconfigureTag]
@@ -44,16 +44,18 @@ abstract readonly class SettingsForm
     /**
      * Tout est enregistré, ou rien si une valeur est refusée. Un réglage absent de la demande, ou nul, ne change pas.
      *
+     * @param InputBag<string|int|float|bool|null> $values
+     *
      * @return list<array{level: string, text: string, params: array<string, string>}> remarques à montrer après l'enregistrement
      *
      * @throws ApiProblem
      */
-    public function save(Payload $payload, User $user): array
+    public function save(InputBag $values, User $user): array
     {
         $changes = [];
         foreach ($this->fields() as $name => $field) {
-            if (null !== $payload->raw($name)) {
-                $changes[$name] = $field->write($payload->raw($name));
+            if (null !== $values->get($name)) {
+                $changes[$name] = $field->write($values->get($name));
             }
         }
         $notices = $this->check($changes, $user);

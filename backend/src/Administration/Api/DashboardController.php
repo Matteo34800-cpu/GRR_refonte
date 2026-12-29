@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace App\Administration\Api;
 
 use App\Access\AccessLevel;
+use App\Access\LevelVoter;
 use App\Access\UserAccess;
 use App\Administration\AdminPage;
+use App\Administration\Dashboard\Layout;
 use App\Administration\Dashboard\Layouts;
 use App\Administration\Dashboard\Widget;
 use App\Administration\Dashboard\WidgetData;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -56,9 +57,9 @@ final readonly class DashboardController
     }
 
     #[Route(methods: ['PUT'])]
-    public function save(Request $request, #[CurrentUser] User $user): JsonResponse
+    public function save(#[MapRequestPayload] Layout $layout, #[CurrentUser] User $user): JsonResponse
     {
-        $this->layouts->save($user, self::layout($request));
+        $this->layouts->save($user, $layout->widths());
 
         return new JsonResponse(null, 204);
     }
@@ -73,31 +74,12 @@ final readonly class DashboardController
 
     /** Pour toutes les personnes qui n'ont pas choisi leur disposition. */
     #[Route('/default', methods: ['PUT'])]
-    public function saveDefault(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
+    #[IsGranted(LevelVoter::ADMINISTRATOR)]
+    public function saveDefault(#[MapRequestPayload] Layout $layout): JsonResponse
     {
-        $this->denyUnlessAdministrator($access);
-        $this->layouts->saveDefault(self::layout($request));
+        $this->layouts->saveDefault($layout->widths());
 
         return new JsonResponse(null, 204);
-    }
-
-    private function denyUnlessAdministrator(UserAccess $access): void
-    {
-        if (AccessLevel::Administrator !== $access->highestLevel()) {
-            throw new ApiProblem(403, 'norights');
-        }
-    }
-
-    /** @return array<string, int> */
-    private static function layout(Request $request): array
-    {
-        $layout = [];
-        foreach (Payload::of($request)->children('widgets') as $item) {
-            $widget = Widget::tryFrom($item->string('id')) ?? throw new ApiProblem(400, 'invalid_parameters');
-            $layout[$widget->value] = Widget::closestWidth($item->int('width'));
-        }
-
-        return $layout;
     }
 
     /**

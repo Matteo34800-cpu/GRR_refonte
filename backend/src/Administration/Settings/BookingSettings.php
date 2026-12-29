@@ -15,9 +15,9 @@ use App\Content\ContentPages;
 use App\Planning\BookingField;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\Preferences;
 use App\User\User;
+use Symfony\Component\HttpFoundation\InputBag;
 
 /** Règles des réservations, fonctions proposées et présentation des plannings. */
 final readonly class BookingSettings extends SettingsForm
@@ -113,25 +113,28 @@ final readonly class BookingSettings extends SettingsForm
         ];
     }
 
-    /** « deletesOutsideBookings » confirme l'effacement des réservations qui sortent de la nouvelle période. */
-    public function save(Payload $payload, User $user): array
+    /**
+     * « deletesOutsideBookings » confirme l'effacement des réservations qui sortent de la nouvelle période.
+     *
+     * @param InputBag<string|int|float|bool|null> $values
+     */
+    public function save(InputBag $values, User $user): array
     {
-        $timezone = $this->settings->timezone();
-        $first = $payload->date('firstDay', $timezone);
-        $last = $payload->date('lastDay', $timezone);
-        $changesPeriod = null !== $first && null !== $last && ['firstDay' => $payload->string('firstDay'), 'lastDay' => $payload->string('lastDay')] !== $this->period->toArray();
+        $first = $this->day($values->getString('firstDay'));
+        $last = $this->day($values->getString('lastDay'));
+        $changesPeriod = null !== $first && null !== $last && ['firstDay' => $first->format('Y-m-d'), 'lastDay' => $last->format('Y-m-d')] !== $this->period->toArray();
         [$start, $end] = $changesPeriod ? [$first->getTimestamp(), $last->setTime(23, 59, 59)->getTimestamp()] : [0, 0];
         if ($start > $end) {
             throw new ApiProblem(422, 'title_begin_end_bookings');
         }
         $lostBookings = $changesPeriod ? $this->purge->countOutsideOf($start, $end) : 0;
-        if ($lostBookings > 0 && !$payload->bool('deletesOutsideBookings')) {
+        if ($lostBookings > 0 && !$values->getBoolean('deletesOutsideBookings')) {
             throw new ApiProblem(409, 'admin_confirm_change_date_bookings', details: ['lostBookings' => $lostBookings]);
         }
 
-        $notices = parent::save($payload, $user);
-        if ($payload->has('introductionHtml')) {
-            $this->pages->write(self::INTRODUCTION, $payload->string('introductionHtml'));
+        $notices = parent::save($values, $user);
+        if ($values->has('introductionHtml')) {
+            $this->pages->write(self::INTRODUCTION, trim($values->getString('introductionHtml')));
         }
         if ($changesPeriod) {
             $this->settings->writeAll(['begin_bookings' => (string) $start, 'end_bookings' => (string) $end]);
@@ -139,6 +142,16 @@ final readonly class BookingSettings extends SettingsForm
         }
 
         return $notices;
+    }
+
+    private function day(string $text): ?\DateTimeImmutable
+    {
+        if ('' === $text) {
+            return null;
+        }
+        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $text, $this->settings->timezone());
+
+        return $day && $day->format('Y-m-d') === $text ? $day : throw new ApiProblem(422, 'invalid_parameters');
     }
 
     /** @return array<string, Field> 0 : caché, 1 : dans la case, 2 : dans l'infobulle */

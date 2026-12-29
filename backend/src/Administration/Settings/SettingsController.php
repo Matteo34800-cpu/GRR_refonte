@@ -7,7 +7,6 @@ namespace App\Administration\Settings;
 use App\Administration\AdminPage;
 use App\Administration\AdminPageVoter;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -37,7 +36,7 @@ final readonly class SettingsController
     #[Route(methods: ['PUT'])]
     public function save(AdminPage $page, Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        $notices = $this->form($page)->save(Payload::of($request), $user);
+        $notices = $this->form($page)->save($request->getPayload(), $user);
 
         return new JsonResponse(['notices' => $notices]);
     }

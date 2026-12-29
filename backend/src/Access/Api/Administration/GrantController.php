@@ -15,10 +15,10 @@ use App\Resource\Area;
 use App\Resource\Room;
 use App\Resource\Site;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -71,28 +71,26 @@ final readonly class GrantController
     }
 
     #[Route('/people', methods: ['PUT'])]
-    public function givePeople(Grant $grant, Request $request, UserAccess $access): JsonResponse
+    public function givePeople(Grant $grant, #[MapRequestPayload] PeopleGrant $chosen, UserAccess $access): JsonResponse
     {
-        $payload = Payload::of($request);
-        $ids = $payload->ints('places');
+        $ids = array_values(array_unique($chosen->places));
         $place = $this->open($grant, $ids, $access);
         $known = [
             ...array_column(array_filter($this->grants->people($grant, $ids), static fn (array $person): bool => null === $person['group']), 'login'),
             ...array_map(static fn (User $candidate): string => $candidate->getUserIdentifier(), $this->places->candidates($grant, $place)),
         ];
-        $this->grants->givePeople($grant, $ids, array_values(array_intersect($payload->strings('logins'), $known)));
+        $this->grants->givePeople($grant, $ids, array_values(array_intersect(array_unique($chosen->logins), $known)));
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/groups', methods: ['PUT'])]
-    public function giveGroups(Grant $grant, Request $request, UserAccess $access): JsonResponse
+    public function giveGroups(Grant $grant, #[MapRequestPayload] GroupsGrant $chosen, UserAccess $access): JsonResponse
     {
-        $payload = Payload::of($request);
-        $ids = $payload->ints('places');
+        $ids = array_values(array_unique($chosen->places));
         $this->open($grant, $ids, $access);
         $known = array_map(static fn (Group $group): int => $group->id(), $this->groups->findAll());
-        $this->grants->giveGroups($grant, $ids, array_values(array_intersect($payload->ints('groups'), $known)));
+        $this->grants->giveGroups($grant, $ids, array_values(array_intersect(array_unique($chosen->groups), $known)));
 
         return new JsonResponse(null, 204);
     }

@@ -58,6 +58,9 @@ final class MaintenanceTest extends DatabaseTestCase
         }
 
         $this->client->jsonRequest('POST', '/api/admin/maintenance/account-removal', ['statuses' => ['visiteur', 'administrateur']]);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->client->jsonRequest('POST', '/api/admin/maintenance/account-removal', ['statuses' => ['visiteur']]);
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['ALICE', 'CHEF'], $this->connection->fetchFirstColumn("SELECT login FROM grr_utilisateurs WHERE login <> 'ADMINISTRATEUR' ORDER BY login"));
         $this->client->jsonRequest('POST', '/api/admin/maintenance/account-removal', ['statuses' => [], 'group' => $group]);

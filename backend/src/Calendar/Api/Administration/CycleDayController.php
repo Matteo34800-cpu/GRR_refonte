@@ -10,9 +10,8 @@ use App\Calendar\BookingPeriod;
 use App\Calendar\Calendars;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -21,9 +20,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AdminPage::CycleDays->value)]
 final readonly class CycleDayController
 {
-    /** La colonne compte 20 caractères. */
-    private const TITLE = '/^\p{L}[\p{L}\p{N} _.\-]{0,19}$/u';
-
     public function __construct(private Calendars $calendars, private BookingPeriod $period, private Settings $settings)
     {
     }
@@ -41,9 +37,9 @@ final readonly class CycleDayController
 
     /** Recrée le cycle avec ces jours. Les changements faits à la main sont perdus. */
     #[Route(methods: ['PUT'])]
-    public function generate(Request $request): JsonResponse
+    public function generate(#[MapRequestPayload] CycleDays $chosen): JsonResponse
     {
-        $days = $this->period->keepOpen(Payload::of($request)->strings('days'));
+        $days = $this->period->keepOpen($chosen->days);
         $this->calendars->numberCycle($days, $this->length(), $this->firstNumber());
 
         return new JsonResponse(null, 204);
@@ -51,18 +47,13 @@ final readonly class CycleDayController
 
     /** « name » est un numéro du cycle, un titre, ou null pour retirer ce jour du cycle. */
     #[Route('/{date}', methods: ['PUT'])]
-    public function name(string $date, Request $request): JsonResponse
+    public function name(string $date, #[MapRequestPayload] CycleDayName $chosen): JsonResponse
     {
         $day = $this->period->keepOpen([$date])[0] ?? throw new ApiProblem(422, 'invalid_parameters');
-        $name = Payload::of($request)->optionalString('name');
-        $isNumber = ctype_digit($name ?? '');
-        if ($isNumber && ((int) $name < 1 || (int) $name > $this->length())) {
+        if (ctype_digit($chosen->name ?? '') && ((int) $chosen->name < 1 || (int) $chosen->name > $this->length())) {
             throw new ApiProblem(422, 'invalid_parameters');
         }
-        if (null !== $name && !$isNumber && 1 !== preg_match(self::TITLE, $name)) {
-            throw new ApiProblem(422, 'admin_calend_jour_cycle_titre_invalide');
-        }
-        $this->calendars->nameCycleDay($day, $name);
+        $this->calendars->nameCycleDay($day, $chosen->name);
 
         return new JsonResponse(null, 204);
     }

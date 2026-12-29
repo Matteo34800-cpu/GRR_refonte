@@ -6,9 +6,8 @@ namespace App\Content\Api\Administration;
 
 use App\Administration\AdminPage;
 use App\Content\ContentPages;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -28,10 +27,9 @@ final readonly class TermsController
     }
 
     #[Route(methods: ['PUT'])]
-    public function change(Request $request): JsonResponse
+    public function change(#[MapRequestPayload] TermsText $terms): JsonResponse
     {
-        $payload = Payload::of($request);
-        $this->pages->write(ContentPages::TERMS, $payload->string('html'), $payload->string('title'));
+        $this->pages->write(ContentPages::TERMS, $terms->html, $terms->title);
 
         return new JsonResponse(null, 204);
     }

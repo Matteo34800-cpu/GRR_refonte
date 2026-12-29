@@ -42,6 +42,9 @@ final readonly class ExceptionListener
         } elseif ($exception instanceof NotFoundHttpException) {
             // Le message de Symfony nomme la classe ou l'adresse cherchée
             $event->setResponse(new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], 404));
+        } elseif ($exception instanceof HttpExceptionInterface && \in_array($exception->getStatusCode(), [400, 415, 422], true)) {
+            // Demande illisible, vide ou d'un autre format
+            $event->setResponse(new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], $exception->getStatusCode()));
         } elseif ($exception instanceof HttpExceptionInterface) {
             $event->setResponse(new JsonResponse(['error' => $exception->getMessage()], $exception->getStatusCode(), $exception->getHeaders()));
         } elseif ($exception instanceof ConnectionException) {
@@ -59,8 +62,7 @@ final readonly class ExceptionListener
                 return new JsonResponse(['error' => 'invalid_parameters', 'params' => (object) []], 400);
             }
         }
-        $first = $violations->get(0);
 
-        return new JsonResponse(['error' => $first->getMessage(), 'params' => (object) $first->getParameters()], 422);
+        return new JsonResponse(['error' => $violations->get(0)->getMessage(), 'params' => (object) []], 422);
     }
 }

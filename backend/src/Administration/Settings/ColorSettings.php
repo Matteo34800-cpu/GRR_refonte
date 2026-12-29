@@ -7,8 +7,8 @@ namespace App\Administration\Settings;
 use App\Administration\AdminPage;
 use App\Settings\CustomStyles;
 use App\Settings\Settings;
-use App\Shared\Api\Payload;
 use App\User\User;
+use Symfony\Component\HttpFoundation\InputBag;
 
 /** Couleurs du thème « perso ». */
 final readonly class ColorSettings extends SettingsForm
@@ -28,9 +28,10 @@ final readonly class ColorSettings extends SettingsForm
         return ['css' => $this->styles->css()];
     }
 
-    public function save(Payload $payload, User $user): array
+    /** @param InputBag<string|int|float|bool|null> $values */
+    public function save(InputBag $values, User $user): array
     {
-        $notices = parent::save($payload, $user);
+        $notices = parent::save($values, $user);
         $this->styles->touch();
 
         return $notices;

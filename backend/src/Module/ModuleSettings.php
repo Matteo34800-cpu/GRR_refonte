@@ -6,8 +6,8 @@ namespace App\Module;
 
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use App\Shared\Security\SecretCipher;
+use Symfony\Component\HttpFoundation\InputBag;
 
 /** Réglages des modules, rangés avec ceux de GRR sous « module_<module>_<réglage> ». */
 final readonly class ModuleSettings
@@ -43,15 +43,19 @@ final readonly class ModuleSettings
         return $fields;
     }
 
-    /** Un réglage absent ou nul ne change pas. */
-    public function save(HasSettings $module, Payload $values): void
+    /**
+     * Un réglage absent ou nul ne change pas.
+     *
+     * @param InputBag<string|int|float|bool|null> $values
+     */
+    public function save(HasSettings $module, InputBag $values): void
     {
         $changes = [];
         foreach ($module->settings() as $name => $field) {
-            $value = $values->optionalString($name);
-            if (null === $value) {
+            if (null === $values->get($name)) {
                 continue;
             }
+            $value = trim($values->getString($name));
             if ('toggle' === $field->kind && !\in_array($value, ['0', '1'], true)) {
                 throw new ApiProblem(400, 'invalid_parameters');
             }

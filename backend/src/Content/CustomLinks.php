@@ -12,6 +12,7 @@ use Doctrine\DBAL\Connection;
 final readonly class CustomLinks
 {
     private const TEXT_LENGTH = 255;
+    private const MAX_ORDER = 32767;
 
     public function __construct(private Connection $connection, private Tables $tables)
     {
@@ -45,12 +46,12 @@ final readonly class CustomLinks
 
     public function add(LinkPlace $place, CustomLinkDetails $details): void
     {
-        $this->connection->insert($this->table(), $this->columns($details) + ['nom' => uniqid(), 'systeme' => 0, 'valeur' => '', 'emplacement' => $place->value]);
+        $this->connection->insert($this->table(), $this->columns($place, $details) + ['nom' => uniqid(), 'systeme' => 0, 'valeur' => '', 'emplacement' => $place->value]);
     }
 
-    public function change(string $id, CustomLinkDetails $details): void
+    public function change(string $id, LinkPlace $place, CustomLinkDetails $details): void
     {
-        $this->connection->update($this->table(), $this->columns($details), ['nom' => $id]);
+        $this->connection->update($this->table(), $this->columns($place, $details), ['nom' => $id]);
     }
 
     public function remove(string $id): void
@@ -59,14 +60,14 @@ final readonly class CustomLinks
     }
 
     /** @return array<string, string|int> */
-    private function columns(CustomLinkDetails $details): array
+    private function columns(LinkPlace $place, CustomLinkDetails $details): array
     {
         return [
             'titre' => StoredText::encode($details->title, self::TEXT_LENGTH),
             'lien' => StoredText::encode($details->url, self::TEXT_LENGTH),
-            'statutmini' => $details->minimumStatus,
+            'statutmini' => \in_array($details->minimumStatus, $place->statuses(), true) ? $details->minimumStatus : ContentPages::FOR_EVERYONE,
             'nouveauonglet' => (int) $details->opensNewTab,
-            'ordre' => $details->order,
+            'ordre' => max(-self::MAX_ORDER, min(self::MAX_ORDER, $details->order)),
         ];
     }
 

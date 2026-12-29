@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Content\Api\Administration;
 
 use App\Administration\AdminPage;
-use App\Content\ContentPages;
 use App\Content\CustomLinkDetails;
 use App\Content\CustomLinks;
 use App\Content\LinkPlace;
 use App\Shared\Api\ApiProblem;
-use App\Shared\Api\Payload;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -21,8 +19,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(AdminPage::CustomLinks->value)]
 final readonly class CustomLinkController
 {
-    private const MAX_ORDER = 32767;
-
     public function __construct(private CustomLinks $links)
     {
     }
@@ -38,19 +34,17 @@ final readonly class CustomLinkController
     }
 
     #[Route(methods: ['POST'])]
-    public function add(Request $request): JsonResponse
+    public function add(#[MapRequestPayload] NewLinkPlace $new, #[MapRequestPayload] CustomLinkDetails $details): JsonResponse
     {
-        $payload = Payload::of($request);
-        $place = LinkPlace::tryFrom($payload->int('place')) ?? throw new ApiProblem(400, 'invalid_parameters');
-        $this->links->add($place, self::details($payload, $place));
+        $this->links->add($new->place, $details);
 
         return new JsonResponse(null, 201);
     }
 
     #[Route('/{id}', methods: ['PUT'])]
-    public function change(string $id, Request $request): JsonResponse
+    public function change(string $id, #[MapRequestPayload] CustomLinkDetails $details): JsonResponse
     {
-        $this->links->change($id, self::details(Payload::of($request), $this->placeOf($id)));
+        $this->links->change($id, $this->placeOf($id), $details);
 
         return new JsonResponse(null, 204);
     }
@@ -67,23 +61,5 @@ final readonly class CustomLinkController
     private function placeOf(string $id): LinkPlace
     {
         return $this->links->placeOf($id) ?? throw new ApiProblem(404, 'admin_page_lien_introuvable');
-    }
-
-    private static function details(Payload $payload, LinkPlace $place): CustomLinkDetails
-    {
-        $status = $payload->string('minimumStatus');
-        $details = new CustomLinkDetails(
-            title: $payload->string('title'),
-            url: $payload->string('url'),
-            minimumStatus: \in_array($status, $place->statuses(), true) ? $status : ContentPages::FOR_EVERYONE,
-            opensNewTab: $payload->bool('opensNewTab'),
-            order: max(-self::MAX_ORDER, min(self::MAX_ORDER, $payload->int('order'))),
-        );
-
-        return match (true) {
-            '' === $details->title || '' === $details->url => throw new ApiProblem(422, 'admin_page_champs_obligatoires'),
-            !$details->hasSafeUrl() => throw new ApiProblem(422, 'admin_page_lien_invalide'),
-            default => $details,
-        };
     }
 }
