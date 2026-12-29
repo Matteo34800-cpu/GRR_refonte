@@ -21,7 +21,6 @@ use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\User\PersonPresenter;
 use App\User\User;
-use App\User\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -34,7 +33,6 @@ final readonly class EditingForm
         private AreaRepository $areas,
         private RoomRepository $rooms,
         private BookingTypeRepository $types,
-        private UserRepository $users,
         private PeriodNames $periodNames,
         private PersonPresenter $people,
         private BookingPresenter $planningPresenter,
@@ -73,7 +71,7 @@ final readonly class EditingForm
             // Modifiée seule, une réservation garde sa série
             'isInSeries' => FormMode::Change === $mode && null !== $booking?->seriesId(),
             'areas' => $areas,
-            'people' => $canChooseBeneficiary ? $this->people($user, $booking) : [],
+            'people' => $canChooseBeneficiary ? $this->people->choices([$user->getUserIdentifier(), $booking?->beneficiaryLogin() ?? '']) : [],
             'values' => $values,
         ];
     }
@@ -161,23 +159,5 @@ final readonly class EditingForm
         $level = $access->levelOn($booking->room());
 
         return $this->planningPresenter->showsCreator($level) ? $this->people->account($booking->creatorLogin(), AccessLevel::Anonymous)['name'] : null;
-    }
-
-    /** @return list<array{login: string, name: string}> avec le bénéficiaire actuel, même si son compte n'est plus actif */
-    private function people(User $user, ?Booking $booking): array
-    {
-        $users = $this->users->active();
-        $current = $booking?->beneficiaryLogin() ?? '';
-        $others = '' !== $current ? [$user, $this->users->findOneBy(['login' => $current])] : [$user];
-        foreach ($others as $other) {
-            if (null !== $other && !\in_array($other, $users, true)) {
-                array_unshift($users, $other);
-            }
-        }
-
-        return array_map(static fn (User $person): array => [
-            'login' => $person->getUserIdentifier(),
-            'name' => $person->lastName().' '.$person->firstName(),
-        ], $users);
     }
 }

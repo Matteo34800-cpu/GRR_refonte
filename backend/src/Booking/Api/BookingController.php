@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Booking\Api;
 
-use App\Access\UserAccess;
-use App\Access\UserAccessLoader;
-use App\Booking\Booking;
 use App\Booking\BookingDeletion;
 use App\Booking\BookingHistory;
-use App\Booking\BookingRepository;
+use App\Booking\BookingOpener;
 use App\Booking\BookingRules;
 use App\Booking\BookingSheet;
 use App\Booking\BookingTime;
@@ -26,14 +23,14 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 #[Route('/api/bookings/{id}', requirements: ['id' => '\d+'])]
 final readonly class BookingController
 {
-    public function __construct(private BookingRepository $bookings, private BookingRules $rules, private UserAccessLoader $accessLoader)
+    public function __construct(private BookingOpener $opener, private BookingRules $rules)
     {
     }
 
     #[Route(methods: ['GET'])]
     public function sheet(int $id, #[CurrentUser] ?User $user, BookingSheet $sheet): JsonResponse
     {
-        [$booking, $access] = $this->open($id, $user);
+        [$booking, $access] = $this->opener->open($id, $user);
 
         return new JsonResponse($sheet->build($booking, $user, $access));
     }
@@ -42,7 +39,7 @@ final readonly class BookingController
     #[Route(methods: ['DELETE'])]
     public function delete(int $id, Request $request, #[CurrentUser] ?User $user, BookingDeletion $deletion): JsonResponse
     {
-        [$booking, $access] = $this->open($id, $user);
+        [$booking, $access] = $this->opener->open($id, $user);
         $scope = DeletionScope::tryFrom($request->query->getString('scope', 'single')) ?? throw new ApiProblem(400, 'invalid_entry_id');
         if (DeletionScope::Single === $scope && !$this->rules->canDelete($user, $access, $booking)) {
             throw new ApiProblem(403, 'norights');
@@ -54,7 +51,7 @@ final readonly class BookingController
     #[Route('/history', methods: ['GET'])]
     public function history(int $id, #[CurrentUser] ?User $user, BookingHistory $history, BookingTime $time, HtmlSanitizerInterface $sanitizer): JsonResponse
     {
-        [$booking, $access] = $this->open($id, $user);
+        [$booking, $access] = $this->opener->open($id, $user);
         if (!$this->rules->canSeeHistory($access, $booking)) {
             throw new ApiProblem(403, 'norights');
         }
@@ -67,20 +64,5 @@ final readonly class BookingController
             'recipient' => $entry->recipient?->key(),
             'failed' => $entry->failed,
         ], $history->of($booking))]);
-    }
-
-    /** @return array{Booking, UserAccess} */
-    private function open(int $id, ?User $user): array
-    {
-        $booking = $this->bookings->find($id) ?? throw new ApiProblem(404, 'invalid_entry_id');
-        $access = $this->accessLoader->load($user);
-        if (!$this->rules->canOpen($user, $access, $booking)) {
-            throw new ApiProblem(403, 'norights');
-        }
-        if ($booking->isDeleted()) {
-            throw new ApiProblem(410, 'Réservation supprimée');
-        }
-
-        return [$booking, $access];
     }
 }

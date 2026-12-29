@@ -30,6 +30,28 @@ final readonly class PersonPresenter
         ];
     }
 
+    /**
+     * Comptes à proposer dans une liste, par nom.
+     *
+     * @param list<string> $alwaysOffered identifiants à proposer même si leur compte n'est plus actif
+     *
+     * @return list<array{login: string, name: string}>
+     */
+    public function choices(array $alwaysOffered = []): array
+    {
+        $users = $this->users->active();
+        foreach ($this->users->findBy(['login' => $alwaysOffered]) as $user) {
+            if (!\in_array($user, $users, true)) {
+                array_unshift($users, $user);
+            }
+        }
+
+        return array_map(static fn (User $user): array => [
+            'login' => $user->getUserIdentifier(),
+            'name' => $user->lastName().' '.$user->firstName(),
+        ], $users);
+    }
+
     /** @return array{name: string, isUnknown: bool, contactUrl: ?string} */
     public function external(string $name, string $email, AccessLevel $viewerLevel): array
     {

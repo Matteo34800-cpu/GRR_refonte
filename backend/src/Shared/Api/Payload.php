@@ -79,6 +79,12 @@ final readonly class Payload
         return array_values(array_unique($ints));
     }
 
+    /** @return list<string> sans doublon */
+    public function strings(string $key): array
+    {
+        return array_values(array_unique($this->stringsById($key)));
+    }
+
     public function child(string $key): ?self
     {
         $value = $this->values[$key] ?? null;

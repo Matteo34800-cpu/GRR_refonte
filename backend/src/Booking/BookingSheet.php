@@ -23,6 +23,7 @@ final readonly class BookingSheet
         private BookingPresenter $planningPresenter,
         private PersonPresenter $people,
         private EntityManagerInterface $entityManager,
+        private Participants $participants,
         private Moderation $moderation,
         private ModerationDecisions $decisions,
         private Settings $settings,
@@ -56,6 +57,7 @@ final readonly class BookingSheet
             'isKeyGiven' => $booking->isKeyGiven(),
             'isMailReceived' => $booking->isMailReceived(),
             'confirmBefore' => null !== $booking->confirmBefore() ? $this->time->day($booking->confirmBefore()) : null,
+            'participants' => $booking->maxParticipants() > 0 ? $this->participants($booking, $user, $level) : null,
             'moderation' => $this->moderation($booking, $access),
             'series' => $this->series($booking),
             'can' => $this->permissions($booking, $user, $access),
@@ -83,6 +85,18 @@ final readonly class BookingSheet
         }
 
         return $values;
+    }
+
+    /** @return array{max: int, people: list<array<string, mixed>>, includesViewer: bool} */
+    private function participants(Booking $booking, ?User $user, AccessLevel $level): array
+    {
+        $logins = $this->participants->of($booking);
+
+        return [
+            'max' => $booking->maxParticipants(),
+            'people' => array_map(fn (string $login): array => $this->people->account($login, $level), $logins),
+            'includesViewer' => null !== $user && \in_array($user->getUserIdentifier(), array_map(strtoupper(...), $logins), true),
+        ];
     }
 
     /** @return array{state: string, moderator: ?string, reason: ?string}|null */
@@ -139,6 +153,8 @@ final readonly class BookingSheet
             'copy' => $this->rules->canBook($user, $access, $booking->room()),
             'swap' => $canChange && $this->settings->bool('fct_echange_resa') && $this->rules->isUpcoming($booking),
             'delete' => $this->rules->canDelete($user, $access, $booking),
+            'participate' => $this->rules->canParticipate($user, $access, $booking),
+            'registerOthers' => $this->rules->canRegisterOthers($user, $access, $booking),
             'moderate' => $booking->awaitsModeration() && $this->moderation->canModerate($access, $booking),
             'seeHistory' => $this->rules->canSeeHistory($access, $booking),
         ];

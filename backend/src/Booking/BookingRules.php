@@ -180,6 +180,23 @@ final readonly class BookingRules
             && (!$isStarted || !$keepsStarted || $this->ignoresPast($access->levelOn($booking->room()), $booking->room()));
     }
 
+    /** S'inscrire comme participant, ou se désinscrire. */
+    public function canParticipate(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        $level = $access->levelOn($booking->room());
+        $minimum = $booking->room()->minimumLevelToParticipate();
+        $limit = self::STARTED_CAN_BE_CHANGED_AND_DELETED === $this->settings->int('allow_user_delete_after_begin') ? $booking->end() : $booking->start();
+
+        return null !== $user && $booking->maxParticipants() > 0 && $minimum > 0 && $level->atLeast($minimum)
+            && (AccessLevel::Administrator === $level || $limit >= $this->now($booking->room()->area())->getTimestamp());
+    }
+
+    /** Choisir qui participe. */
+    public function canRegisterOthers(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        return null !== $user && $booking->maxParticipants() > 0 && $this->canBookForOthers($access, $booking->room());
+    }
+
     public function canSeeHistory(UserAccess $access, Booking $booking): bool
     {
         return $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
