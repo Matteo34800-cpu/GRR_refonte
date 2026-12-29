@@ -26,12 +26,15 @@ export function MonthGrid({ list, month, caption, page, canBook, repeatsDays = f
   const columns = list.days.map((day, index) => ({ day, index })).filter(({ day }) => day.date.startsWith(month.slice(0, 7)));
   const days = columns.map(({ day }) => <DayHeading key={day.date} day={day} area={list.area.id} />);
 
+  // La feuille de style ne présente pas de la même façon le mois et l'année
+  const RoomsHeading = repeatsDays ? 'th' : 'td';
+
   return (
     <table className="mois floatthead table-bordered table-striped">
       <caption>{caption}</caption>
       <thead>
         <tr>
-          <th className="cell_hours">{t('rooms')}</th>
+          <RoomsHeading className="cell_hours">{t('rooms')}</RoomsHeading>
           {days}
         </tr>
       </thead>

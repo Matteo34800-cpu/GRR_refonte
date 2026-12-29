@@ -15,7 +15,7 @@ import { MonthTitle } from './MonthTitle';
 export function MonthPage({ view }: { view: 'mois' | 'mois_all' }) {
   const { t, locale } = useI18n();
   const { selection, date: requestedDate, isPrinted } = usePlanningAddress();
-  const planning = usePlanning('month', selection, requestedDate);
+  const planning = usePlanning('month', selection, requestedDate, view === 'mois_all');
   const { weekStart, displayedDays } = useNavigation(selection);
   const { area, date, firstDay } = planning;
   const room = view === 'mois' ? planning.rooms[0] : undefined;

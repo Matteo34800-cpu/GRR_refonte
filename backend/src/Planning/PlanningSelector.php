@@ -50,6 +50,14 @@ final readonly class PlanningSelector
         return new PlanningSelection($user, $access, $area, $room, $this->visibleRooms($access, $area, $room));
     }
 
+    /** Domaine demandé, ou celui de la ressource demandée, avec toutes ses ressources. */
+    public function selectArea(Request $request, ?User $user): PlanningSelection
+    {
+        $selection = $this->select($request, $user);
+
+        return new PlanningSelection($user, $selection->access, $selection->area, null, $this->visibleRooms($selection->access, $selection->area, null));
+    }
+
     /**
      * Tous les domaines accessibles d'un site, ou de l'application quand il n'y a pas de sites.
      *
