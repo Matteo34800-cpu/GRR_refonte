@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 
 import { AdministrationStyles } from '../../app/ThemeStyles';
 import { createTranslate } from '../../shared/i18n/i18n';
@@ -129,7 +129,10 @@ function FileRights({ name }: { name: string }) {
 /** Une base est déjà configurée : l'assistant ne sert plus, il dit seulement ce qui ne va pas. */
 function Closed({ installation }: { installation: Installation }) {
   const t = useTexts();
-  const messages: Record<Installation['state'], string> = {
+  if (installation.state === 'outdated') {
+    return <Navigate to="/installation/maj.php" replace />;
+  }
+  const messages: Record<Exclude<Installation['state'], 'outdated'>, string> = {
     missing: '',
     unreachable: t('connexion_echec'),
     tables_missing: `${t('erreur_tables')} ${installation.missingTables.join(', ')}`,
