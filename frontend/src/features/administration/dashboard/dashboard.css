@@ -1,0 +1,23 @@
+.tdb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.tdb-widget > .card { height: calc(100% - 1rem); }
+.tdb-widget .card-body { max-height: 420px; overflow: auto; }
+.tdb-outils { display: inline-flex; gap: 0.25rem; align-items: center; }
+.tdb-edition .tdb-widget > .card { outline: 2px dashed #dee2e6; outline-offset: -2px; }
+.tdb-edition .tdb-widget .card-header { cursor: grab; }
+.tdb-dragged { opacity: 0.4; }
+.tdb-chiffre { display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: 0.5rem; background: #f4f6f9; height: 100%; color: inherit; text-decoration: none; }
+a.tdb-chiffre:hover { background: #e9ecef; color: inherit; }
+.tdb-chiffre i { font-size: 1.6rem; width: 2rem; text-align: center; }
+.tdb-chiffre .tdb-nombre { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.tdb-chiffre .tdb-nombre small { font-size: 1rem; }
+.tdb-chiffre .tdb-libelle { font-size: 0.85rem; color: #6c757d; }
+.tdb-total { font-size: 1.5rem; }
+.tdb-barres { display: flex; align-items: flex-end; gap: 3px; height: 140px; }
+.tdb-barre { flex: 1 1 0; background: var(--primary, #007bff); border-radius: 3px 3px 0 0; min-height: 2px; opacity: 0.8; }
+.tdb-barre:hover { opacity: 1; }
+.tdb-barres-legende { display: flex; justify-content: space-between; font-size: 0.75rem; color: #6c757d; margin-top: 0.25rem; }
+.tdb-raccourcis { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#tdb .row.g-3 { margin: -0.5rem; }
+#tdb .row.g-3 > * { padding: 0.5rem; }
+#tdb .card-title i, #tdb .btn i, #tdb .dropdown-item i { margin-right: 0.35rem; }
+#tdb .dropdown-item i { width: 1.25rem; }

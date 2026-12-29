@@ -97,17 +97,17 @@ function ActionLinks({ session }: { session: Session }) {
       )}
       <TodoLinks session={session} />
       {permissions.administrate && (
-        <Link className="grr-header__link" to="/admin">
+        <a className="grr-header__link" href="/admin/admin.php">
           <Icon name="gear" />
           {t('admin')}
-        </Link>
+        </a>
       )}
       {connectedUsers !== null && (
-        <Link className="grr-header__link" to="/admin/connexions">
+        <a className="grr-header__link" href="/admin/admin.php?p=admin_view_connexions">
           <Icon name="users" />
           {connectedUsers}
           {t(connectedUsers === 1 ? 'one_connected' : 'several_connected')}
-        </Link>
+        </a>
       )}
     </div>
   );

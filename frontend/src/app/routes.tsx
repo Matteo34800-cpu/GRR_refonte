@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 
 import { AccountPage } from '../features/account/AccountPage';
 import { AccountRequestPage } from '../features/account/AccountRequestPage';
@@ -52,6 +52,9 @@ export const routes: RouteObject[] = [
     element: <RequireAccess />,
     children: [
       { path: 'pdfgenerator', element: <ConfirmationLetterPage /> },
+      { path: 'admin', element: <Navigate to="/admin/admin.php" replace /> },
+      // Chargée à part : la plupart des visiteurs n'y vont jamais
+      { path: 'admin/admin.php', lazy: async () => ({ Component: (await import('../features/administration/AdminLayout')).AdminLayout }) },
       { path: 'ressourcefiche', element: <RoomSheetPage /> },
       { path: 'vuedroitsressource', element: <RoomAccessPage /> },
       { path: 'vuedroitsdomaine', element: <AreaAccessPage /> },

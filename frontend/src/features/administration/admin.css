@@ -1,0 +1,38 @@
+/* Compléments à AdminLTE 3 (Bootstrap 4), qui n'a ni « gap » ni animation du menu sans jQuery */
+.nav-sidebar .menu-open > .nav-treeview {
+  display: block;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+.gap-3 {
+  gap: 1rem;
+}
+
+.grr-admin-search-results {
+  min-width: 100%;
+  width: 28rem;
+  max-width: 90vw;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+button.nav-link {
+  border: 0;
+  background: none;
+}
+
+/* Les sections sont des boutons, colorés comme les liens */
+.sidebar .nav-sidebar button.nav-link:not(.active) {
+  color: #c2c7d0;
+}
+
+.sidebar .nav-sidebar button.nav-link {
+  text-align: left;
+}
+
+.sidebar .nav-sidebar button.nav-link:hover {
+  color: #fff;
+}
