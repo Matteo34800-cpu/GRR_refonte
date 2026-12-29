@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Authentication\Api;
 
 use App\User\User;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -18,6 +19,11 @@ final readonly class SessionController
         return new JsonResponse($view->of($user));
     }
 
+    /** Ouvre une session. Le pare-feu répond avant d'arriver ici. */
+    #[OA\RequestBody(required: true, content: new OA\JsonContent(required: ['login', 'password'], properties: [
+        new OA\Property(property: 'login', type: 'string'),
+        new OA\Property(property: 'password', type: 'string', format: 'password'),
+    ], type: 'object'))]
     #[Route('/api/login', name: 'api_login', methods: ['POST'])]
     public function login(): JsonResponse
     {

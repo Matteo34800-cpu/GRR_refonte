@@ -10,6 +10,7 @@ use App\Module\Module;
 use App\Module\Modules;
 use App\Module\ModuleSettings;
 use App\Shared\Api\ApiProblem;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -53,6 +54,7 @@ final readonly class ModuleController
         return new JsonResponse(['name' => $module->description()->name, 'fields' => $this->settings->describe($module)]);
     }
 
+    #[OA\RequestBody(description: 'Valeur de chaque réglage, par nom', required: true, content: new OA\JsonContent(type: 'object'))]
     #[Route('/{id}/settings', methods: ['PUT'])]
     public function saveSettings(string $id, Request $request): JsonResponse
     {

@@ -8,6 +8,7 @@ use App\Administration\AdminPage;
 use App\Administration\AdminPageVoter;
 use App\Shared\Api\ApiProblem;
 use App\User\User;
+use OpenApi\Attributes as OA;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,6 +34,7 @@ final readonly class SettingsController
         return new JsonResponse(['values' => $form->values(), 'context' => (object) $form->context()]);
     }
 
+    #[OA\RequestBody(description: 'Valeur de chaque réglage, comme dans « values » à la lecture', required: true, content: new OA\JsonContent(type: 'object'))]
     #[Route(methods: ['PUT'])]
     public function save(AdminPage $page, Request $request, #[CurrentUser] User $user): JsonResponse
     {
