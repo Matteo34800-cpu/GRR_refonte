@@ -32,6 +32,33 @@ export function addMonths(date: CalendarDate, months: number): CalendarDate {
   return calendarDate(year, month + months, 1);
 }
 
+/** Mois touchés par une période, chacun par son premier jour. */
+export function monthsBetween(first: CalendarDate, last: CalendarDate): CalendarDate[] {
+  const months: CalendarDate[] = [];
+  for (let month = addMonths(first, 0); month <= last; month = addMonths(month, 1)) {
+    months.push(month);
+  }
+  return months;
+}
+
+/** Tous les jours d'une période, bornes comprises. */
+export function daysBetween(first: CalendarDate, last: CalendarDate): CalendarDate[] {
+  const count = Math.round((new Date(last).getTime() - new Date(first).getTime()) / DAY) + 1;
+  const { year, month, day } = dateParts(first);
+  return Array.from({ length: Math.max(count, 0) }, (_, index) => calendarDate(year, month, day + index));
+}
+
+/** Semaines d'un mois. Les cases qui tombent dans un autre mois sont nulles. */
+export function weeksOfMonth(month: CalendarDate, weekStart: number): (CalendarDate | null)[][] {
+  const { year, month: number } = dateParts(month);
+  const lastDay = daysInMonth(year, number);
+  const weeks = [];
+  for (let first = 1 - ((weekday(month) + 7 - weekStart) % 7); first <= lastDay; first += 7) {
+    weeks.push(Array.from({ length: 7 }, (_, index) => (first + index >= 1 && first + index <= lastDay ? calendarDate(year, number, first + index) : null)));
+  }
+  return weeks;
+}
+
 /** Numéro de semaine ISO : la semaine appartient à l'année de son jeudi. */
 export function isoWeek(date: CalendarDate): number {
   const thursday = new Date(new Date(date).getTime() + (4 - (weekday(date) || 7)) * DAY);
