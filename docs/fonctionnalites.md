@@ -63,6 +63,7 @@ Liste tirée des pages de l'ancienne version. Une case est cochée quand la fonc
 
 ## Technique
 - [x] API v1 par jetons
+- [x] Documentation de l'API à essayer dans le navigateur (`/api/docs`), nouvelle
 - [x] Installation depuis le navigateur
 - [x] Mise à jour de la base d'une version précédente
 - [x] Application installable (PWA)

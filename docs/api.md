@@ -4,6 +4,12 @@ Pour qu'une autre application (borne, application mobile, site de l'établisseme
 
 L'API interne, `/api/…` sans `v1`, sert aux écrans de GRR et peut changer à tout moment : ne pas l'utiliser ailleurs.
 
+## Essayer les appels
+
+`/api/docs` ouvre Swagger UI : toutes les adresses de l'API v1, ce qu'elles reçoivent et renvoient, et un bouton pour les appeler. Demander un jeton avec `POST /api/v1/auth/token`, puis le coller dans **Authorize**. Les appels agissent sur les vraies données. La description seule, au format OpenAPI, est à `/api/docs.json`.
+
+L'administrateur connecté à GRR a aussi l'API interne, à `/api/docs/internal`.
+
 ## Se connecter
 
 ```http
@@ -48,5 +54,9 @@ Les domaines à créneaux nommés ne se réservent pas par l'API.
 Le `code` ne change pas d'une version à l'autre, le `message` peut changer. La liste des codes est dans `App\PublicApi\Refusals`.
 
 ## Dans le code
+
+La documentation est produite par NelmioApiDocBundle à partir des contrôleurs. Pour une nouvelle adresse de l'API v1 : un commentaire pour le titre, `#[Answer]` pour la réponse, et son schéma dans `backend/config/packages/nelmio_api_doc.yaml`. `PublicApiTest` échoue si une réponse ne correspond pas à son schéma.
+
+L'API interne se documente seule : le groupe vient du dossier du contrôleur, le corps attendu de `#[MapRequestPayload]`. Les paramètres qu'un contrôleur lit directement dans la requête n'y sont pas, sauf à les ajouter avec les attributs `OpenApi\Attributes`.
 
 Tout est dans `backend/src/PublicApi` : les contrôleurs dans `Api/`, la forme des réponses dans `View/`. Les réservations passent par les mêmes classes que le formulaire (`App\Booking\Editing\BookingEditor`), donc par les mêmes règles.
