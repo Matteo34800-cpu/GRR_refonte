@@ -23,6 +23,8 @@ import { AreaWeekPage } from '../features/planning/week/AreaWeekPage';
 import { RoomWeekPage } from '../features/planning/week/RoomWeekPage';
 import { YearPage } from '../features/planning/year/YearPage';
 import { ReportPage } from '../features/report/ReportPage';
+import { AreaAccessPage, RoomAccessPage } from '../features/rooms/AccessPages';
+import { RoomSheetPage } from '../features/rooms/RoomSheetPage';
 import { MainLayout } from './layout/MainLayout';
 import { NotPortedPage } from './NotPortedPage';
 
@@ -44,6 +46,9 @@ export const routes: RouteObject[] = [
     element: <RequireAccess />,
     children: [
       { path: 'pdfgenerator', element: <ConfirmationLetterPage /> },
+      { path: 'ressourcefiche', element: <RoomSheetPage /> },
+      { path: 'vuedroitsressource', element: <RoomAccessPage /> },
+      { path: 'vuedroitsdomaine', element: <AreaAccessPage /> },
       {
         element: <MainLayout />,
         children: [

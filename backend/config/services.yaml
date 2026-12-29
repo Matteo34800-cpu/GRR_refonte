@@ -21,6 +21,10 @@ services:
             # Remplace $gc_TailleMaxDocResa de include/config.inc.php
             $maxBytes: 20971520
 
+    App\Resource\RoomPictures:
+        arguments:
+            $directory: '%env(resolve:ROOM_PICTURES_DIR)%'
+
     Symfony\Component\Mailer\Transport\TransportInterface: '@App\Mail\ConfiguredTransport'
     Symfony\Component\Translation\TranslatorBagInterface: '@translator'
 

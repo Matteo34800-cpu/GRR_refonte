@@ -5,9 +5,12 @@ const VOID_TAGS = ['hr', ''];
 
 type Node = string | { tag: string; value: string | undefined; children: Node[] };
 
-/** Texte où l'on peut mettre en forme avec des balises entre crochets : [b]gras[/b], [url=https://…]lien[/url]… */
-export function BbText({ text }: { text: string }) {
-  return text.includes('[') ? <>{parse(text).map(render)}</> : text;
+/**
+ * Texte où l'on peut mettre en forme avec des balises entre crochets : [b]gras[/b], [url=https://…]lien[/url]…
+ * Dans un lien, « withoutLinks » ne garde que le texte des liens : le HTML interdit de les imbriquer.
+ */
+export function BbText({ text, withoutLinks = false }: { text: string; withoutLinks?: boolean }) {
+  return text.includes('[') ? <>{parse(text).map((node, key) => render(node, key, withoutLinks))}</> : text;
 }
 
 /** Le même texte sans mise en forme, pour les info-bulles et les textes abrégés. */
@@ -62,12 +65,12 @@ const styles: Record<string, (value: string) => CSSProperties> = {
   size: (size) => (/^\d+$/.test(size) ? { fontSize: `${size}px` } : {}),
 };
 
-function render(node: Node, key: number): ReactNode {
+function render(node: Node, key: number, withoutLinks: boolean): ReactNode {
   if (typeof node === 'string') {
     return node;
   }
   const { tag, value, children } = node;
-  const content = children.map(render);
+  const content = children.map((child, index) => render(child, index, withoutLinks));
   const target = (value ?? children.filter((child) => typeof child === 'string').join('')).trim();
   switch (tag) {
     case 'b':
@@ -96,13 +99,15 @@ function render(node: Node, key: number): ReactNode {
     case 'img':
       return isWebAddress(target) ? <img key={key} src={target} alt="" className="image" /> : null;
     case 'email':
-      return (
+      return withoutLinks ? (
+        content
+      ) : (
         <a key={key} href={`mailto:${target}`}>
           {content}
         </a>
       );
     default:
-      return isWebAddress(target) ? (
+      return isWebAddress(target) && !withoutLinks ? (
         <a key={key} href={target} target="_blank" rel="noopener noreferrer">
           {content}
         </a>

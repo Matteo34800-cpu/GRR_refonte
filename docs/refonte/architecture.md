@@ -98,3 +98,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Recherche : critère « site » | Jamais proposé | Proposé quand les sites sont activés |
 | Tableaux : total | Trié et filtré avec les lignes | Toujours en bas |
 | Tableaux : nombre de lignes | « Showing 1 to 10 of 10 entries » | « 1 - 10 / 10 » |
+| Fiche d'une ressource | Ouverte à tous, même si son domaine est restreint | Réservée aux personnes qui ont accès au domaine |
+| Fiche d'une ressource : textes visibles | Selon le plus haut niveau de droits, toutes ressources confondues | Selon le niveau de droits sur cette ressource |
+| Photos d'une ressource | Dossier public, protégé par un nom difficile à deviner | Mêmes droits que la fiche |
+| Plannings : textes mis en forme | Balises affichées telles quelles | Mise en forme affichée |

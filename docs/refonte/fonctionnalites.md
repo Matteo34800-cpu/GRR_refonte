@@ -37,7 +37,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 
 ## Consultation
 - [x] Recherche, rapports et statistiques
-- [ ] Fiche et droits d'une ressource ou d'un domaine
+- [x] Fiche et droits d'une ressource ou d'un domaine
 - [x] Pages de contenu et contact
 
 ## Compte

@@ -42,6 +42,9 @@ class Room
     #[ORM\Column(name: 'comment_room', type: 'text')]
     private string $comment = '';
 
+    #[ORM\Column(name: 'picture_room', length: 50)]
+    private string $mainPicture = '';
+
     #[ORM\Column(name: 'show_comment', length: 1)]
     private string $showsComment = 'n';
 
@@ -145,6 +148,12 @@ class Room
     public function capacity(): int
     {
         return $this->capacity;
+    }
+
+    /** Nom du fichier, vide s'il n'y a pas de photo. */
+    public function mainPicture(): string
+    {
+        return $this->mainPicture;
     }
 
     /** -1 : pas de limite. */
