@@ -104,6 +104,17 @@ final readonly class Payload
         return $strings;
     }
 
+    /** @return list<self> */
+    public function children(string $key): array
+    {
+        $values = $this->values[$key] ?? [];
+
+        return array_values(array_map(
+            static fn (mixed $value): self => \is_array($value) ? new self($value) : throw self::invalid(),
+            \is_array($values) ? $values : throw self::invalid(),
+        ));
+    }
+
     /** « AAAA-MM-JJ » */
     public function date(string $key, \DateTimeZone $timezone): ?\DateTimeImmutable
     {
