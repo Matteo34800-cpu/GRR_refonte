@@ -22,6 +22,7 @@ services:
     working_dir: /app/backend
     environment: &database
       DATABASE_URL: mysql://grr:grr@db:3306/grr?serverVersion=10.11.2-MariaDB&charset=utf8mb4
+      TABLE_PREFIX: grr
     volumes:
       - .:/app
       - backend_vendor:/app/backend/vendor

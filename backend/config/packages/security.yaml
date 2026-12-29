@@ -10,6 +10,10 @@ security:
         dev:
             pattern: ^/(_profiler|_wdt)/
             security: false
+        # Avant l'installation, il n'y a ni compte ni session
+        installation:
+            pattern: ^/api/installation
+            security: false
         # Pour les autres applications : un jeton à chaque requête, jamais de session
         public_api:
             pattern: ^/api/v1/
