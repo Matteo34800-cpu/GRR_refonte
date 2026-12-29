@@ -130,10 +130,6 @@ test('montre l’historique du plus ancien au plus récent', async () => {
 });
 
 test('la fiche s’ouvre en fenêtre depuis le planning', async () => {
-  // jsdom ne sait pas ouvrir les <dialog>
-  HTMLDialogElement.prototype.showModal = function showModal() {
-    this.open = true;
-  };
   const planned = {
     id: 7, color: 'A', isFull: false, canOpen: true, tooltip: null, isBorrowed: false, confirmBefore: null, awaitsModeration: false,
     isKeyGiven: false, isMailReceived: null, isParticipant: false, hasAttachment: false, firstSlot: 0, slotCount: 1,

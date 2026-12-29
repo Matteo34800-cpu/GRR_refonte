@@ -5,6 +5,7 @@ import { ApiError } from '../../shared/api/client';
 import { longDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { BbText } from '../../shared/text/BbText';
+import { ContactLink } from '../../shared/ui/ContactLink';
 import { Icon } from '../../shared/ui/Dropdown';
 import { dayUrl } from '../planning/address';
 import { useBooking, useDeleteBooking, type BookingDetails, type DeletionScope, type Person } from './api';
@@ -217,7 +218,7 @@ function PlanningLink({ label, to }: { label: string; to: string }) {
 export function PersonName({ person: { name, isUnknown, contactUrl } }: { person: Person }) {
   const { t } = useI18n();
   if (contactUrl) {
-    return <a href={contactUrl}>{name}</a>;
+    return <ContactLink url={contactUrl}>{name}</ContactLink>;
   }
   return isUnknown ? `${t('utilisateur_inconnu')}${name})` : name;
 }

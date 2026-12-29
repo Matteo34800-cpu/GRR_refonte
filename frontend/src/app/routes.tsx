@@ -10,6 +10,8 @@ import { ConfirmationLetterPage } from '../features/bookings/ConfirmationLetterP
 import { BookingFormPage } from '../features/bookings/editing/BookingFormPage';
 import { ExchangePage } from '../features/bookings/exchange/ExchangePage';
 import { ModerationPage } from '../features/bookings/moderation/ModerationPage';
+import { ContactPage } from '../features/contact/ContactPage';
+import { ContentPage } from '../features/content/ContentPage';
 import { UnsubscribePage } from '../features/mail/UnsubscribePage';
 import { DayPlanningPage } from '../features/planning/day/DayPlanningPage';
 import { HomeRedirect } from '../features/planning/HomeRedirect';
@@ -27,11 +29,13 @@ import { NotPortedPage } from './NotPortedPage';
 export const routes: RouteObject[] = [
   { path: 'login', element: <LoginPage /> },
   { path: 'deconnexion', element: <LoggedOutPage /> },
-  ...['reinitmdp', 'creationcompte', 'contact', 'page'].map((path) => ({ path, element: <NotPortedPage /> })),
+  ...['reinitmdp', 'creationcompte'].map((path) => ({ path, element: <NotPortedPage /> })),
+  { path: 'contact', element: <ContactPage /> },
   {
     element: <MainLayout />,
     children: [
       { path: 'contactresa', element: <BookingRequestPage /> },
+      { path: 'page', element: <ContentPage /> },
       { path: 'desinscription', element: <UnsubscribePage /> },
     ],
   },
