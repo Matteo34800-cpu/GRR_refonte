@@ -124,11 +124,11 @@ function AccountForm({ login, user: { details, groups, choices }, existing }: Fo
             {...bind('isLocal')}
           />
           {values.isLocal && <PasswordBlock isNew={!login} rules={choices.passwordRules} password={password} details={form} initialMustChange={details.mustChangePassword} />}
-          <Switch id="p_desactive_mail" label={<strong>Désactiver l'envoi de mail à cet utilisateur</strong>} {...bind('refusesMails')} />
+          <Switch id="p_desactive_mail" isStrong label="Désactiver l'envoi de mail à cet utilisateur" {...bind('refusesMails')} />
           {existing?.hasTwoFactor && (
-            <Switch id="p_reinit_double_auth" label={<strong>{t('double_auth_admin_reinit')}</strong>} help={t('double_auth_admin_reinit_explication')} {...others.bind('resetsTwoFactor')} />
+            <Switch id="p_reinit_double_auth" isStrong label={t('double_auth_admin_reinit')} help={t('double_auth_admin_reinit_explication')} {...others.bind('resetsTwoFactor')} />
           )}
-          {!login && <Switch id="p_envoi_mail_creation" label={<strong>{t('admin_user_envoi_mail_creation')}</strong>} {...others.bind('sendsMail')} />}
+          {!login && <Switch id="p_envoi_mail_creation" isStrong label={t('admin_user_envoi_mail_creation')} {...others.bind('sendsMail')} />}
           <div className="form-group" id="p_groupes">
             <strong>{t('groupes')}</strong>
             <DualList items={choices.groups} height={100} {...others.bind('groups')} />
@@ -174,7 +174,7 @@ function PasswordBlock({ isNew, rules, password: { values, bind }, details, init
           <PasswordConditions rules={rules} password={values.password} confirmation={values.confirmation} />
         </div>
       </div>
-      <Switch id="p_changepwd" label={<strong>{t('user_change_pwd_connexion')}</strong>} {...details.bind('mustChangePassword')} />
+      <Switch id="p_changepwd" isStrong label={t('user_change_pwd_connexion')} {...details.bind('mustChangePassword')} />
     </div>
   );
 }

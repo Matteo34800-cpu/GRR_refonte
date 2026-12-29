@@ -77,9 +77,9 @@ export function SelectField<Value extends string | number | boolean | null>({ id
   );
 }
 
-export function Select<Value extends string | number | boolean | null>({ value, onChange, choices, ...select }: Binding<Value> & { id?: string; 'aria-label'?: string; choices: Choices<Value> }) {
+export function Select<Value extends string | number | boolean | null>({ value, onChange, choices, id, className = 'form-control', 'aria-label': ariaLabel }: Binding<Value> & { id?: string; 'aria-label'?: string; className?: string; choices: Choices<Value> }) {
   return (
-    <select {...select} className="form-control" value={choices.findIndex(([choice]) => choice === value)} onChange={(event) => onChange((choices[Number(event.target.value)] as readonly [Value, string])[0])}>
+    <select id={id} aria-label={ariaLabel} className={className} value={choices.findIndex(([choice]) => choice === value)} onChange={(event) => onChange((choices[Number(event.target.value)] as readonly [Value, string])[0])}>
       {choices.map(([, name], index) => (
         <option key={index} value={index}>
           {name}
@@ -94,15 +94,16 @@ interface SwitchProps extends Binding<boolean> {
   label: ReactNode;
   help?: ReactNode;
   className?: string;
+  isStrong?: boolean;
   isDisabled?: boolean;
 }
 
-export function Switch({ id, label, help, className = '', isDisabled = false, value, onChange }: SwitchProps) {
+export function Switch({ id, label, help, className = '', isStrong = false, isDisabled = false, value, onChange }: SwitchProps) {
   return (
     <div className="form-group">
       <div className={`custom-control custom-switch ${className}`}>
         <input type="checkbox" className="custom-control-input" id={id} checked={value} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
-        <label className="custom-control-label font-weight-normal" htmlFor={id}>
+        <label className={`custom-control-label ${isStrong ? '' : 'font-weight-normal'}`} htmlFor={id}>
           {label}
         </label>
       </div>

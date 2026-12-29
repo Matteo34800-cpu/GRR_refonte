@@ -85,6 +85,6 @@ test('une demande est acceptée avec un autre identifiant, ou refusée', async (
   await waitFor(() => expect(sent(fetchMock, 'POST')).toEqual({ login: 'ZOE', status: 'utilisateur' }));
 
   await userEvent.click(screen.getByRole('button', { name: 'admin_user_demandes_refuser' }));
-  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'admin_user_demandes_refuser' }));
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'YES' }));
   await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/4/refuse'))).toBe(true));
 });

@@ -1,0 +1,33 @@
+.tag-select {
+  position: relative;
+}
+
+.tag-select-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-height: calc(2.25rem + 2px);
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+.tag-select-tag {
+  padding: 0 0.5rem 0 0.25rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+}
+
+.tag-select-tag button {
+  padding: 0 0.125rem;
+  border: 0;
+  background: none;
+}
+
+.tag-select-open {
+  flex: 1;
+  min-width: 2rem;
+  border: 0;
+  background: none;
+}

@@ -11,6 +11,8 @@ for (const path of [
   'css/grr-header.css',
   'css/adminlte/adminlte.min.css',
   'images/drapeaux',
+  'images/templatelogin1.png',
+  'images/templatelogin2.png',
   'jslib/bootstrap/css/bootstrap.min.css',
   'jslib/fontawesome-free/css/all.min.css',
   'jslib/fontawesome-free/webfonts',

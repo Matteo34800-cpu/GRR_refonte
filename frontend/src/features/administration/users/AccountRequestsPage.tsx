@@ -2,10 +2,10 @@ import { useState } from 'react';
 
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
-import { Dialog } from '../../../shared/ui/Dialog';
 import type { Column } from '../../../shared/ui/table/columns';
 import { DataTable } from '../../../shared/ui/table/DataTable';
 import { Card } from '../form/Card';
+import { ConfirmationDialog } from '../form/ConfirmationDialog';
 import { useSave } from '../form/useSave';
 import { STATUS_NAMES, useAccountRequests, type AccountRequest, type Status } from './api';
 
@@ -95,40 +95,13 @@ export function AccountRequestsPage() {
     <Card title={t('admin_user_demandes')}>
       <DataTable columns={columns} rows={requests} rowKey={({ id }) => id} />
       {toRefuse && (
-        <RefusalDialog
-          name={`${toRefuse.firstName} ${toRefuse.lastName}`}
-          onConfirm={() => {
-            refuse.mutate(toRefuse.id);
-            setToRefuse(null);
-          }}
-          onClose={() => setToRefuse(null)}
-        />
+        <ConfirmationDialog title={t('admin_user_demandes_refuser')} onConfirm={() => refuse.mutate(toRefuse.id)} onClose={() => setToRefuse(null)}>
+          <strong>
+            {toRefuse.firstName} {toRefuse.lastName}
+          </strong>
+          <p className="mb-0">{t('admin_user_demandes_refuser_confirm')}</p>
+        </ConfirmationDialog>
       )}
     </Card>
-  );
-}
-
-function RefusalDialog({ name, onConfirm, onClose }: { name: string; onConfirm: () => void; onClose: () => void }) {
-  const { t } = useI18n();
-  return (
-    <Dialog
-      label={t('admin_user_demandes_refuser')}
-      onClose={onClose}
-      footer={
-        <div className="modal-footer justify-content-between">
-          <button type="button" className="btn btn-outline-dark" onClick={onClose}>
-            {t('cancel')}
-          </button>
-          <button type="button" className="btn btn-danger" onClick={onConfirm}>
-            {t('admin_user_demandes_refuser')}
-          </button>
-        </div>
-      }
-    >
-      <div className="modal-body">
-        <strong>{name}</strong>
-        <p className="mb-0">{t('admin_user_demandes_refuser_confirm')}</p>
-      </div>
-    </Dialog>
   );
 }

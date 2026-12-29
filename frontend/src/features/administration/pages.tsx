@@ -14,6 +14,13 @@ import { DeletionPage } from './resources/DeletionPage';
 import { ResourcesPage } from './resources/ResourcesPage';
 import { RoomFormPage } from './resources/RoomFormPage';
 import { SitesPage } from './resources/SitesPage';
+import { ACCOUNT_LABELS, AccountSettingsPage } from './settings/AccountSettingsPage';
+import { BOOKING_LABELS } from './settings/bookingSettings';
+import { BookingSettingsPage } from './settings/BookingSettingsPage';
+import { GENERAL_LABELS, GeneralSettingsPage } from './settings/GeneralSettingsPage';
+import { LOGIN_LABELS, LoginSettingsPage } from './settings/LoginSettingsPage';
+import { SEARCH_LABELS, SearchSettingsPage } from './settings/SearchSettingsPage';
+import { searchableFields } from './settings/useSettingsForm';
 import { AccountRequestsPage } from './users/AccountRequestsPage';
 import { UserFormPage } from './users/UserFormPage';
 import { UsersPage } from './users/UsersPage';
@@ -34,6 +41,7 @@ export interface AdminPageDefinition {
 /** Pages de l'administration. Pour en ajouter une : la déclarer ici, dans menu.ts et dans AdminPage.php. */
 export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_accueil: { title: 'admin_accueil', subtitle: 'Administration', element: <DashboardPage /> },
+  admin_page_generale: { title: 'admin_menu_page_generale', element: <GeneralSettingsPage />, fields: searchableFields(GENERAL_LABELS) },
   admin_site: { title: 'admin_site', element: <SitesPage /> },
   admin_room: { title: 'admin_room', element: <ResourcesPage /> },
   admin_edit_domaine: { title: 'admin_room', element: <AreaFormPage />, menuPage: 'admin_room' },
@@ -43,6 +51,7 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_type: { title: 'admin_type', element: <BookingTypesPage /> },
   admin_type_modify: { title: 'admin_type', element: <BookingTypeFormPage />, menuPage: 'admin_type' },
   admin_overload: { title: 'admin_overload', element: <CustomFieldsPage /> },
+  admin_page_compte: { title: 'admin_menu_page_compte', element: <AccountSettingsPage />, fields: searchableFields(ACCOUNT_LABELS) },
   admin_user: { title: 'admin_user', element: <UsersPage /> },
   admin_user_modify: { title: 'admin_user', element: <UserFormPage />, menuPage: 'admin_user' },
   admin_user_demandes: { title: 'admin_user_demandes_titre', element: <AccountRequestsPage /> },
@@ -58,6 +67,9 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
     element: <GrantPage grant="area-administration" page="admin_right_admin" param="p_id_area" label="areas" explanation="admin_right_admin_explain" />,
   },
   admin_access_area: { title: 'admin_access_area', element: <GrantPage grant="area-access" page="admin_access_area" param="p_id_area" label="areas" /> },
+  admin_page_reservation: { title: 'admin_menu_resa', subtitle: 'admin_menu_page_reservation', element: <BookingSettingsPage />, fields: searchableFields(BOOKING_LABELS) },
+  admin_page_stat: { title: 'admin_menu_page_stat', element: <SearchSettingsPage />, fields: searchableFields(SEARCH_LABELS) },
+  admin_page_connexion: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_page_connexion', element: <LoginSettingsPage />, fields: searchableFields(LOGIN_LABELS) },
   admin_right: { title: 'admin_right', element: <RoomManagersPage /> },
   admin_book_room: { title: 'admin_book_room', element: <GrantPage grant="room-booking" page="admin_book_room" param="p_id_room" label="rooms" /> },
 };
