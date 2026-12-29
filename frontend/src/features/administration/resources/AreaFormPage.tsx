@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { api } from '../../../shared/api/client';
 import { dayName } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 import { Card } from '../form/Card';
 import { FormRow, NumberField, RadioChoices, SelectField, Switch, TextField, useLevelChoices } from '../form/fields';
 import { FloatingButtons } from '../form/FloatingButtons';
@@ -174,7 +175,7 @@ function FeaturesCard({ area: { values, bind } }: { area: AreaValues }) {
       <Switch id="p_access_file" label={<strong>{t('ajout_fichier_joint')}</strong>} {...bind('acceptsAttachments')} />
       {values.acceptsAttachments && (
         <>
-          <small dangerouslySetInnerHTML={{ __html: t('ajout_fichier_joint_explain') }} />
+          <Html as="small" html={t('ajout_fichier_joint_explain')} />
           <SelectField id="p_user_right" label={t('admin_domaine_droit_consulter_fichiers')} {...bind('minimumLevelToSeeAttachments')} choices={levels} />
           <SelectField id="p_upload_file" label={t('admin_domaine_droit_televerser_fichiers')} {...bind('minimumLevelToAttach')} choices={levels} />
         </>
@@ -189,7 +190,7 @@ function AdvancedCard({ area: { values, bind } }: { area: AreaValues }) {
   return (
     <Card title={t('admin_domaine_fonctionnalites_avancees')} icon="exclamation" className="">
       <TextField id="p_ip_adr" label={t('ip_adr')} columns={[6, 6]} maxLength={15} {...bind('ipAddress')} />
-      <small dangerouslySetInnerHTML={{ __html: t('ip_adr_explain') }} />
+      <Html as="small" html={t('ip_adr_explain')} />
       <hr />
       <h5>{t('admin_domaine_restrictions')}</h5>
       <p>

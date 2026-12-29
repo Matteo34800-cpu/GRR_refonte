@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { api } from '../../../shared/api/client';
 import { daysBetween, weekday, type CalendarDate } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 import { FloatingButtons } from '../form/FloatingButtons';
 import { useSave } from '../form/useSave';
 import { usePageParams } from '../usePageParams';
@@ -44,7 +45,7 @@ export function ClosedDaysPage() {
     <CalendarForm key={calendar.year} name="closed" page="admin_calend_ignore" calendar={calendar}>
       {(days, yearChoice) => (
         <>
-          <p className="text-muted mb-3" dangerouslySetInnerHTML={{ __html: t('les_journees_cochees_sont_ignorees') }} />
+          <Html as="p" className="text-muted mb-3" html={t('les_journees_cochees_sont_ignorees')} />
           <div className="alert alert-warning">
             <h4>
               <i className="icon fa fa-warning" /> {t('attention')}

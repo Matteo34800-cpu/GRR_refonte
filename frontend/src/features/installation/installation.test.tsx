@@ -7,7 +7,7 @@ import type { Installation } from './api';
 import { InstallationPage } from './InstallationPage';
 
 // jsdom ne charge pas les feuilles de style, que React attend avant d'afficher
-vi.mock('../../app/ThemeStyles', () => ({ AdministrationStyles: () => null }));
+vi.mock('../../shared/ui/ThemeStyles', () => ({ AdministrationStyles: () => null }));
 
 const server = {
   connectionFile: { name: 'connect.inc.php', isWritable: true },

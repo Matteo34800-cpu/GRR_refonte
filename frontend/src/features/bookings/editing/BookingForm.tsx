@@ -6,6 +6,7 @@ import { FilePicker } from '../attachments/FilePicker';
 import { useAvailability, useSaveBooking, type BookingFormData, type BookingValues, type ConflictDetails } from './api';
 import { Availability } from './Availability';
 import { BeneficiaryFields } from './BeneficiaryFields';
+import './booking-form.css';
 import { CustomFieldInput } from './CustomFieldInput';
 import { Field, FieldError, RequiredMark } from './Field';
 import { ConfirmationField, OptionFields } from './OptionFields';
@@ -14,7 +15,6 @@ import { RoomFields } from './RoomFields';
 import { TimeFields } from './TimeFields';
 import { TypeField } from './TypeField';
 import { customFieldValue, fieldErrors, initialValues, placePayload, savePayload, selection } from './values';
-import './booking-form.css';
 
 const titles = { create: 'addentry', change: 'editentry', changeSeries: 'editseries', copy: 'copyentry' };
 
@@ -49,7 +49,7 @@ export function BookingForm({ form, onSaved, onCancel }: Props) {
     setShowsErrors(true);
     const firstField = Object.keys(errors)[0];
     if (firstField) {
-      document.getElementById(firstField)?.focus();
+      (event.currentTarget.elements.namedItem(firstField) as HTMLElement | null)?.focus();
     } else {
       save.mutate(savePayload(form, values));
     }

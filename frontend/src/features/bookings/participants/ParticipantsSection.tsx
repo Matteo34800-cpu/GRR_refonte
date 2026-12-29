@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 import { useI18n } from '../../../shared/i18n/i18n';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage';
 import type { BookingDetails } from '../api';
-import { ErrorMessage, PersonName } from '../BookingSheet';
+import { PersonName } from '../BookingSheet';
 import { useParticipation } from './api';
 import { RegistrationForm } from './RegistrationForm';
 

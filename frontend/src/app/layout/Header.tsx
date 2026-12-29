@@ -7,6 +7,7 @@ import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import { CustomLinks } from '../../shared/ui/CustomLinks';
 import { Icon } from '../../shared/ui/Dropdown';
+import { Html } from '../../shared/ui/Html';
 import { AccountMenu } from './AccountMenu';
 import { LanguageMenu } from './LanguageMenu';
 import { TodoLinks } from './TodoLinks';
@@ -63,7 +64,7 @@ export function Header() {
           </nav>
         </div>
         {config.headerMessageHtml && (
-          <div className="grr-header__message" dangerouslySetInnerHTML={{ __html: config.headerMessageHtml }} />
+          <Html className="grr-header__message" html={config.headerMessageHtml} />
         )}
       </div>
       <button
@@ -98,17 +99,17 @@ function ActionLinks({ session }: { session: Session }) {
       )}
       <TodoLinks session={session} />
       {permissions.administrate && (
-        <a className="grr-header__link" href="/admin/admin.php">
+        <Link className="grr-header__link" to="/admin/admin.php" reloadDocument>
           <Icon name="gear" />
           {t('admin')}
-        </a>
+        </Link>
       )}
       {connectedUsers !== null && (
-        <a className="grr-header__link" href="/admin/admin.php?p=admin_view_connexions">
+        <Link className="grr-header__link" to="/admin/admin.php?p=admin_view_connexions" reloadDocument>
           <Icon name="users" />
           {connectedUsers}
           {t(connectedUsers === 1 ? 'one_connected' : 'several_connected')}
-        </a>
+        </Link>
       )}
     </div>
   );

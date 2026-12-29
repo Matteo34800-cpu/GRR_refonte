@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 
 interface Information {
   version: string;
@@ -35,7 +36,7 @@ export function InformationPage() {
     { id: 'grr', title: t('admin_infos_onglet_grr'), content: <GrrTab data={data} support={support} /> },
     { id: 'serveur', title: t('admin_infos_onglet_serveur'), content: <ServerTab data={data} /> },
     // Page écrite par PHP lui-même
-    ...(data.server ? [{ id: 'infosphp', title: t('admin_infos_onglet_php'), content: <div className="table-responsive" dangerouslySetInnerHTML={{ __html: data.server.phpInfoHtml }} /> }] : []),
+    ...(data.server ? [{ id: 'infosphp', title: t('admin_infos_onglet_php'), content: <Html className="table-responsive" html={data.server.phpInfoHtml} /> }] : []),
     { id: 'fichierconfig', title: t('admin_infos_onglet_config'), content: <ConfigurationTab configuration={data.configuration} /> },
   ];
   return (

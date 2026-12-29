@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
+import { useDismiss } from '../../shared/ui/useDismiss';
 import { useCurrentUser } from '../authentication/session';
 import { SignOutLink } from '../authentication/SignOutLink';
 import { AdminSearch } from './AdminSearch';
@@ -19,9 +21,9 @@ export function AdminNavbar({ onToggleMenu }: { onToggleMenu: () => void }) {
           </button>
         </li>
         <li className="nav-item d-none d-sm-inline-block">
-          <a href="/" className="nav-link">
+          <Link to="/" className="nav-link" reloadDocument>
             {t('retour_planning')}
-          </a>
+          </Link>
         </li>
       </ul>
       <AdminSearch />
@@ -53,15 +55,7 @@ function AccountMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const menu = useRef<HTMLLIElement>(null);
 
-  useEffect(() => {
-    const close = (event: MouseEvent) => {
-      if (!menu.current?.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('click', close);
-    return () => document.removeEventListener('click', close);
-  }, []);
+  useDismiss(menu, isOpen, () => setIsOpen(false));
 
   return (
     <li ref={menu} className="nav-item dropdown">
@@ -70,10 +64,10 @@ function AccountMenu() {
         {user?.firstName} {user?.lastName}
       </button>
       <div className={`dropdown-menu dropdown-menu-right ${isOpen ? 'show' : ''}`}>
-        <a className="dropdown-item" href="/account?pc=moncompte">
+        <Link className="dropdown-item" to="/account?pc=moncompte" reloadDocument>
           <i className="fas fa-user-cog mr-2" />
           {t('manage_my_account')}
-        </a>
+        </Link>
         <div className="dropdown-divider" />
         <SignOutLink className="dropdown-item text-danger" icon={<i className="fas fa-sign-out-alt mr-2" />} />
       </div>

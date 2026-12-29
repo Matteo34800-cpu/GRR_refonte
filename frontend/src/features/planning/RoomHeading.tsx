@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import type { CalendarDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
+import { Html } from '../../shared/ui/Html';
 import { dayUrl } from './address';
 import type { PlannedRoom } from './api';
 
@@ -84,7 +85,7 @@ export function RoomStatus({ room }: { room: PlannedRoom }) {
           <span className="texte_ress_moderee">{t('reservations_moderees')}</span>
         </>
       )}
-      {room.commentHtml && <div dangerouslySetInnerHTML={{ __html: room.commentHtml }} />}
+      {room.commentHtml && <Html html={room.commentHtml} />}
       <br />
       <RoomLinks room={room} />
     </>
@@ -98,15 +99,15 @@ export function RoomLinks({ room }: { room: PlannedRoom }) {
     <>
       {room.canOpenSheet && (
         <>
-          <a href={`/ressourcefiche?id_room=${room.id}`} target="_blank" rel="noreferrer" title={t('fiche_ressource')}>
+          <Link to={`/ressourcefiche?id_room=${room.id}`} target="_blank" rel="noreferrer" title={t('fiche_ressource')}>
             <Icon name="magnifying-glass" />
-          </a>{' '}
+          </Link>{' '}
         </>
       )}
       {room.canConfigure && (
-        <a href={`/admin/admin.php?p=admin_edit_ressource&p_room=${room.id}&p_action=3`} title={t('editroom')}>
+        <Link to={`/admin/admin.php?p=admin_edit_ressource&p_room=${room.id}&p_action=3`} title={t('editroom')} reloadDocument>
           <Icon name="gear" />
-        </a>
+        </Link>
       )}
       {room.borrowedBooking !== null && (
         <Link to={`/vuereservation?id=${room.borrowedBooking}`} style={{ color: 'red' }} title={t('reservation_en_cours')}>

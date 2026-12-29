@@ -2,9 +2,9 @@ import { useState, type ReactNode, type SubmitEvent } from 'react';
 
 import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { SuccessMessage } from '../../shared/ui/SuccessMessage';
 import { useCurrentUser } from '../authentication/session';
-import { ErrorMessage } from '../bookings/BookingSheet';
 import { useAccount, useResetPreferences, useSaveAccount, type Account, type Profile } from './api';
 import { Field } from './Field';
 import { isValid, NO_PASSWORD, PasswordFields } from './PasswordFields';

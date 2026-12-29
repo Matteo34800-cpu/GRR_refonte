@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
@@ -71,9 +72,9 @@ export function RestorationSteps({ backup, onCancel }: { backup: CheckedBackup; 
       <div className="card-footer d-flex justify-content-between">
         {result ? (
           // Recharge toute l'application : les comptes et les réglages ne sont plus les mêmes
-          <a href="/login" className="btn btn-primary">
+          <Link to="/login" className="btn btn-primary" reloadDocument>
             <i className="fa fa-sign-in-alt" /> {t('msg_logout3')}
-          </a>
+          </Link>
         ) : (
           <>
             <button type="button" className="btn btn-secondary" disabled={restore.isPending} onClick={onCancel}>

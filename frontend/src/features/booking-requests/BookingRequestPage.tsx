@@ -5,9 +5,10 @@ import { ApiError } from '../../shared/api/client';
 import { useI18n } from '../../shared/i18n/i18n';
 import { CaptchaField } from '../../shared/ui/CaptchaField';
 import { Icon } from '../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { FieldProblem } from '../../shared/ui/FieldProblem';
+import { Html } from '../../shared/ui/Html';
 import { SuccessMessage } from '../../shared/ui/SuccessMessage';
-import { ErrorMessage } from '../bookings/BookingSheet';
 import { useRequestForm, useSendRequest, type BookingRequestInput, type RequestFormData } from './api';
 import './request-form.css';
 import { durationOf, validate, type RequestErrors, type RequestValues } from './validation';
@@ -47,7 +48,7 @@ export function BookingRequestPage() {
         )}
         {form && (
           <>
-            <div dangerouslySetInnerHTML={{ __html: form.introductionHtml }} />
+            <Html html={form.introductionHtml} />
             <RequestForm
               key={sentCount}
               form={form}

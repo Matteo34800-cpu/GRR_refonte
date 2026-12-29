@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
@@ -66,7 +68,7 @@ export function ClassicLoginPage() {
                   {config.passwordResetEnabled && (
                     <>
                       <br />
-                      <a href="/reinitmdp">{t('reinit_mdp_lien')}</a>
+                      <Link to="/reinitmdp" reloadDocument>{t('reinit_mdp_lien')}</Link>
                     </>
                   )}
                 </td>
@@ -79,9 +81,9 @@ export function ClassicLoginPage() {
       {config.accountRequestsEnabled && (
         <>
           <h4>
-            <a href="/creationcompte" className="btn btn-primary">
+            <Link to="/creationcompte" className="btn btn-primary" reloadDocument>
               {t('crea_compte_inscrivez')}
-            </a>
+            </Link>
           </h4>
           <br />
           <br />

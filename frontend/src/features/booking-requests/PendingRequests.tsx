@@ -1,8 +1,8 @@
 import { useState, type SubmitEvent } from 'react';
 
 import { useI18n } from '../../shared/i18n/i18n';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { SuccessMessage } from '../../shared/ui/SuccessMessage';
-import { ErrorMessage } from '../bookings/BookingSheet';
 import { useBookingFormat } from '../bookings/format';
 import { usePendingRequests, useRequestDecision, type PendingRequest, type RequestDecision } from './api';
 

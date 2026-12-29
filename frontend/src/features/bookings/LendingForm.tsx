@@ -5,8 +5,9 @@ import { Link } from 'react-router';
 import { api } from '../../shared/api/client';
 import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { refreshBookings, type BookingDetails, type Lending } from './api';
-import { ErrorMessage, PersonName } from './BookingSheet';
+import { PersonName } from './BookingSheet';
 
 const states = [
   { state: 'returned', label: 'signaler_reservation_en_cours_option_0' },

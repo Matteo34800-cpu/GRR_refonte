@@ -4,9 +4,9 @@ import { Link } from 'react-router';
 import { ApiError } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { Icon } from '../../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage';
 import { SuccessMessage } from '../../../shared/ui/SuccessMessage';
 import { PendingRequests } from '../../booking-requests/PendingRequests';
-import { ErrorMessage } from '../BookingSheet';
 import { useBookingFormat } from '../format';
 import { useDecision, usePendingBookings, type PendingBooking } from './api';
 

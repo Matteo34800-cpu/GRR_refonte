@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useI18n } from '../../shared/i18n/i18n';
-import { ErrorMessage } from '../bookings/BookingSheet';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { useAreaAccess, useRoomAccess, type Person } from './api';
 
 const centered = { textAlign: 'center' } as const;

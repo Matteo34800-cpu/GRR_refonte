@@ -5,7 +5,7 @@ import { api } from '../../shared/api/client';
 import { Dialog } from '../../shared/ui/Dialog';
 import { useSession } from '../authentication/session';
 import { closeAnnouncement, isAnnouncementClosed } from './closedAnnouncement';
-import { PageContent } from './ContentPage';
+import { PageContent } from './PageContent';
 
 /** Annonce de l'administrateur : montrée une fois par connexion, jusqu'à ce que la personne demande de ne plus la voir. */
 export function Announcement() {

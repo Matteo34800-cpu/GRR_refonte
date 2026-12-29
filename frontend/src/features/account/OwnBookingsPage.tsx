@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { longDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { BbText, plainText } from '../../shared/text/BbText';
-import { ErrorMessage } from '../bookings/BookingSheet';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { useBookingFormat } from '../bookings/format';
 import { useOwnBookings, type OwnBooking } from './api';
 

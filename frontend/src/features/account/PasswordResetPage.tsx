@@ -1,13 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { api } from '../../shared/api/client';
 import { useI18n } from '../../shared/i18n/i18n';
 import { PasswordChecklist } from '../../shared/password/PasswordChecklist';
 import type { PasswordRules } from '../../shared/password/rules';
 import { CaptchaField } from '../../shared/ui/CaptchaField';
-import { ErrorMessage } from '../bookings/BookingSheet';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 
 interface PasswordResetForm {
   findsByEmail: boolean;
@@ -80,9 +80,9 @@ function LinkRequest({ form: { findsByEmail, needsCaptcha, validityMinutes } }: 
         </div>
       )}
       <input className="btn btn-primary" type="submit" value={t('reinit_mdp_envoyer')} disabled={sending.isPending} />{' '}
-      <a className="btn btn-secondary" href="/login">
+      <Link className="btn btn-secondary" to="/login" reloadDocument>
         {t('reinit_mdp_retour_login')}
-      </a>
+      </Link>
     </form>
   );
 }
@@ -143,9 +143,9 @@ function Done({ children }: { children: ReactNode }) {
       <div className="alert alert-success" role="status">
         {children}
       </div>
-      <a className="btn btn-primary" href="/login">
+      <Link className="btn btn-primary" to="/login" reloadDocument>
         {t('reinit_mdp_retour_login')}
-      </a>
+      </Link>
     </>
   );
 }

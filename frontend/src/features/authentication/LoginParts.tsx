@@ -1,8 +1,11 @@
+import { Link } from 'react-router';
+
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import { ContactLink } from '../../shared/ui/ContactLink';
 import { CustomLinks } from '../../shared/ui/CustomLinks';
+import { Html } from '../../shared/ui/Html';
 
 const GRR_WEBSITE = 'https://grr.devome.com/';
 
@@ -14,7 +17,7 @@ export function LoginMessages({ error }: { error: string | null }) {
 
   return (
     <>
-      <p dangerouslySetInnerHTML={{ __html: homeMessageHtml }} />
+      <Html as="p" html={homeMessageHtml} />
       {warnings.map((warning) => (
         <div key={String(warning)} role="alert">
           <br />
@@ -43,13 +46,13 @@ export function LoginLinks() {
         )}
         {bookingRequestsEnabled && (
           <>
-            [<a href="/contactresa">{t('formulaire_reservation')}</a>]{' '}
+            [<Link to="/contactresa" reloadDocument>{t('formulaire_reservation')}</Link>]{' '}
           </>
         )}
         [
-        <a href="/page?pageaffiche=cgu" target="_blank">
+        <Link to="/page?pageaffiche=cgu" target="_blank">
           {t('cgu')}
-        </a>
+        </Link>
         ]
       </p>
     </>

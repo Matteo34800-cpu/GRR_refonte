@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router';
+
 const BOOTSTRAP = 'jslib/bootstrap/css/bootstrap.min.css';
 const FONT_AWESOME = 'jslib/fontawesome-free/css/all.min.css';
 const DEFAULT_THEME = 'css/themes/default/css/style.css';
@@ -32,7 +34,7 @@ function sheetsFor(pathname: string, { theme, customColors, customCss }: Props):
 const legacy = (path: string) => `/legacy/${path}`;
 
 export function ThemeStyles(props: Props) {
-  const { pathname } = window.location;
+  const { pathname } = useLocation();
   return isAdministration(pathname) ? <AdministrationStyles /> : <Sheets paths={sheetsFor(pathname, props)} />;
 }
 

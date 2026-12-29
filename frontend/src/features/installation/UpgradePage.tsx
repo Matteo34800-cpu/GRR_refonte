@@ -1,6 +1,8 @@
-import { DefaultStyles } from '../../app/ThemeStyles';
+import { Link } from 'react-router';
+
 import { ApiError } from '../../shared/api/client';
 import { createTranslate } from '../../shared/i18n/i18n';
+import { DefaultStyles } from '../../shared/ui/ThemeStyles';
 import { useUpgrade, useUpgradeState } from './api';
 
 /** Mise à jour d'une base d'une ancienne version : seule page accessible tant qu'elle n'est pas faite. */
@@ -39,7 +41,7 @@ export function UpgradePage() {
           <p>{t('maj_no_update_to_do')}</p>
           <p style={{ textAlign: 'center' }}>
             {/* Chargement complet : GRR relit tout dans la base mise à jour */}
-            <a href="/">{t('welcome')}</a>
+            <Link to="/" reloadDocument>{t('welcome')}</Link>
           </p>
         </>
       )}
