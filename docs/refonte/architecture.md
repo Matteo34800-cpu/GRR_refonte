@@ -153,3 +153,6 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Calendriers de l'administration | Montrent des mois entiers, même hors de la période de réservation | Ne montrent que les jours ouverts aux réservations |
 | Réservation en bloc | Une page rechargée à chaque étape | Une seule page, rien n'est envoyé avant la dernière étape ; tout est enregistré, ou rien |
 | Suppression par dates | Laisse les fichiers joints sur le disque | Supprime aussi les fichiers joints |
+| Serveur de mails | Le mot de passe vide ne dit pas s'il est gardé ; le mail d'essai annonce un succès même si l'envoi est désactivé | L'essai signale que l'envoi est désactivé ; `log_mail` et le nom de l'expéditeur restent sans effet, comme avant |
+| Modèles de mails | Enregistre tous les modèles de toutes les langues | N'enregistre que ceux qui ont changé ; réinitialiser efface la modification |
+| `$gc_MaxMail` | 30 envois au plus par page | Sans limite : les mails partent après la réponse |
