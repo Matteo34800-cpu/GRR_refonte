@@ -16,6 +16,13 @@ class Booking
 {
     private const BORROWED = 'y';
     private const LATE = 'e';
+    private const NOT_BORROWED = '-';
+    private const CONFIRMED = -1;
+    private const ISOLATED = 0;
+    /** Réservation d'une série, modifiée ensuite à part. */
+    private const CHANGED_IN_SERIES = 2;
+    private const TITLE_LENGTH = 80;
+    private const EXTERNAL_BENEFICIARY_LENGTH = 200;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -75,6 +82,9 @@ class Booking
     #[ORM\Column(name: 'repeat_id')]
     private int $seriesId = 0;
 
+    #[ORM\Column(name: 'entry_type')]
+    private int $seriesLink = self::ISOLATED;
+
     #[ORM\Column(name: 'jours')]
     private int $cycleDay = 0;
 
@@ -84,12 +94,49 @@ class Booking
     #[ORM\Column(name: 'supprimer')]
     private bool $deleted = false;
 
-    public function __construct(Room $room, \DateTimeInterface $start, \DateTimeInterface $end)
+    public function __construct(Room $room, \DateTimeInterface $start, \DateTimeInterface $end, ?User $creator = null)
+    {
+        $this->move($room, $start, $end);
+        $this->creator = $creator?->getUserIdentifier() ?? '';
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function move(Room $room, \DateTimeInterface $start, \DateTimeInterface $end): void
     {
         $this->room = $room;
         $this->start = $start->getTimestamp();
         $this->end = $end->getTimestamp();
-        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function describe(BookingContent $content): void
+    {
+        $this->title = StoredText::encode($content->title, self::TITLE_LENGTH);
+        $this->description = StoredText::encode($content->description);
+        $this->typeLetter = $content->typeLetter;
+        $this->beneficiary = $content->beneficiary;
+        $this->externalBeneficiary = '' === $content->externalName ? '' : StoredText::encode(
+            str_replace('|', '', $content->externalName).'|'.$content->externalEmail,
+            self::EXTERNAL_BENEFICIARY_LENGTH,
+        );
+        $this->customFieldValues = self::joinCustomFields($content->customFields);
+        $this->maxParticipants = $content->maxParticipants;
+        $this->keyGiven = (int) $content->isKeyGiven;
+        $this->mailReceived = (int) $content->isMailReceived;
+        $this->confirmBefore = $content->confirmBefore?->getTimestamp() ?? self::CONFIRMED;
+        if ($content->isBorrowed !== $this->isBorrowed()) {
+            $this->borrowing = $content->isBorrowed ? self::BORROWED : self::NOT_BORROWED;
+        }
+    }
+
+    /** À appeler quand la réservation est modifiée seule : elle peut alors différer du reste de sa série. */
+    public function changeAlone(): void
+    {
+        $this->seriesLink = 0 === $this->seriesId ? self::ISOLATED : self::CHANGED_IN_SERIES;
+    }
+
+    public function moderate(ModerationState $state): void
+    {
+        $this->moderation = $state->value;
     }
 
     public function id(): int
@@ -146,7 +193,7 @@ class Booking
 
     public function externalBeneficiaryEmail(): string
     {
-        return explode('|', $this->externalBeneficiary)[1] ?? '';
+        return StoredText::decode(explode('|', $this->externalBeneficiary)[1] ?? '');
     }
 
     public function isCreatedBy(?User $user): bool
@@ -228,5 +275,16 @@ class Booking
         $pattern = \sprintf('~@%1$d@(.*)@/%1$d@~s', $fieldId);
 
         return preg_match($pattern, $this->customFieldValues ?? '', $match) ? StoredText::decode(urldecode($match[1])) : '';
+    }
+
+    /** @param array<int, string> $values */
+    private static function joinCustomFields(array $values): string
+    {
+        $joined = '';
+        foreach ($values as $fieldId => $value) {
+            $joined .= \sprintf('@%1$d@%2$s@/%1$d@', $fieldId, urlencode(StoredText::encode($value)));
+        }
+
+        return $joined;
     }
 }

@@ -24,8 +24,15 @@ final class StoredText
     }
 
     /** À utiliser à chaque écriture tant que l'ancienne version, qui affiche ces textes tels quels, sert sur la même base. */
-    public static function encode(string $text): string
+    public static function encode(string $text, ?int $maxLength = null): string
     {
-        return htmlspecialchars($text, \ENT_QUOTES | \ENT_HTML401);
+        $encoded = htmlspecialchars($text, \ENT_QUOTES | \ENT_HTML401);
+        // Couper le texte échappé pourrait couper une entité : on raccourcit le texte de départ
+        while (null !== $maxLength && mb_strlen($encoded) > $maxLength) {
+            $text = mb_substr($text, 0, -1);
+            $encoded = htmlspecialchars($text, \ENT_QUOTES | \ENT_HTML401);
+        }
+
+        return $encoded;
     }
 }

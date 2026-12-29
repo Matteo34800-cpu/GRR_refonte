@@ -27,6 +27,9 @@ class BookingType
     #[ORM\Column(name: 'order_display')]
     private int $position = 0;
 
+    #[ORM\Column(name: 'disponible', length: 1)]
+    private string $minimumLevel = '2';
+
     #[ORM\Column(name: 'couleurhexa', length: 10)]
     private string $backgroundColor = '';
 
@@ -59,6 +62,12 @@ class BookingType
     public function position(): int
     {
         return $this->position;
+    }
+
+    /** Niveau de droits à partir duquel ce type est proposé. */
+    public function minimumLevel(): int
+    {
+        return (int) $this->minimumLevel;
     }
 
     public function color(): Color

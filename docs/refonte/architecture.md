@@ -51,3 +51,13 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Fiche, champs additionnels confidentiels | visibles de tous s'ils étaient affichés dans les plannings | réservés aux administrateurs, au bénéficiaire et au créateur |
 | Titre et description mis en forme ([b], [url]…) | une adresse « javascript: » était acceptée | seules les adresses web sont des liens |
 | Fiche, copie | proposée à tous ceux qui voient la ressource | proposée à ceux qui peuvent la réserver |
+| Formulaire, réservation faite pour un autre | un simple utilisateur qui la modifiait la prenait à son nom | le bénéficiaire est gardé |
+| Formulaire, personne extérieure | acceptée de tous par une requête directe | réservée à ceux qui peuvent réserver pour un autre |
+| Formulaire, options de la ressource (clé, participants, modération…) | celles de la ressource de départ, même après en avoir changé | celles de la ressource choisie |
+| Formulaire, modification | remettait à zéro la clé, le courrier et l'emprunt quand leur case n'était pas affichée | leur valeur est gardée |
+| Formulaire, heure | saisie avec une horloge jQuery | champ d'heure du navigateur, au format de l'ordinateur |
+| Formulaire, « définir par défaut » | oublié à la fermeture du navigateur | gardé |
+| Formulaire, conflits | montraient le titre des réservations confidentielles ; page séparée pour les supprimer | titre masqué sans droit de lecture ; suppression proposée dans le formulaire |
+| Limite de réservations, plusieurs ressources à la fois | chaque ressource comptait pour les suivantes, même dans la limite propre à chacune | seules les réservations de la ressource comptent dans sa limite |
+| Réservation finissant à minuit | échappait au contrôle de l'heure de fermeture | contrôlée comme les autres |
+| Durée en jours | décalée d'une heure au changement d'heure | garde la même heure |

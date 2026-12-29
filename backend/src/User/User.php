@@ -83,7 +83,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return StoredText::decode($this->lastName);
     }
 
-    /** Un statut inconnu donne les droits les plus faibles. */
     public function fullName(): string
     {
         return $this->firstName().' '.$this->lastName();
@@ -94,6 +93,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
+    /** Un statut inconnu donne les droits les plus faibles. */
     public function status(): UserStatus
     {
         return UserStatus::tryFrom($this->status) ?? UserStatus::Visitor;

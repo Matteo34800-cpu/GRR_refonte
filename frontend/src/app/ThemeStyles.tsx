@@ -10,6 +10,7 @@ export function ThemeStyles({ theme }: { theme: string }) {
     'css/themes/default/css/style.css',
     ...(theme === 'default' ? [] : [`css/themes/${theme}/css/style.css`]),
     'css/grr-header.css',
+    'jslib/select2/css/select2.min.css',
     'jslib/fontawesome-free/css/all.min.css',
   ];
   return sheets.map((sheet) => <link key={sheet} rel="stylesheet" href={`/legacy/${sheet}`} precedence="legacy" />);

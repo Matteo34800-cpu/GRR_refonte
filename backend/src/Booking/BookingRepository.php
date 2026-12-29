@@ -37,6 +37,16 @@ class BookingRepository extends ServiceEntityRepository
         return $bookings;
     }
 
+    /**
+     * Réservations qui occupent déjà la ressource à cette heure.
+     *
+     * @return list<Booking>
+     */
+    public function overlapping(Room $room, int $start, int $end, ?Booking $except = null): array
+    {
+        return array_values(array_filter($this->between([$room], $start, $end), static fn (Booking $booking): bool => $booking !== $except));
+    }
+
     /** @return list<Booking> */
     public function ofSeries(int $seriesId): array
     {

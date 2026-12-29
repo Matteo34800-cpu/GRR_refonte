@@ -79,6 +79,13 @@ class Room
     #[ORM\Column(name: 'active_participant')]
     private int $participantLevel = 0;
 
+    #[ORM\Column(name: 'nb_participant_defaut')]
+    private int $defaultMaxParticipants = 0;
+
+    /** 0 : on choisit une durée ; sinon une date et une heure de fin. */
+    #[ORM\Column(name: 'type_affichage_reser')]
+    private int $endInput = 0;
+
     #[ORM\Column(name: 'who_can_see')]
     private int $minimumLevelToSee = 0;
 
@@ -208,6 +215,23 @@ class Room
     public function acceptsParticipants(): bool
     {
         return $this->participantLevel > 0;
+    }
+
+    /** Niveau de droits à partir duquel on peut ouvrir une réservation aux participants ; 0 : personne. */
+    public function participantLevel(): int
+    {
+        return $this->participantLevel;
+    }
+
+    public function defaultMaxParticipants(): int
+    {
+        return $this->defaultMaxParticipants;
+    }
+
+    /** Dans le formulaire, choisit-on une durée plutôt qu'une date de fin ? */
+    public function asksDuration(): bool
+    {
+        return 0 === $this->endInput;
     }
 
     public function minimumLevelToSee(): int

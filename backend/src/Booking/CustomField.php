@@ -23,6 +23,16 @@ class CustomField
     #[ORM\Column(name: 'fieldname', length: 55)]
     private string $name;
 
+    #[ORM\Column(name: 'fieldtype', length: 25)]
+    private string $type = 'text';
+
+    /** Choix séparés par « | » ; un « & » marque ceux qui sont proposés d'office. */
+    #[ORM\Column(name: 'fieldlist', type: 'text')]
+    private string $choices = '';
+
+    #[ORM\Column(name: 'obligatoire', length: 1)]
+    private string $required = 'n';
+
     #[ORM\Column(name: 'affichage', length: 1)]
     private string $shownInPlanning = 'n';
 
@@ -50,6 +60,31 @@ class CustomField
         return StoredText::decode($this->name);
     }
 
+    public function type(): CustomFieldType
+    {
+        return CustomFieldType::tryFrom($this->type) ?? CustomFieldType::Text;
+    }
+
+    public function isRequired(): bool
+    {
+        return 'y' === $this->required;
+    }
+
+    /** @return list<string> pour une liste ou des cases à cocher */
+    public function choices(): array
+    {
+        return array_map(static fn (string $choice): string => trim($choice, '&'), $this->rawChoices());
+    }
+
+    /** @return list<string> */
+    public function defaultChoices(): array
+    {
+        return array_values(array_map(
+            static fn (string $choice): string => trim($choice, '&'),
+            array_filter($this->rawChoices(), static fn (string $choice): bool => str_starts_with($choice, '&')),
+        ));
+    }
+
     public function isShownInPlanning(): bool
     {
         return 'y' === $this->shownInPlanning;
@@ -59,5 +94,13 @@ class CustomField
     public function isConfidential(): bool
     {
         return 'y' === $this->confidential;
+    }
+
+    /** @return list<string> */
+    private function rawChoices(): array
+    {
+        $choices = array_map(trim(...), explode('|', StoredText::decode($this->choices)));
+
+        return array_values(array_filter($choices, static fn (string $choice): bool => '' !== $choice));
     }
 }

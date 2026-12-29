@@ -58,6 +58,22 @@ class Area
     #[ORM\Column(name: 'max_booking')]
     private int $maxBookingsPerUser = -1;
 
+    /** Durée proposée pour une nouvelle réservation ; 0 : un créneau. */
+    #[ORM\Column(name: 'duree_par_defaut_reservation_area')]
+    private int $defaultDuration = 0;
+
+    #[ORM\Column(name: 'duree_max_resa_area')]
+    private int $maxDuration = -1;
+
+    #[ORM\Column(name: 'id_type_par_defaut')]
+    private int $defaultBookingType = -1;
+
+    #[ORM\Column(name: 'description_breve', nullable: true)]
+    private ?int $titlePolicy = 1;
+
+    #[ORM\Column(name: 'description_complete', nullable: true)]
+    private ?int $descriptionPolicy = 0;
+
     /** @var Collection<int, Site> un seul site en pratique, mais l'ancien schéma passe par une table de liaison */
     #[ORM\ManyToMany(targetEntity: Site::class)]
     #[ORM\JoinTable(name: 'j_site_area')]
@@ -148,5 +164,33 @@ class Area
     public function maxBookingsPerUser(): int
     {
         return $this->maxBookingsPerUser;
+    }
+
+    /** Durée en secondes proposée pour une nouvelle réservation. */
+    public function defaultDuration(): int
+    {
+        return $this->defaultDuration ?: $this->slotSeconds;
+    }
+
+    /** En minutes, ou en jours si le domaine utilise des créneaux intitulés. -1 : pas de limite. */
+    public function maxDuration(): int
+    {
+        return $this->maxDuration;
+    }
+
+    /** Identifiant du type de réservation proposé d'office ; -1 : aucun. */
+    public function defaultBookingType(): int
+    {
+        return $this->defaultBookingType;
+    }
+
+    public function titlePolicy(): TitlePolicy
+    {
+        return TitlePolicy::tryFrom($this->titlePolicy ?? 1) ?? TitlePolicy::Required;
+    }
+
+    public function descriptionPolicy(): DescriptionPolicy
+    {
+        return DescriptionPolicy::tryFrom($this->descriptionPolicy ?? 0) ?? DescriptionPolicy::Optional;
     }
 }

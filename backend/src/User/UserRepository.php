@@ -34,6 +34,18 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         $this->getEntityManager()->flush();
     }
 
+    /** @return list<User> comptes actifs, par nom */
+    public function active(): array
+    {
+        /** @var list<User> $users */
+        $users = $this->createQueryBuilder('user')
+            ->where("user.state != 'inactif'")
+            ->orderBy('user.lastName')->addOrderBy('user.firstName')
+            ->getQuery()->getResult();
+
+        return $users;
+    }
+
     /**
      * @param list<string> $logins
      *
