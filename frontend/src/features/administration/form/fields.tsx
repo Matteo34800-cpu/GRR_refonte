@@ -98,6 +98,11 @@ interface SwitchProps extends Binding<boolean> {
   isDisabled?: boolean;
 }
 
+interface CheckboxProps extends SwitchProps {
+  /** Couleur de la case une fois cochée, quand le choix a des conséquences. */
+  color?: 'warning' | 'danger';
+}
+
 export function Switch({ id, label, help, className = '', isStrong = false, isDisabled = false, value, onChange }: SwitchProps) {
   return (
     <div className="form-group">
@@ -113,10 +118,10 @@ export function Switch({ id, label, help, className = '', isStrong = false, isDi
 }
 
 /** Case à cocher simple, avec son intitulé à droite. */
-export function Checkbox({ id, label, isStrong = false, isDisabled = false, value, onChange }: SwitchProps) {
+export function Checkbox({ id, label, isStrong = false, isDisabled = false, color, value, onChange }: CheckboxProps) {
   return (
     <div className="custom-control custom-checkbox">
-      <input type="checkbox" className="custom-control-input" id={id} checked={value} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
+      <input type="checkbox" className={`custom-control-input ${color ? `custom-control-input-${color}` : ''}`} id={id} checked={value} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
       <label className={`custom-control-label ${isStrong ? '' : 'font-weight-normal'}`} htmlFor={id}>
         {label}
       </label>

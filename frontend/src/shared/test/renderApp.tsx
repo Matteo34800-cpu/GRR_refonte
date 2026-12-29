@@ -49,7 +49,8 @@ export function renderApp(path: string, responses: FakeApi = {}) {
   };
   const fetchMock = vi.fn((url: string, { method = 'GET' }: RequestInit = {}) => {
     const response = api[`${method} ${url}`];
-    return Promise.resolve(new Response(JSON.stringify(response ? response.body : {}), { status: response ? (response.status ?? 200) : 404 }));
+    const body = response?.status === 204 ? null : JSON.stringify(response ? response.body : {});
+    return Promise.resolve(new Response(body, { status: response ? (response.status ?? 200) : 404 }));
   });
   vi.stubGlobal('fetch', fetchMock);
 

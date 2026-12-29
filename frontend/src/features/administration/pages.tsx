@@ -25,6 +25,8 @@ import { MAIL_SERVER_LABELS, MailServerPage } from './mails/MailServerPage';
 import { MailLogPage } from './mails/MailLogPage';
 import { MailRecipientsPage } from './mails/MailRecipientsPage';
 import { MailTemplatesPage } from './mails/MailTemplatesPage';
+import { DatabasePage } from './maintenance/DatabasePage';
+import { InformationPage } from './maintenance/InformationPage';
 import { AreaFormPage } from './resources/AreaFormPage';
 import { DeletionPage } from './resources/DeletionPage';
 import { ResourcesPage } from './resources/ResourcesPage';
@@ -101,6 +103,8 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_email_manager: { title: 'admin_email_manager', element: <MailRecipientsPage /> },
   admin_mails: { title: 'admin_mails', element: <MailTemplatesPage /> },
   admin_view_emails: { title: 'admin_view_emails', element: <MailLogPage /> },
+  admin_infos: { title: 'admin_infos', element: <InformationPage /> },
+  admin_nettoyage_bdd: { title: 'admin_nettoyage_bdd', element: <DatabasePage /> },
   admin_couleurs: { title: 'admin_couleurs', element: <ColorsPage /> },
   admin_page: { title: 'admin_page', element: <CustomLinksPage /> },
   admin_cgu: { title: 'admin_cgu', element: <TermsPage /> },
