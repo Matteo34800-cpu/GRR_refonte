@@ -1,0 +1,21 @@
+api_docs:
+    path: /api/docs
+    methods: GET
+    controller: nelmio_api_doc.controller.swagger_ui
+
+api_docs_json:
+    path: /api/docs.json
+    methods: GET
+    controller: nelmio_api_doc.controller.swagger_json
+
+api_docs_internal:
+    path: /api/docs/internal
+    methods: GET
+    controller: nelmio_api_doc.controller.swagger_ui
+    defaults: { area: internal }
+
+api_docs_internal_json:
+    path: /api/docs/internal.json
+    methods: GET
+    controller: nelmio_api_doc.controller.swagger_json
+    defaults: { area: internal }

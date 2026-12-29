@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\PublicApi\Api;
 
 use App\Access\UserAccess;
+use App\ApiDocumentation\Answer;
 use App\Booking\Booking;
 use App\Booking\BookingDeletion;
 use App\Booking\BookingRepository;
@@ -17,6 +18,7 @@ use App\PublicApi\PublicApiProblem;
 use App\PublicApi\View\BookingView;
 use App\Settings\Settings;
 use App\User\User;
+use OpenApi\Attributes as OA;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,6 +27,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
+#[OA\Tag('Réservations')]
+#[OA\Response(response: 'default', ref: '#/components/responses/Refusal')]
 #[Route('/api/v1', requirements: ['id' => Requirement::DIGITS], stateless: true)]
 final readonly class BookingController
 {
@@ -41,7 +45,12 @@ final readonly class BookingController
     ) {
     }
 
-    /** Réservations d'une ressource (« room_id »), d'un domaine (« area_id ») ou de tout ce qui est visible, entre « from » et « to ». */
+    /** Réservations d'une ressource, d'un domaine ou de tout ce qui est visible, sur sept jours par défaut. */
+    #[OA\Parameter(ref: '#/components/parameters/from')]
+    #[OA\Parameter(ref: '#/components/parameters/to')]
+    #[OA\QueryParameter(name: 'room_id', description: 'Seulement cette ressource', schema: new OA\Schema(type: 'integer'))]
+    #[OA\QueryParameter(name: 'area_id', description: 'Seulement ce domaine', schema: new OA\Schema(type: 'integer'))]
+    #[Answer('Booking', 'Réservations', isList: true, meta: 'Period')]
     #[Route('/entries', methods: ['GET'])]
     public function list(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
@@ -52,7 +61,10 @@ final readonly class BookingController
         return self::page($this->view->summaries($bookings, $user, $access), $start, $end);
     }
 
-    /** Réservations que la personne a créées ou dont elle est bénéficiaire. */
+    /** Réservations que la personne a créées ou dont elle est bénéficiaire, sur 90 jours par défaut. */
+    #[OA\Parameter(ref: '#/components/parameters/from')]
+    #[OA\Parameter(ref: '#/components/parameters/to')]
+    #[Answer('Booking', 'Réservations', isList: true, meta: 'Period')]
     #[Route('/me/entries', methods: ['GET'])]
     public function mine(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
@@ -67,12 +79,17 @@ final readonly class BookingController
         return self::page($entries, $start, $end);
     }
 
+    /** Une réservation. */
+    #[Answer('Booking', 'Réservation')]
     #[Route('/entries/{id}', methods: ['GET'])]
     public function show(int $id, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
         return new JsonResponse(['data' => $this->view->full($this->booking($id, $access), $user, $access)]);
     }
 
+    /** Réserve, avec les mêmes règles que le formulaire de GRR. */
+    #[OA\RequestBody(ref: '#/components/requestBodies/NewBooking')]
+    #[Answer('Booking', 'Réservation créée', status: 201)]
     #[Route('/entries', methods: ['POST'])]
     public function create(Request $request, #[CurrentUser] User $user, UserAccess $access, BookingCreation $creation): JsonResponse
     {
@@ -81,7 +98,9 @@ final readonly class BookingController
         return new JsonResponse(['data' => $this->view->full($booking, $user, $access)], 201, ['Location' => $request->getUriForPath('/api/v1/entries/'.$booking->id())]);
     }
 
-    /** « series » : 0 pour cette réservation, 1 pour toute sa série, 2 pour elle et les suivantes. */
+    /** Supprime une réservation, seule ou avec sa série. */
+    #[OA\QueryParameter(name: 'series', description: '0 : cette réservation, 1 : toute sa série, 2 : elle et les suivantes', schema: new OA\Schema(type: 'integer', enum: [0, 1, 2], default: 0))]
+    #[OA\Response(response: 204, description: 'Réservation supprimée')]
     #[Route('/entries/{id}', methods: ['DELETE'])]
     public function delete(int $id, Request $request, #[CurrentUser] User $user, UserAccess $access, BookingDeletion $deletion): Response
     {

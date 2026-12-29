@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\PublicApi\Api;
 
+use App\ApiDocumentation\Answer;
 use App\Authentication\LoginRestrictions;
 use App\Authentication\SessionLog;
 use App\Authentication\TwoFactor\CodeRequests;
@@ -19,6 +20,8 @@ use App\PublicApi\View\PersonView;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\User\User;
+use Nelmio\ApiDocBundle\Attribute\Security;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +30,8 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusExce
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 /** Donne et annule les jetons d'accès. */
+#[OA\Tag('Connexion')]
+#[OA\Response(response: 'default', ref: '#/components/responses/Refusal')]
 #[Route('/api/v1/auth', stateless: true)]
 final readonly class TokenController
 {
@@ -39,7 +44,16 @@ final readonly class TokenController
     ) {
     }
 
-    /** PasswordAuthenticator a déjà vérifié le mot de passe. */
+    /**
+     * Donne un jeton contre un identifiant et un mot de passe.
+     *
+     * Un refus « two_factor_required » contient « details.challenge », à renvoyer avec le code reçu par mail.
+     *
+     * @see PasswordAuthenticator vérifie le mot de passe avant d'arriver ici
+     */
+    #[Security(name: null)]
+    #[OA\RequestBody(ref: '#/components/requestBodies/Credentials')]
+    #[Answer('Token', 'Jeton créé', status: 201)]
     #[Route('/token', name: PasswordAuthenticator::ROUTE, methods: ['POST'])]
     public function create(Request $request, #[CurrentUser] User $user): JsonResponse
     {
@@ -47,6 +61,9 @@ final readonly class TokenController
     }
 
     /** Deuxième étape quand la double authentification est demandée : « challenge » reçu à la première, et « code » reçu par mail. */
+    #[Security(name: null)]
+    #[OA\RequestBody(ref: '#/components/requestBodies/TwoFactorCode')]
+    #[Answer('Token', 'Jeton créé', status: 201)]
     #[Route('/token/verify', methods: ['POST'])]
     public function verify(Request $request, CodeRequests $codes, LoginRestrictions $restrictions): JsonResponse
     {
@@ -70,6 +87,8 @@ final readonly class TokenController
         return $this->issue($user, $request);
     }
 
+    /** Annule le jeton utilisé. */
+    #[OA\Response(response: 204, description: 'Jeton annulé')]
     #[Route('/token', methods: ['DELETE'])]
     public function revoke(Request $request): Response
     {
@@ -81,6 +100,8 @@ final readonly class TokenController
         return new Response(status: 204);
     }
 
+    /** Annule tous les jetons de la personne. */
+    #[Answer('RevokedTokens', 'Jetons annulés')]
     #[Route('/tokens', methods: ['DELETE'])]
     public function revokeAll(#[CurrentUser] User $user): JsonResponse
     {

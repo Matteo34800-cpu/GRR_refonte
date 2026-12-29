@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\PublicApi;
 
 use App\Tests\Support\DatabaseTestCase;
+use App\Tests\Support\DocumentedAnswers;
+use Symfony\Component\Routing\RouterInterface;
 
 final class PublicApiTest extends DatabaseTestCase
 {
@@ -97,6 +99,22 @@ final class PublicApiTest extends DatabaseTestCase
         self::assertSame([[$room, 'A & B', true]], array_map(static fn (array $found): array => [$found['id'], $found['name'], $found['can_book']], $rooms));
         self::assertSame('time', $this->call('GET', "areas/$area", token: $token)['data']['mode']);
         self::assertSame([], $this->call('GET', 'sites', token: $token)['data']);
+    }
+
+    public function testDescribesWhatABookingNeeds(): void
+    {
+        $this->setting('module_multisite', '1');
+        $site = $this->insert('site', ['sitecode' => 'S1', 'sitename' => 'Annexe']);
+        $area = $this->createArea();
+        $this->insert('j_site_area', ['id_site' => $site, 'id_area' => $area]);
+        $this->insert('overload', ['id_area' => $area, 'fieldname' => 'Matériel', 'fieldtype' => 'list', 'fieldlist' => 'Micro|Écran', 'obligatoire' => 'y', 'confidentiel' => 'n', 'affichage' => 'n', 'overload_mail' => 'n', 'mail_spec' => '']);
+        $token = $this->token();
+
+        self::assertContains('Annexe', array_column($this->call('GET', 'sites', token: $token)['data'], 'name'));
+        self::assertSame([$area], array_column($this->call('GET', "areas?site_id=$site", token: $token)['data'], 'id'));
+        self::assertContains('A', array_column($this->call('GET', "areas/$area/types", token: $token)['data'], 'letter'));
+        self::assertSame([['Micro', 'Écran']], array_column($this->call('GET', "areas/$area/extra-fields", token: $token)['data'], 'choices'));
+        self::assertSame(1, $this->call('DELETE', 'auth/tokens', token: $token)['data']['revoked']);
     }
 
     public function testBooksListsAndDeletes(): void
@@ -208,8 +226,22 @@ final class PublicApiTest extends DatabaseTestCase
             content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR),
         );
         self::assertSame($status, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        $this->checkDocumentation($method, $status);
 
         return 204 === $status ? [] : $this->responseJson();
+    }
+
+    /** Chaque réponse obtenue dans ces tests doit être celle que la documentation annonce. */
+    private function checkDocumentation(string $method, int $status): void
+    {
+        $route = $this->client->getRequest()->attributes->get('_route');
+        if (null === $route) {
+            return;
+        }
+        $path = (string) static::getContainer()->get(RouterInterface::class)->getRouteCollection()->get($route)?->getPath();
+        $documentation = static::getContainer()->get('nelmio_api_doc.generator.default')->generate()->toJson();
+        (new DocumentedAnswers(json_decode($documentation, true, flags: \JSON_THROW_ON_ERROR)))
+            ->check($method, $path, $status, (string) $this->client->getResponse()->getContent());
     }
 
     /** @param array<array-key, mixed>|null $body */
