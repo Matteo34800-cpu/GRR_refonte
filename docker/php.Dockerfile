@@ -1,0 +1,5 @@
+FROM php:8.3-cli
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+RUN install-php-extensions gd intl mysqli pdo_mysql zip
+ENV COMPOSER_ALLOW_SUPERUSER=1 PHP_CLI_SERVER_WORKERS=4

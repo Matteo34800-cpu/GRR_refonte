@@ -1,0 +1,2 @@
+CREATE DATABASE IF NOT EXISTS grr_test CHARACTER SET utf8mb4;
+GRANT ALL ON grr_test.* TO 'grr'@'%';
