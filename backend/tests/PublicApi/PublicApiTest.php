@@ -142,6 +142,17 @@ final class PublicApiTest extends DatabaseTestCase
         self::assertSame('invalid_period', $this->refusal('GET', 'entries?from=2026-01-01&to=2027-06-01', 422, token: $token));
     }
 
+    public function testRefusesValuesOfTheWrongKind(): void
+    {
+        $token = $this->token();
+        $this->refusal('POST', 'entries', 422, ['start' => '99999999999999999999', 'end' => 99999999999], $token);
+        $fields = $this->responseJson()['error']['details']['fields'];
+        self::assertArrayHasKey('start', $fields);
+        self::assertArrayHasKey('end', $fields);
+        self::assertSame('invalid_field', $this->refusal('GET', 'entries?from=99999999999999999999', 422, token: $token));
+        self::assertSame('validation_failed', $this->refusal('POST', 'auth/token', 422, ['login' => ['a'], 'password' => ['b' => 'c']]));
+    }
+
     public function testHidesConfidentialBookings(): void
     {
         [, $room] = $this->place(['confidentiel_resa' => 1]);

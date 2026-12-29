@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 final class Input
 {
     private const MAX_DAYS = 366;
+    /** Les dates sont des entiers de 32 bits dans la base : 19 janvier 2038. */
+    private const LAST_TIMESTAMP = 2147483647;
     private const DATE_FORMATS = [\DateTimeInterface::ATOM, 'Y-m-d\TH:i:s.uP', 'Y-m-d\TH:i:s', 'Y-m-d\TH:i', 'Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d'];
 
     /** @return array<array-key, mixed> */
@@ -60,7 +62,10 @@ final class Input
     public static function moment(mixed $value, \DateTimeZone $timezone): ?\DateTimeImmutable
     {
         if (\is_int($value) || \is_string($value) && ctype_digit($value)) {
-            return (new \DateTimeImmutable('@'.$value))->setTimezone($timezone);
+            // Un nombre trop grand donnerait une date que ni PHP ni la base ne savent représenter
+            return (int) $value >= 0 && (int) $value <= self::LAST_TIMESTAMP && \strlen((string) $value) <= \strlen((string) self::LAST_TIMESTAMP)
+                ? (new \DateTimeImmutable())->setTimestamp((int) $value)->setTimezone($timezone)
+                : null;
         }
         if (!\is_string($value)) {
             return null;
