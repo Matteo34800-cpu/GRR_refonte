@@ -28,7 +28,7 @@ const booking: BookingDetails = {
   confirmBefore: null,
   moderation: null,
   series: null,
-  can: { change: true, copy: true, swap: false, delete: true, seeHistory: true },
+  can: { change: true, copy: true, swap: false, delete: true, moderate: false, seeHistory: true },
 };
 
 const series: Series = {
@@ -158,4 +158,19 @@ test('la fiche s’ouvre en fenêtre depuis le planning', async () => {
   expect(await dialog.findByText('important')).toBeVisible();
   await userEvent.click(dialog.getByRole('button', { name: 'fermer' }));
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('refuse toute la série depuis la fiche, avec un motif', async () => {
+  const { fetchMock } = renderBooking(
+    { series, moderation: { state: 'pending', moderator: null, reason: null }, can: { ...booking.can, moderate: true } },
+    { 'POST /api/moderation': { body: { moderated: 3 } } },
+  );
+
+  await userEvent.click(await screen.findByLabelText('refuser_resa_serie'));
+  await userEvent.type(screen.getByLabelText(/^justifier_decision_moderation/), 'Travaux');
+  await userEvent.click(screen.getByRole('button', { name: 'save' }));
+
+  const call = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST');
+  expect(JSON.parse(call?.[1]?.body as string)).toEqual({ bookingIds: [7], isAccepted: false, wholeSeries: true, reason: 'Travaux' });
+  await waitFor(() => expect(screen.queryByText('moderate_entry')).toBeNull());
 });

@@ -79,9 +79,9 @@ export function Header() {
   );
 }
 
-function ActionLinks({ session: { permissions, connectedUsers } }: { session: Session }) {
+function ActionLinks({ session: { permissions, pendingModerations, connectedUsers } }: { session: Session }) {
   const { t } = useI18n();
-  if (!permissions.requestBooking && !permissions.administrate) {
+  if (!permissions.requestBooking && !permissions.administrate && pendingModerations === 0) {
     return null;
   }
   return (
@@ -90,6 +90,13 @@ function ActionLinks({ session: { permissions, connectedUsers } }: { session: Se
         <Link className="grr-header__btn" to="/contactresa">
           <Icon name="calendar-plus" />
           {t('reserver')}
+        </Link>
+      )}
+      {pendingModerations > 0 && (
+        <Link className="grr-header__link grr-header__link--alert" to="/moderationsliste">
+          <Icon name="bell" />
+          {pendingModerations}
+          {t(pendingModerations === 1 ? 'resaToModerate' : 'resasToModerate')}
         </Link>
       )}
       {permissions.administrate && (

@@ -6,6 +6,7 @@ import { RequireAccess } from '../features/authentication/RequireAccess';
 import { BookingHistoryPage } from '../features/bookings/BookingHistoryPage';
 import { BookingSheetPage } from '../features/bookings/BookingSheetPage';
 import { BookingFormPage } from '../features/bookings/editing/BookingFormPage';
+import { ModerationPage } from '../features/bookings/moderation/ModerationPage';
 import { DayPlanningPage } from '../features/planning/day/DayPlanningPage';
 import { HomeRedirect } from '../features/planning/HomeRedirect';
 import { CompactMonthPage } from '../features/planning/month/CompactMonthPage';
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
           },
           { path: 'vuereservation', element: <BookingSheetPage /> },
           { path: 'editentree', element: <BookingFormPage /> },
+          { path: 'moderationsliste', element: <ModerationPage /> },
           { path: 'resahistorique', element: <BookingHistoryPage /> },
           { path: '*', element: <NotPortedPage /> },
         ],

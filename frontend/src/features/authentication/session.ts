@@ -15,6 +15,8 @@ export interface CurrentUser {
 export interface Session {
   user: CurrentUser | null;
   permissions: { administrate: boolean; search: boolean; requestBooking: boolean };
+  /** Réservations que cette personne doit accepter ou refuser. */
+  pendingModerations: number;
   /** Nombre de personnes connectées, visible des seuls administrateurs. */
   connectedUsers: number | null;
 }
