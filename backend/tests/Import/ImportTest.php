@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 final class ImportTest extends DatabaseTestCase
 {
     private const URL = '/api/admin/import';
-    private const EXAMPLES = __DIR__.'/../../../admin/ressources/';
+    private const EXAMPLES = __DIR__.'/../../../frontend/public/import-examples/';
 
     protected function setUp(): void
     {
@@ -33,8 +33,8 @@ final class ImportTest extends DatabaseTestCase
     {
         $formats = array_column($this->getJson(self::URL)['formats'], 'columns', 'type');
         self::assertCount(4, $formats);
-        self::assertSame(['Groupe1', 'Le groupe 1', '0'], $this->read('import-groupes.csv')[1]);
-        self::assertCount(12, $this->read('import-reservations-undeuxtemps.csv')[0]);
+        self::assertSame(['Groupe1', 'Le groupe 1', '0'], $this->read('groupes.csv')[1]);
+        self::assertCount(12, $this->read('reservations-undeuxtemps.csv')[0]);
 
         $path = (string) tempnam(sys_get_temp_dir(), 'grr');
         file_put_contents($path, "Caf\xE9,b");
@@ -119,7 +119,7 @@ final class ImportTest extends DatabaseTestCase
         // Le 3 septembre 2035 est un lundi
         $period = ['firstDay' => '2035-09-04', 'lastDay' => '2035-09-24'];
 
-        $result = $this->post('', 'reservations', $columns, $this->read('import-reservations-undeuxtemps.csv'), ['format' => 'undeuxtemps'] + $period);
+        $result = $this->post('', 'reservations', $columns, $this->read('reservations-undeuxtemps.csv'), ['format' => 'undeuxtemps'] + $period);
         // Lundi : deux heures qui se suivent, le mardi : deux classes ensemble, le repas est ignoré
         self::assertSame(['ignored' => 1, 'imported' => 4, 'timetable' => ['series' => 2, 'bookings' => 6, 'deleted' => 1], 'failures' => []], $result);
         self::assertSame('1S2 et 1S3 - PHYSIQUE', $this->connection->fetchOne("SELECT name FROM grr_repeat WHERE description = 'MARTIN C.'"));

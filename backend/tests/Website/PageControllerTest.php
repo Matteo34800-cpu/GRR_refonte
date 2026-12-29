@@ -38,7 +38,7 @@ final class PageControllerTest extends DatabaseTestCase
 
     public function testLeavesTheApiAndMissingFilesAlone(): void
     {
-        foreach (['/api/inconnue', '/assets/ancien.js', '/legacy/absent.css'] as $url) {
+        foreach (['/api/inconnue', '/assets/ancien.js', '/styles/absent.css'] as $url) {
             $this->client->request('GET', $url);
             self::assertResponseStatusCodeSame(404, $url);
         }

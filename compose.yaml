@@ -1,6 +1,5 @@
 # Environnement de développement : docker compose up
-#   http://localhost:5173  nouvelle version
-#   http://localhost:8100  ancienne version, sur la même base (docker compose --profile legacy up)
+#   http://localhost:5173
 services:
   db:
     image: mariadb:10.11
@@ -44,17 +43,6 @@ services:
       - frontend_modules:/app/frontend/node_modules
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
     ports: ['127.0.0.1:5173:5173']
-
-  legacy:
-    profiles: [legacy]
-    build: { context: docker, dockerfile: php.Dockerfile }
-    working_dir: /app
-    volumes:
-      - .:/app
-      - ./docker/legacy-connect.php:/app/personnalisation/connect.inc.php:ro
-    command: php -S 0.0.0.0:8100 -t /app docker/legacy-router.php
-    ports: ['127.0.0.1:8100:8100']
-    depends_on: [backend]
 
 volumes:
   db:

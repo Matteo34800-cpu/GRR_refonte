@@ -17,7 +17,7 @@ export function TemplateChoice({ id, label, value, onChange }: { id: string; lab
         <label key={template.id} className="template-choice">
           <input type="radio" name={id} checked={value === template.id} onChange={() => onChange(template.id)} />
           <div className="card">
-            <img src={`/legacy/images/templatelogin${template.id}.png`} alt="" />
+            <img src={`/images/login${template.id}.png`} alt="" />
             <div className="card-body">
               <div>
                 {template.id} - {t(`admin_connexion_template_${template.name}`)}

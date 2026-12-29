@@ -24,7 +24,7 @@ export function createTranslate(messages: Record<string, string>): Translate {
     Object.entries(params).reduce((text, [name, value]) => text.replaceAll(name, String(value)), messages[key] ?? key);
 }
 
-/** Charge le catalogue de la langue choisie. Les textes sont ceux de translations/, communs avec l'ancienne version. */
+/** Charge le catalogue de la langue choisie. Les textes sont dans backend/translations. */
 export function I18nProvider({ defaultLocale, available, children }: { defaultLocale: string; available: string[]; children: ReactNode }) {
   const [chosen, setChosen] = useState(() => sessionStorage.getItem(STORAGE_KEY));
   const locale = chosen && available.includes(chosen) ? chosen : defaultLocale;

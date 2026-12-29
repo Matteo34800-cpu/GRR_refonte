@@ -10,7 +10,7 @@
 
 ## Avant de fusionner dans `dev`
 
-- [ ] Même comportement que l'ancienne version, ou écart noté dans `docs/refonte/architecture.md`
+- [ ] Même comportement que l'ancienne version, ou écart noté dans `docs/architecture.md`
 - [ ] Tests ajoutés, vérifications automatiques au vert
-- [ ] `docs/refonte/fonctionnalites.md` à jour
+- [ ] `docs/fonctionnalites.md` à jour
 - [ ] L'application démarre et fonctionne

@@ -26,7 +26,7 @@ export function RequirementsStep({ installation, server, onLocaleChange, onNext 
                 className={`btn btn-block text-left ${code === installation.locale ? 'btn-primary' : 'btn-outline-secondary'}`}
                 onClick={() => onLocaleChange(code)}
               >
-                <img src={`/legacy/images/drapeaux/${code}_dp.png`} alt="" width="20" height="13" className="mr-1" /> {name}
+                <img src={`/images/flags/${code}.png`} alt="" width="20" height="13" className="mr-1" /> {name}
               </button>
             </div>
           ))}

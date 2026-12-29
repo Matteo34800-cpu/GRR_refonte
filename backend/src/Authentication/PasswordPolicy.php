@@ -12,7 +12,7 @@ final readonly class PasswordPolicy
 {
     public const REFUSAL = 'Le mot de passe ne remplit pas toutes les conditions ci-dessous';
 
-    private const COMMON_PASSWORDS_FILE = __DIR__.'/../../../include/most_used_passwords.txt';
+    private const COMMON_PASSWORDS_FILE = __DIR__.'/../../config/common_passwords.txt';
     private const GRR_PASSWORDS = [
         'devome', 'grr', 'mygrr', 'grradmin', 'grradmin123', 'grr123', 'admin', 'admin123',
         'administrateur', 'administrateur123', 'administrator', 'administrator123',

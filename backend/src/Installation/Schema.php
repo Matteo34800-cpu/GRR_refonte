@@ -8,10 +8,10 @@ use App\Administration\GrrWebsite;
 use App\Shared\Text\StoredText;
 use Doctrine\DBAL\Connection;
 
-/** Crée les tables de GRR et leurs premières données, avec le script commun à l'ancienne version (installation/tables.my.sql). */
+/** Crée les tables de GRR et leurs premières données. */
 final readonly class Schema
 {
-    private const FILE = __DIR__.'/../../../installation/tables.my.sql';
+    private const FILE = __DIR__.'/../../config/installation/schema.sql';
     private const DEFAULT_SETTINGS = __DIR__.'/../../config/installation/settings.php';
     private const BOOKABLE_YEARS = 3;
 

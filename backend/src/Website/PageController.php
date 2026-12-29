@@ -16,7 +16,7 @@ final readonly class PageController
     {
     }
 
-    #[Route('/{path}', requirements: ['path' => '(?!(?:api|assets|legacy)/).*'], methods: ['GET'], priority: -100)]
+    #[Route('/{path}', requirements: ['path' => '(?!(?:api|assets|images|import-examples|libraries|styles)/).*'], methods: ['GET'], priority: -100)]
     public function __invoke(): BinaryFileResponse
     {
         if (!is_file($this->file)) {

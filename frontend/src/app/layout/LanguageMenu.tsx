@@ -2,7 +2,7 @@ import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import { Dropdown, Icon } from '../../shared/ui/Dropdown';
 
-const flag = (code: string) => `/legacy/images/drapeaux/${code}_dp.png`;
+const flag = (code: string) => `/images/flags/${code}.png`;
 
 export function LanguageMenu() {
   const { locales } = useConfig();
