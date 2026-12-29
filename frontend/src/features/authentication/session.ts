@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 
 import { api } from '../../shared/api/client';
 import { forgetChosenLocale } from '../../shared/i18n/i18n';
@@ -34,8 +34,10 @@ export interface Session {
   connectedUsers: number | null;
 }
 
+export const sessionQuery = queryOptions({ queryKey: ['me'], queryFn: () => api.get<Session>('/me') });
+
 export function useSession(): Session {
-  return useSuspenseQuery({ queryKey: ['me'], queryFn: () => api.get<Session>('/me') }).data;
+  return useSuspenseQuery(sessionQuery).data;
 }
 
 export function useCurrentUser(): CurrentUser | null {
