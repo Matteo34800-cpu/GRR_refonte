@@ -78,6 +78,8 @@ export interface HistoryEntry {
   detailsHtml: string;
   recipient: 'administrator' | 'beneficiary' | 'manager' | null;
   failed: boolean;
+  /** Dans le journal des mails, pour un mail. */
+  mailId: number | null;
 }
 
 export type DeletionScope = 'single' | 'following' | 'series';

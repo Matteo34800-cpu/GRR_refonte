@@ -18,6 +18,9 @@ import { GrantPage } from './grants/GrantPage';
 import { RoomManagersPage } from './grants/RoomManagersPage';
 import { GroupFormPage } from './groups/GroupFormPage';
 import { GroupsPage } from './groups/GroupsPage';
+import { BookingLogDetailPage } from './logs/BookingLogDetailPage';
+import { BookingLogPage } from './logs/BookingLogPage';
+import { ConnectionLogPage } from './logs/ConnectionLogPage';
 import { MAIL_SERVER_LABELS, MailServerPage } from './mails/MailServerPage';
 import { MailLogPage } from './mails/MailLogPage';
 import { MailRecipientsPage } from './mails/MailRecipientsPage';
@@ -91,6 +94,9 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_reservation_bloc: { title: 'admin_reservation_bloc', element: <BulkBookingPage /> },
   admin_delete_entry: { title: 'admin_delete_entry', element: <BulkDeletionPage /> },
   admin_page_connexion: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_page_connexion', element: <LoginSettingsPage />, fields: searchableFields(LOGIN_LABELS) },
+  admin_log_resa_liste: { title: 'admin_log_resa_liste', element: <BookingLogPage /> },
+  admin_log_resa: { title: 'admin_log_resa_liste', element: <BookingLogDetailPage />, menuPage: 'admin_log_resa_liste' },
+  admin_view_connexions: { title: 'admin_view_connexions', element: <ConnectionLogPage /> },
   admin_mail_serveur: { title: 'admin_mail_serveur', element: <MailServerPage />, fields: searchableFields(MAIL_SERVER_LABELS) },
   admin_email_manager: { title: 'admin_email_manager', element: <MailRecipientsPage /> },
   admin_mails: { title: 'admin_mails', element: <MailTemplatesPage /> },
