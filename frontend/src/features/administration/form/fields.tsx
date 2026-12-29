@@ -15,8 +15,8 @@ interface RowProps {
   isLight?: boolean;
 }
 
-/** Une ligne d'un formulaire : l'intitulé, puis le champ. */
-export function FormRow({ id, label, columns = [4, 8], note, tooltip, isLight = false, children }: RowProps & { children: ReactNode }) {
+/** Une ligne d'un formulaire : l'intitulé, puis le champ. Sans « id », l'intitulé désigne un groupe de cases. */
+export function FormRow({ id, label, columns = [4, 8], note, tooltip, isLight = false, children }: Omit<RowProps, 'id'> & { id?: string; children: ReactNode }) {
   return (
     <div className="form-group row">
       <label className={`col-sm-${columns[0]} col-form-label ${isLight ? 'font-weight-normal' : ''}`} htmlFor={id}>
