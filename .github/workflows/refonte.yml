@@ -28,7 +28,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: gd, intl, pdo_mysql
+          extensions: gd, intl, ldap, pdo_mysql
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/php-cs-fixer check
       - run: vendor/bin/phpstan --no-progress
