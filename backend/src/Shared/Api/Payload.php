@@ -31,6 +31,14 @@ final readonly class Payload
         return \is_string($value) ? trim($value) : throw self::invalid();
     }
 
+    /** Mot de passe, tel que saisi : une espace au bord compte. */
+    public function password(string $key = 'password'): string
+    {
+        $value = $this->values[$key] ?? '';
+
+        return \is_string($value) ? $value : throw self::invalid();
+    }
+
     public function optionalString(string $key): ?string
     {
         return isset($this->values[$key]) ? $this->string($key) : null;

@@ -5,26 +5,21 @@ declare(strict_types=1);
 namespace App\Account;
 
 use App\Authentication\PasswordPolicy;
-use App\Localization\Locales;
 use App\Settings\Settings;
-use App\Settings\Theme;
 use App\Shared\Api\ApiProblem;
 use App\User\Preferences;
 use App\User\User;
-use App\User\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /** Modifie le compte de la personne connectée. Ce qu'elle n'a pas le droit de changer est ignoré. */
 final readonly class AccountEditor
 {
-    private const MAX_EMAIL_LENGTH = 100;
-
     public function __construct(
         private AccountRights $rights,
         private PasswordPolicy $policy,
         private UserPasswordHasherInterface $hasher,
-        private UserRepository $users,
+        private EmailPolicy $emails,
         private Settings $settings,
         private EntityManagerInterface $entityManager,
     ) {
@@ -67,16 +62,7 @@ final readonly class AccountEditor
         if ('' === $email && $this->settings->bool('mail_user_obligatoire')) {
             throw new ApiProblem(422, 'mail_user_obligatoire');
         }
-        if ('' !== $email && (false === filter_var($email, \FILTER_VALIDATE_EMAIL) || \strlen($email) > self::MAX_EMAIL_LENGTH)) {
-            throw new ApiProblem(422, 'admin_import_err_email');
-        }
-        if ('' !== $email && $this->settings->bool('mail_user_unique')) {
-            foreach ($this->users->findBy(['email' => $email]) as $owner) {
-                if ($owner !== $user) {
-                    throw new ApiProblem(422, 'mail_user_unique_error');
-                }
-            }
-        }
+        $this->emails->check($email, $user);
         $user->changeEmail($email);
     }
 
@@ -91,12 +77,6 @@ final readonly class AccountEditor
     {
         $current = $user->preferences();
         $keepsPlaces = !$this->rights->canChoosePlaces($user);
-        $isKnown = ('' === $wished->listType || \in_array($wished->listType, Preferences::LIST_TYPES, true))
-            && ('' === $wished->theme || null !== Theme::tryFrom($wished->theme))
-            && ('' === $wished->locale || Locales::exists($wished->locale));
-        if (!$isKnown) {
-            throw new ApiProblem(400, 'invalid_parameters');
-        }
         $user->prefer(new Preferences(
             $this->rights->canChooseListType($user) ? $wished->listType : $current->listType,
             $keepsPlaces ? $current->site : $wished->site,

@@ -103,18 +103,11 @@ final readonly class AccountController
         $this->editor->changeEmail($user, $payload->string('email'));
         $this->editor->changePhones($user, $payload->string('mobilePhone'), $payload->string('landlinePhone'));
         if (null !== $preferences) {
-            $this->editor->prefer($user, new Preferences(
-                $preferences->string('listType'),
-                $preferences->int('site'),
-                $preferences->int('area'),
-                $preferences->int('room'),
-                $preferences->string('theme'),
-                $preferences->string('locale'),
-            ));
+            $this->editor->prefer($user, Preferences::fromPayload($preferences));
         }
         $password = $payload->child('password');
         if (null !== $password) {
-            $this->editor->changePassword($user, $password->string('current'), $password->string('new'));
+            $this->editor->changePassword($user, $password->password('current'), $password->password('new'));
         }
         $this->editor->save();
 
@@ -125,7 +118,7 @@ final readonly class AccountController
     public function changePassword(Request $request, #[CurrentUser] ?User $user): JsonResponse
     {
         $payload = Payload::of($request);
-        $this->editor->changePassword(self::signedIn($user), $payload->string('current'), $payload->string('new'));
+        $this->editor->changePassword(self::signedIn($user), $payload->password('current'), $payload->password('new'));
         $this->editor->save();
 
         return new JsonResponse(null, 204);
