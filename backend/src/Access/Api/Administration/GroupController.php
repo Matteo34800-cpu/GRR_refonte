@@ -9,7 +9,6 @@ use App\Access\Grants;
 use App\Access\Group;
 use App\Access\GroupRepository;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
@@ -20,19 +19,19 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/groups')]
+#[IsGranted(AdminPage::Groups->value)]
 final readonly class GroupController
 {
-    public function __construct(private AdminGuard $guard, private GroupRepository $groups, private Grants $grants, private EntityManagerInterface $entityManager)
+    public function __construct(private GroupRepository $groups, private Grants $grants, private EntityManagerInterface $entityManager)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    public function list(): JsonResponse
     {
-        $this->guard->open(AdminPage::Groups, $user);
         $counts = $this->groups->memberCounts();
 
         return new JsonResponse(array_map(static fn (Group $group): array => [
@@ -43,9 +42,8 @@ final readonly class GroupController
     }
 
     #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] ?User $user, UserRepository $users): JsonResponse
+    public function show(int $id, UserRepository $users, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::Groups, $user);
         $group = $this->find($id);
         $members = $this->groups->members($group);
 
@@ -65,9 +63,8 @@ final readonly class GroupController
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function create(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Groups, $user);
         $group = new Group(...$this->read($request));
         $this->entityManager->persist($group);
         $this->entityManager->flush();
@@ -76,9 +73,8 @@ final readonly class GroupController
     }
 
     #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function update(int $id, Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Groups, $user);
         $group = $this->find($id);
         $group->configure(...$this->read($request, $group));
         $this->entityManager->flush();
@@ -87,9 +83,8 @@ final readonly class GroupController
     }
 
     #[Route('/{id}/members', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function changeMembers(int $id, Request $request, #[CurrentUser] ?User $user, UserRepository $users): JsonResponse
+    public function changeMembers(int $id, Request $request, UserRepository $users, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::Groups, $user);
         $group = $this->find($id);
         if (!$this->canChangeMembers($group, $access)) {
             throw new ApiProblem(403, 'norights');
@@ -102,18 +97,16 @@ final readonly class GroupController
 
     /** Recalcule les droits des membres. */
     #[Route('/{id}/sync', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function sync(int $id, #[CurrentUser] ?User $user): JsonResponse
+    public function sync(int $id): JsonResponse
     {
-        $this->guard->open(AdminPage::Groups, $user);
         $this->grants->syncGroup($this->find($id)->id());
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    public function delete(int $id, #[CurrentUser] ?User $user): JsonResponse
+    public function delete(int $id): JsonResponse
     {
-        $this->guard->open(AdminPage::Groups, $user);
         $this->groups->remove($this->find($id));
 
         return new JsonResponse(null, 204);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Booking\Api\Administration;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeDetails;
@@ -12,19 +11,18 @@ use App\Booking\BookingTypeRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/booking-types')]
+#[IsGranted(AdminPage::BookingTypes->value)]
 final readonly class BookingTypeController
 {
     public function __construct(
-        private AdminGuard $guard,
         private BookingTypeRepository $types,
         private Settings $settings,
         private EntityManagerInterface $entityManager,
@@ -32,9 +30,8 @@ final readonly class BookingTypeController
     }
 
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    public function list(): JsonResponse
     {
-        $this->guard->open(AdminPage::BookingTypes, $user);
         $types = $this->types->findBy([], ['position' => 'ASC', 'letter' => 'ASC']);
 
         return new JsonResponse([
@@ -48,9 +45,8 @@ final readonly class BookingTypeController
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function create(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::BookingTypes, $user);
         $details = BookingTypeDetails::fromPayload(Payload::of($request));
         $this->denyTakenLetter($details->letter);
         $type = new BookingType($details);
@@ -60,10 +56,9 @@ final readonly class BookingTypeController
         return new JsonResponse(['id' => $type->id()], 201);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:type}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    public function update(BookingType $type, Request $request): JsonResponse
     {
-        $type = $this->open($id, $user);
         $details = BookingTypeDetails::fromPayload(Payload::of($request));
         $this->denyTakenLetter($details->letter, $type);
         $this->entityManager->wrapInTransaction(function () use ($type, $details): void {
@@ -77,10 +72,9 @@ final readonly class BookingTypeController
         return new JsonResponse(null, 204);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    public function delete(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:type}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    public function delete(BookingType $type): JsonResponse
     {
-        $type = $this->open($id, $user);
         $reason = $this->whyKept($type, $this->types->count()) ?? ($this->types->isUsed($type) ? 'admin_msg_type_suppr_impossible' : null);
         if (null !== $reason) {
             throw new ApiProblem(409, $reason);
@@ -91,11 +85,10 @@ final readonly class BookingTypeController
     }
 
     /** Supprime un type après avoir donné l'autre à ses réservations. */
-    #[Route('/{id}/merge', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function merge(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:type}/merge', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    public function merge(BookingType $type, Request $request): JsonResponse
     {
-        $type = $this->open($id, $user);
-        $target = $this->open(Payload::of($request)->int('into'), $user);
+        $target = $this->types->find(Payload::of($request)->int('into')) ?? throw new ApiProblem(404, 'invalid_parameters');
         if ($type === $target) {
             throw new ApiProblem(422, 'admin_msg_types_fusion_identiques');
         }
@@ -108,13 +101,6 @@ final readonly class BookingTypeController
         });
 
         return new JsonResponse(null, 204);
-    }
-
-    private function open(int $id, ?User $user): BookingType
-    {
-        $this->guard->open(AdminPage::BookingTypes, $user);
-
-        return $this->types->find($id) ?? throw new ApiProblem(404, 'invalid_parameters');
     }
 
     /** @return ?string raison pour laquelle GRR a besoin de ce type */

@@ -12,7 +12,7 @@ use App\Settings\Settings;
  * Pages de l'administration, nommées comme dans l'ancienne version (« admin.php?p=… »), et droit d'ouvrir chacune.
  * Le menu et les contrôleurs s'appuient tous sur cette liste.
  */
-enum AdminPage: string
+enum AdminPage: string implements OpensAdminPage
 {
     case Dashboard = 'admin_accueil';
     case GeneralSettings = 'admin_page_generale';
@@ -59,6 +59,11 @@ enum AdminPage: string
     case InternalApplications = 'admin_application_interne';
     case Information = 'admin_infos';
     case DatabaseCleaning = 'admin_nettoyage_bdd';
+
+    public function page(): self
+    {
+        return $this;
+    }
 
     public function isOpenTo(UserAccess $access, Settings $settings): bool
     {

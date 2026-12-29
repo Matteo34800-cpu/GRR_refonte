@@ -116,26 +116,10 @@ final readonly class Accounts
         $this->entityManager->flush();
     }
 
-    public static function canManage(User $user, User $manager): bool
-    {
-        return $manager->isAdministrator() || !self::isProtected($user->status());
-    }
-
-    /** @return list<UserStatus> */
-    public static function statusesGivenBy(User $manager): array
-    {
-        return array_values(array_filter(UserStatus::cases(), static fn (UserStatus $status): bool => $manager->isAdministrator() || !self::isProtected($status)));
-    }
-
-    private static function isProtected(UserStatus $status): bool
-    {
-        return \in_array($status, [UserStatus::UserManager, UserStatus::Administrator], true);
-    }
-
     /** @param list<int> $groups */
     private function save(User $user, UserDetails $details, array $groups, #[\SensitiveParameter] ?string $passwordHash, User $manager): void
     {
-        if (!\in_array($details->status, self::statusesGivenBy($manager), true)) {
+        if (!$manager->canGive($details->status)) {
             throw new ApiProblem(403, 'erreur_choix_statut');
         }
         if ($details->email !== $user->email()) {
@@ -176,7 +160,7 @@ final readonly class Accounts
 
     private function denyUnlessManageable(User $user, User $manager): void
     {
-        if (!self::canManage($user, $manager)) {
+        if (!$manager->canManage($user)) {
             throw new ApiProblem(403, 'norights');
         }
     }

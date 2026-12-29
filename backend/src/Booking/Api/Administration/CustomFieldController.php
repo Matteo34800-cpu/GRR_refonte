@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Booking\Api\Administration;
 
 use App\Access\AccessLevel;
-use App\Administration\AdminGuard;
+use App\Access\UserAccess;
 use App\Administration\AdminPage;
 use App\Booking\BookingRepository;
 use App\Booking\CustomField;
@@ -14,27 +14,26 @@ use App\Resource\Area;
 use App\Resource\AreaRepository;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/custom-fields')]
+#[IsGranted(AdminPage::CustomFields->value)]
 final readonly class CustomFieldController
 {
-    public function __construct(private AdminGuard $guard, private AreaRepository $areas, private EntityManagerInterface $entityManager)
+    public function __construct(private AreaRepository $areas, private EntityManagerInterface $entityManager)
     {
     }
 
     /** Champs de chaque domaine que cette personne administre. */
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    public function list(UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::CustomFields, $user);
         $areas = array_filter($this->areas->inDisplayOrder(), static fn (Area $area): bool => $access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator));
         $fields = $this->entityManager->getRepository(CustomField::class);
 
@@ -49,29 +48,30 @@ final readonly class CustomFieldController
     }
 
     #[Route(methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function create(Request $request, UserAccess $access): JsonResponse
     {
         $payload = Payload::of($request);
-        $this->denyUnlessAdministrator($payload->int('areaId'), $user);
+        $this->denyUnlessAdministrator($payload->int('areaId'), $access);
         $this->entityManager->persist(new CustomField($payload->int('areaId'), CustomFieldDetails::fromPayload($payload)));
         $this->save();
 
         return new JsonResponse(null, 201);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/{id:field}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    public function update(CustomField $field, Request $request, UserAccess $access): JsonResponse
     {
-        $this->open($id, $user)->configure(CustomFieldDetails::fromPayload(Payload::of($request)));
+        $this->denyUnlessAdministrator($field->areaId(), $access);
+        $field->configure(CustomFieldDetails::fromPayload(Payload::of($request)));
         $this->save();
 
         return new JsonResponse(null, 204);
     }
 
-    #[Route('/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    public function delete(int $id, #[CurrentUser] ?User $user, BookingRepository $bookings): JsonResponse
+    #[Route('/{id:field}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    public function delete(CustomField $field, UserAccess $access, BookingRepository $bookings): JsonResponse
     {
-        $field = $this->open($id, $user);
+        $this->denyUnlessAdministrator($field->areaId(), $access);
         $this->entityManager->wrapInTransaction(function () use ($field, $bookings): void {
             $bookings->forgetCustomField($field);
             $this->entityManager->remove($field);
@@ -80,17 +80,8 @@ final readonly class CustomFieldController
         return new JsonResponse(null, 204);
     }
 
-    private function open(int $id, ?User $user): CustomField
+    private function denyUnlessAdministrator(int $areaId, UserAccess $access): void
     {
-        $field = $this->entityManager->find(CustomField::class, $id);
-        $this->denyUnlessAdministrator($field?->areaId() ?? 0, $user);
-
-        return $field ?? throw new ApiProblem(404, 'admin_overload_introuvable');
-    }
-
-    private function denyUnlessAdministrator(int $areaId, ?User $user): void
-    {
-        $access = $this->guard->open(AdminPage::CustomFields, $user);
         $area = $this->areas->find($areaId) ?? throw new ApiProblem(404, 'admin_overload_introuvable');
         if (!$access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator)) {
             throw new ApiProblem(403, 'norights');

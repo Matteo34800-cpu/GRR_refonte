@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\ExternalLogin\Api;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\ExternalLogin\Ldap\LdapAccess;
 use App\ExternalLogin\Ldap\LdapConfiguration;
@@ -12,28 +11,27 @@ use App\ExternalLogin\Ldap\LdapFailure;
 use App\ExternalLogin\Ldap\LdapServer;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Accès à l'annuaire : son adresse, puis le chemin où chercher. */
 #[Route('/api/admin/ldap')]
+#[IsGranted(AdminPage::Ldap->value)]
 final readonly class LdapController
 {
     private const ADDRESS = '#^ldaps?://[a-zA-Z0-9.\-:]+$#';
     private const PATH = '/^[a-zA-Z0-9]+=[^,]*(,\s*[a-zA-Z0-9]+=[^,]*)*$/';
 
-    public function __construct(private AdminGuard $guard, private LdapConfiguration $configuration, private LdapServer $server)
+    public function __construct(private LdapConfiguration $configuration, private LdapServer $server)
     {
     }
 
     /** Accès enregistré, sans son mot de passe, et ce qui ne va pas. */
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] ?User $user): JsonResponse
+    public function show(): JsonResponse
     {
-        $this->guard->open(AdminPage::Ldap, $user);
         $access = $this->configuration->isAvailable() ? $this->configuration->access() : null;
         if (null === $access) {
             return new JsonResponse(['access' => null, 'connectionProblem' => null, 'pathProblem' => null]);
@@ -49,9 +47,8 @@ final readonly class LdapController
 
     /** Essaie une adresse et propose les chemins de l'annuaire. */
     #[Route('/paths', methods: ['POST'])]
-    public function paths(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function paths(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Ldap, $user);
         try {
             $this->server->connect($this->read(Payload::of($request)));
         } catch (LdapFailure $failure) {
@@ -63,9 +60,8 @@ final readonly class LdapController
 
     /** Un chemin où la recherche échoue est quand même enregistré, avec un avertissement. */
     #[Route(methods: ['PUT'])]
-    public function save(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function save(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Ldap, $user);
         $access = $this->read(Payload::of($request));
         if ('' !== $access->base && 1 !== preg_match(self::PATH, $access->base)) {
             throw new ApiProblem(422, 'admin_config_ldap_chemin_invalide');

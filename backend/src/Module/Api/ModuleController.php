@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Module\Api;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Module\HasSettings;
 use App\Module\Module;
@@ -12,24 +11,22 @@ use App\Module\Modules;
 use App\Module\ModuleSettings;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/admin/modules')]
+#[IsGranted(AdminPage::Modules->value)]
 final readonly class ModuleController
 {
-    public function __construct(private AdminGuard $guard, private Modules $modules, private ModuleSettings $settings)
+    public function __construct(private Modules $modules, private ModuleSettings $settings)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function list(#[CurrentUser] ?User $user): JsonResponse
+    public function list(): JsonResponse
     {
-        $this->guard->open(AdminPage::Modules, $user);
-
         return new JsonResponse(array_map(fn (Module $module): array => [
             'id' => $module->id(),
             ...get_object_vars($module->description()),
@@ -41,27 +38,24 @@ final readonly class ModuleController
 
     /** Active ou désactive un module, en l'installant au besoin. */
     #[Route('/{id}', methods: ['PUT'])]
-    public function change(string $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function change(string $id, Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Modules, $user);
         $this->modules->activate($this->find($id), Payload::of($request)->bool('isActive'));
 
         return new JsonResponse(null, 204);
     }
 
     #[Route('/{id}/settings', methods: ['GET'])]
-    public function settings(string $id, #[CurrentUser] ?User $user): JsonResponse
+    public function settings(string $id): JsonResponse
     {
-        $this->guard->open(AdminPage::Modules, $user);
         $module = $this->configurable($id);
 
         return new JsonResponse(['name' => $module->description()->name, 'fields' => $this->settings->describe($module)]);
     }
 
     #[Route('/{id}/settings', methods: ['PUT'])]
-    public function saveSettings(string $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function saveSettings(string $id, Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Modules, $user);
         $this->settings->save($this->configurable($id), Payload::of($request));
 
         return new JsonResponse(null, 204);

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Resource\Api\Administration;
 
 use App\Access\AccessLevel;
+use App\Access\PlaceVoter;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Booking\Booking;
 use App\Booking\BookingRepository;
@@ -18,11 +18,9 @@ use App\Resource\ResourceDeletion;
 use App\Resource\Room;
 use App\Resource\RoomDetails;
 use App\Resource\RoomPictures;
-use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -30,17 +28,15 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/api/admin')]
 final readonly class RoomController
 {
     public function __construct(
-        private AdminGuard $guard,
         private Settings $settings,
         private AreaRepository $areas,
-        private RoomRepository $rooms,
         private RoomPictures $pictures,
         private EntityManagerInterface $entityManager,
         private TranslatorInterface $translator,
@@ -49,26 +45,27 @@ final readonly class RoomController
     }
 
     /** Valeurs proposées pour une nouvelle ressource du domaine. */
-    #[Route('/areas/{areaId}/rooms/new', requirements: ['areaId' => Requirement::DIGITS], methods: ['GET'])]
-    public function blank(int $areaId, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/areas/{id:area}/rooms/new', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    #[IsGranted(AdminPage::Room->value)]
+    #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'area')]
+    public function blank(Area $area, UserAccess $access): JsonResponse
     {
-        [$area, $access] = $this->openArea($areaId, $user);
-
         return $this->present(new RoomDetails(), $area, $access, $access->levelOnArea($area), []);
     }
 
-    #[Route('/rooms/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/rooms/{id:room}', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    #[IsGranted(AdminPage::Room->value)]
+    #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
+    public function show(Room $room, UserAccess $access): JsonResponse
     {
-        [$room, $access] = $this->open($id, $user);
-
         return $this->present($room->details(), $room->area(), $access, $access->levelOn($room), $this->pictures->names($room));
     }
 
-    #[Route('/areas/{areaId}/rooms', requirements: ['areaId' => Requirement::DIGITS], methods: ['POST'])]
-    public function create(int $areaId, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/areas/{id:area}/rooms', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted(AdminPage::Room->value)]
+    #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'area')]
+    public function create(Area $area, Request $request, UserAccess $access): JsonResponse
     {
-        [$area, $access] = $this->openArea($areaId, $user);
         $payload = Payload::of($request);
         $isAdministrator = $access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator);
         $room = new Room($this->chosenArea($payload, $area, $access), RoomDetails::fromPayload($payload, $isAdministrator ? null : new RoomDetails()));
@@ -78,10 +75,11 @@ final readonly class RoomController
         return new JsonResponse(['id' => $room->id()], 201);
     }
 
-    #[Route('/rooms/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user, Lending $lending): JsonResponse
+    #[Route('/rooms/{id:room}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    #[IsGranted(AdminPage::Room->value)]
+    #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
+    public function update(Room $room, Request $request, UserAccess $access, Lending $lending): JsonResponse
     {
-        [$room, $access] = $this->open($id, $user);
         $payload = Payload::of($request);
         $isAdministrator = $access->levelOn($room)->atLeast(AccessLevel::AreaAdministrator);
         $room->configure(RoomDetails::fromPayload($payload, $isAdministrator ? null : $room->details()));
@@ -92,20 +90,22 @@ final readonly class RoomController
         return new JsonResponse(null, 204);
     }
 
-    #[Route('/rooms/{id}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
-    public function delete(int $id, #[CurrentUser] ?User $user, ResourceDeletion $deletion): JsonResponse
+    #[Route('/rooms/{id:room}', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    #[IsGranted(AdminPage::Rooms->value)]
+    #[IsGranted(PlaceVoter::ADMINISTER, 'room')]
+    public function delete(Room $room, ResourceDeletion $deletion): JsonResponse
     {
-        $deletion->deleteRoom($this->openForDeletion($id, $user));
+        $deletion->deleteRoom($room);
 
         return new JsonResponse(null, 204);
     }
 
     /** Ce qui disparaîtrait avec la ressource. */
-    #[Route('/rooms/{id}/deletion', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function previewDeletion(int $id, #[CurrentUser] ?User $user, BookingRepository $bookings, BookingTime $time): JsonResponse
+    #[Route('/rooms/{id:room}/deletion', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    #[IsGranted(AdminPage::Rooms->value)]
+    #[IsGranted(PlaceVoter::ADMINISTER, 'room')]
+    public function previewDeletion(Room $room, BookingRepository $bookings, BookingTime $time): JsonResponse
     {
-        $room = $this->openForDeletion($id, $user);
-
         return new JsonResponse([
             'name' => $room->name(),
             'bookings' => array_map(
@@ -116,10 +116,11 @@ final readonly class RoomController
     }
 
     /** Ajoute une photo. La première devient la principale. */
-    #[Route('/rooms/{id}/pictures', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function addPicture(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/rooms/{id:room}/pictures', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted(AdminPage::Room->value)]
+    #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
+    public function addPicture(Room $room, Request $request): JsonResponse
     {
-        [$room] = $this->open($id, $user);
         $file = $request->files->get('file');
         $name = $this->pictures->add($room, $file instanceof UploadedFile ? $file : throw new ApiProblem(400, 'invalid_parameters'));
         if ('' === $room->mainPicture()) {
@@ -131,10 +132,11 @@ final readonly class RoomController
     }
 
     /** Supprime des photos et choisit la principale. */
-    #[Route('/rooms/{id}/pictures', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
-    public function arrangePictures(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    #[Route('/rooms/{id:room}/pictures', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    #[IsGranted(AdminPage::Room->value)]
+    #[IsGranted(PlaceVoter::CONFIGURE_ROOMS, 'room')]
+    public function arrangePictures(Room $room, Request $request): JsonResponse
     {
-        [$room] = $this->open($id, $user);
         $payload = Payload::of($request);
         foreach ($payload->strings('removed') as $name) {
             $this->pictures->remove($room, $name);
@@ -145,37 +147,6 @@ final readonly class RoomController
         $this->entityManager->flush();
 
         return new JsonResponse(null, 204);
-    }
-
-    /** @return array{Area, UserAccess} */
-    private function openArea(int $id, ?User $user): array
-    {
-        $access = $this->guard->open(AdminPage::Room, $user);
-        $area = $this->areas->find($id) ?? throw new ApiProblem(404, 'ressource_ou_domaine_non_defini');
-
-        return $access->levelOnArea($area)->atLeast($this->minimumLevel()) ? [$area, $access] : throw new ApiProblem(403, 'norights');
-    }
-
-    /** @return array{Room, UserAccess} */
-    private function open(int $id, ?User $user): array
-    {
-        $access = $this->guard->open(AdminPage::Room, $user);
-        $room = $this->rooms->find($id) ?? throw new ApiProblem(404, 'ressource_ou_domaine_non_defini');
-
-        return $access->levelOn($room)->atLeast($this->minimumLevel()) ? [$room, $access] : throw new ApiProblem(403, 'norights');
-    }
-
-    private function openForDeletion(int $id, ?User $user): Room
-    {
-        $access = $this->guard->open(AdminPage::Rooms, $user);
-        $room = $this->rooms->find($id) ?? throw new ApiProblem(404, 'ressource_ou_domaine_non_defini');
-
-        return $access->levelOn($room)->atLeast(AccessLevel::AreaAdministrator) && $access->canSeeRoom($room) ? $room : throw new ApiProblem(403, 'norights');
-    }
-
-    private function minimumLevel(): int
-    {
-        return $this->settings->int('acces_config') ?: AccessLevel::RoomManager->value;
     }
 
     /**

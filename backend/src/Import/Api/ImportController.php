@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Import\Api;
 
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Import\CsvFile;
 use App\Import\ImportContext;
@@ -21,20 +20,21 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Importe un fichier en trois appels : le lire, le contrôler, l'enregistrer. Entre deux, la page garde les lignes. */
 #[Route('/api/admin/import')]
+#[IsGranted(AdminPage::Import->value)]
 final readonly class ImportController
 {
-    public function __construct(private AdminGuard $guard, private Imports $imports, private Settings $settings)
+    public function __construct(private Imports $imports, private Settings $settings)
     {
     }
 
     /** Ce que l'on peut importer, et les dates où l'on peut réserver. */
     #[Route(methods: ['GET'])]
-    public function show(#[CurrentUser] ?User $user): JsonResponse
+    public function show(): JsonResponse
     {
-        $this->guard->open(AdminPage::Import, $user);
         $formats = [];
         foreach ($this->imports->importers() as $importer) {
             foreach ($importer->formats() as $format => $columns) {
@@ -53,9 +53,8 @@ final readonly class ImportController
 
     /** Champs « file » et « separator ». */
     #[Route('/file', methods: ['POST'])]
-    public function read(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function read(Request $request): JsonResponse
     {
-        $this->guard->open(AdminPage::Import, $user);
         $file = $request->files->get('file');
         if (!$file instanceof UploadedFile) {
             throw new ApiProblem(422, 'admin_import_users_csv11');
@@ -70,9 +69,9 @@ final readonly class ImportController
 
     /** @see self::rows() pour les données attendues */
     #[Route('/check', methods: ['POST'])]
-    public function check(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function check(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        [$importer, $context, $rows] = $this->rows($request, $user);
+        [$importer, $context, $rows] = $this->rows($request, $user, $access);
         $result = array_map(function (array $row) use ($importer, $context): array {
             $problems = $this->imports->problems($importer, $row, $context);
 
@@ -88,9 +87,9 @@ final readonly class ImportController
 
     /** N'enregistre que les lignes correctes. */
     #[Route(methods: ['POST'])]
-    public function import(Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function import(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        [$importer, $context, $rows] = $this->rows($request, $user);
+        [$importer, $context, $rows] = $this->rows($request, $user, $access);
         set_time_limit(0);
         $valid = array_filter($rows, fn (array $row): bool => [] === $this->imports->problems($importer, $row, $context));
 
@@ -102,14 +101,13 @@ final readonly class ImportController
      *
      * @return array{Importer, ImportContext, list<array<string, string>>}
      */
-    private function rows(Request $request, ?User $user): array
+    private function rows(Request $request, User $user, UserAccess $access): array
     {
-        $access = $this->guard->open(AdminPage::Import, $user);
         $payload = Payload::of($request);
         $importer = $this->imports->importer($payload->string('type'), $payload->string('format'));
         $columns = array_filter($payload->stringsById('columns'), static fn (string $field): bool => '' !== $field);
         $this->checkColumns($importer, $columns);
-        $context = $this->context($importer, $payload, $user ?? throw new \LogicException('Page ouverte sans compte.'), $access);
+        $context = $this->context($importer, $payload, $user, $access);
         $rows = $payload->raw('rows');
         if (!\is_array($rows)) {
             throw new ApiProblem(400, 'invalid_parameters');

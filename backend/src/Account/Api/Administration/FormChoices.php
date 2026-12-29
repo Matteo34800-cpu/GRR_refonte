@@ -6,7 +6,6 @@ namespace App\Account\Api\Administration;
 
 use App\Access\Group;
 use App\Access\GroupRepository;
-use App\Account\Accounts;
 use App\Account\PlaceChoices;
 use App\Authentication\PasswordPolicy;
 use App\Settings\Theme;
@@ -31,7 +30,7 @@ final readonly class FormChoices
                 $this->groups->byName(),
                 static fn (Group $group): bool => !$group->isArchived() || \in_array($group->id(), $currentGroups, true),
             ))),
-            'statuses' => Accounts::statusesGivenBy($manager),
+            'statuses' => $manager->givableStatuses(),
             'themes' => Theme::choices(),
             'passwordRules' => $this->passwords->rules(),
             ...$this->places->all(),

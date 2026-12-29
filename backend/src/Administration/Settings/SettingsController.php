@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Administration\Settings;
 
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
+use App\Administration\AdminPageVoter;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
 use App\User\User;
@@ -14,30 +14,30 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Lit et enregistre n'importe quelle page de réglages. */
 #[Route('/api/admin/settings/{page}')]
+#[IsGranted(AdminPageVoter::OPEN, 'page')]
 final readonly class SettingsController
 {
     /** @param iterable<SettingsForm> $forms */
-    public function __construct(private AdminGuard $guard, #[AutowireIterator(SettingsForm::class)] private iterable $forms)
+    public function __construct(#[AutowireIterator(SettingsForm::class)] private iterable $forms)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function show(AdminPage $page, #[CurrentUser] ?User $user): JsonResponse
+    public function show(AdminPage $page): JsonResponse
     {
-        $this->guard->open($page, $user);
         $form = $this->form($page);
 
         return new JsonResponse(['values' => $form->values(), 'context' => (object) $form->context()]);
     }
 
     #[Route(methods: ['PUT'])]
-    public function save(AdminPage $page, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function save(AdminPage $page, Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        $this->guard->open($page, $user);
-        $notices = $this->form($page)->save(Payload::of($request), $user ?? throw new ApiProblem(403, 'norights'));
+        $notices = $this->form($page)->save(Payload::of($request), $user);
 
         return new JsonResponse(['notices' => $notices]);
     }

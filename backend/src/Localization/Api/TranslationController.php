@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Localization\Api;
 
 use App\Localization\Locales;
+use App\Shared\Api\ApiProblem;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Translation\TranslatorBagInterface;
 
@@ -22,7 +22,7 @@ final readonly class TranslationController
     public function __invoke(string $locale, Request $request): JsonResponse
     {
         if (!Locales::exists($locale)) {
-            throw new NotFoundHttpException('Langue inconnue.');
+            throw new ApiProblem(404, 'Langue inconnue.');
         }
 
         $response = new JsonResponse([

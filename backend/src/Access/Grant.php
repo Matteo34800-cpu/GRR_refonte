@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Administration\AdminPage;
+use App\Administration\OpensAdminPage;
 use App\User\UserStatus;
 
 /**
  * Droits que l'administrateur donne sur un site, un domaine ou une ressource, à une personne ou à un groupe.
  * Pour en ajouter un : le déclarer ici, avec ses deux tables.
  */
-enum Grant: string
+enum Grant: string implements OpensAdminPage
 {
     case SiteAdministration = 'site-administration';
     case SiteAccess = 'site-access';

@@ -26,6 +26,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 
 - Le backend décide des droits et renvoie des données (« réservable », « réservée », « hors réservation »), jamais de HTML d'affichage.
 - Le frontend affiche. Il ne recalcule aucun droit.
+- Un contrôleur annonce qui peut l'utiliser avec `#[IsGranted]`, et des voters décident : `AdminPageVoter` (pages de l'administration), `PlaceVoter` (domaines et ressources), `UserVoter` (comptes). Un argument `UserAccess` lui donne les droits de la personne connectée, un argument `Room`, `Area`… l'objet désigné par l'adresse.
 - Pas de variable globale ni d'accès direct à `$_GET` ou `$_SESSION`.
 - Les niveaux d'accès, jusqu'ici des nombres de 0 à 6, sont une énumération (`AccessLevel`).
 - Les textes viennent des catalogues existants (`translations/`), dans les 12 langues.

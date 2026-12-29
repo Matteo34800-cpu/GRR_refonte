@@ -6,7 +6,6 @@ namespace App\Booking\Api\Administration;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccess;
-use App\Administration\AdminGuard;
 use App\Administration\AdminPage;
 use App\Booking\BookingContent;
 use App\Booking\BookingType;
@@ -28,15 +27,16 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Réserver ou libérer en bloc, dans les domaines que cette personne administre. */
 #[Route('/api/admin/bulk-booking')]
+#[IsGranted(AdminPage::BulkBooking->value)]
 final readonly class BulkBookingController
 {
     private const MAX_TITLE_LENGTH = 80;
 
     public function __construct(
-        private AdminGuard $guard,
         private AreaRepository $areas,
         private RoomRepository $rooms,
         private BookingTypeRepository $types,
@@ -46,9 +46,8 @@ final readonly class BulkBookingController
     }
 
     #[Route(methods: ['GET'])]
-    public function choices(#[CurrentUser] User $user, PersonPresenter $people): JsonResponse
+    public function choices(#[CurrentUser] User $user, PersonPresenter $people, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::BulkBooking, $user);
         $areas = array_filter($this->areas->inDisplayOrder(), static fn (Area $area): bool => $access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator));
 
         return new JsonResponse([
@@ -71,9 +70,8 @@ final readonly class BulkBookingController
     }
 
     #[Route(methods: ['POST'])]
-    public function run(Request $request, #[CurrentUser] User $user, BulkBooking $bulkBooking, UserRepository $users): JsonResponse
+    public function run(Request $request, #[CurrentUser] User $user, BulkBooking $bulkBooking, UserRepository $users, UserAccess $access): JsonResponse
     {
-        $access = $this->guard->open(AdminPage::BulkBooking, $user);
         $payload = Payload::of($request);
         $rooms = $this->chosenRooms($payload, $access);
         $areas = array_values(array_combine(array_map(static fn (Room $room): int => $room->area()->id(), $rooms), array_map(static fn (Room $room): Area => $room->area(), $rooms)));

@@ -4,36 +4,33 @@ declare(strict_types=1);
 
 namespace App\Booking\Api\Administration;
 
-use App\Access\AccessLevel;
-use App\Administration\AdminGuard;
+use App\Access\PlaceVoter;
 use App\Administration\AdminPage;
 use App\Booking\BookingType;
 use App\Booking\BookingTypeRepository;
 use App\Resource\Area;
-use App\Resource\AreaRepository;
 use App\Shared\Api\ApiProblem;
 use App\Shared\Api\Payload;
-use App\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Types de réservation proposés dans un domaine. */
-#[Route('/api/admin/areas/{id}/booking-types', requirements: ['id' => Requirement::DIGITS])]
+#[Route('/api/admin/areas/{id:area}/booking-types', requirements: ['id' => Requirement::DIGITS])]
+#[IsGranted(AdminPage::Rooms->value)]
+#[IsGranted(PlaceVoter::ADMINISTER, 'area')]
 final readonly class AreaTypesController
 {
-    public function __construct(private AdminGuard $guard, private AreaRepository $areas, private BookingTypeRepository $types, private EntityManagerInterface $entityManager)
+    public function __construct(private BookingTypeRepository $types, private EntityManagerInterface $entityManager)
     {
     }
 
     #[Route(methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] ?User $user): JsonResponse
+    public function show(Area $area): JsonResponse
     {
-        $area = $this->open($id, $user);
-
         return new JsonResponse([
             'areaName' => $area->name(),
             'types' => array_map(
@@ -46,9 +43,8 @@ final readonly class AreaTypesController
     }
 
     #[Route(methods: ['PUT'])]
-    public function update(int $id, Request $request, #[CurrentUser] ?User $user): JsonResponse
+    public function update(Area $area, Request $request): JsonResponse
     {
-        $area = $this->open($id, $user);
         $payload = Payload::of($request);
         $used = array_values(array_intersect($payload->ints('used'), array_map(static fn (BookingType $type): int => $type->id(), $this->types->findAll())));
         $default = $payload->optionalInt('default');
@@ -64,13 +60,5 @@ final readonly class AreaTypesController
         });
 
         return new JsonResponse(null, 204);
-    }
-
-    private function open(int $id, ?User $user): Area
-    {
-        $access = $this->guard->open(AdminPage::Rooms, $user);
-        $area = $this->areas->find($id) ?? throw new ApiProblem(404, 'ressource_ou_domaine_non_defini');
-
-        return $access->levelOnArea($area)->atLeast(AccessLevel::AreaAdministrator) ? $area : throw new ApiProblem(403, 'norights');
     }
 }
