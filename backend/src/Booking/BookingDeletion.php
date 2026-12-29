@@ -35,19 +35,30 @@ final readonly class BookingDeletion
             $this->concernedBy($booking, $scope),
             fn (Booking $candidate): bool => $this->rules->canDelete($user, $access, $candidate),
         ));
-        $this->entityManager->wrapInTransaction(function () use ($deletable, $user): void {
-            foreach ($deletable as $booking) {
+        $this->remove($deletable, $user);
+
+        return \count($deletable);
+    }
+
+    /**
+     * Supprime ces réservations sans vérifier les droits.
+     *
+     * @param list<Booking> $bookings
+     */
+    public function remove(array $bookings, ?User $user): void
+    {
+        if ([] === $bookings) {
+            return;
+        }
+        $this->entityManager->wrapInTransaction(function () use ($bookings, $user): void {
+            foreach ($bookings as $booking) {
                 $booking->delete();
                 $this->history->add($booking, BookingAction::Deleted, $user);
                 $this->connection->delete($this->tables->name('entry_moderate'), ['id' => $booking->id()]);
                 $this->connection->delete($this->tables->name('participants'), ['idresa' => $booking->id()]);
             }
         });
-        if ([] !== $deletable) {
-            $this->events->dispatch(new BookingsDeleted($deletable, $user));
-        }
-
-        return \count($deletable);
+        $this->events->dispatch(new BookingsDeleted($bookings, $user));
     }
 
     /** @return list<Booking> */

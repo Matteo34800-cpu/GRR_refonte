@@ -35,14 +35,47 @@ final readonly class BookingRules
     /** Cette personne peut-elle réserver cette ressource, sans regarder la date ? */
     public function canBook(?User $user, UserAccess $access, Room $room): bool
     {
+        return null !== $user && $this->isOpenTo($access, $room) && $this->isUnderQuota($user, $access, $room);
+    }
+
+    /** La ressource est-elle réservable par cette personne, sans regarder combien de réservations elle a déjà ? */
+    public function isOpenTo(UserAccess $access, Room $room): bool
+    {
         $level = $access->levelOn($room);
-        if (null === $user || !$level->atLeast(AccessLevel::User) && !$this->isOpenToVisitors($level, $room)) {
-            return false;
+
+        return ($level->atLeast(AccessLevel::User) || $this->isOpenToVisitors($level, $room))
+            && ($room->isAvailable() || $level->atLeast(AccessLevel::RoomManager))
+            && $access->canSeeArea($room->area())
+            && $access->isOnBookingListOf($room);
+    }
+
+    /**
+     * Peut-on ajouter des réservations sans dépasser les limites de la ressource, du domaine et de l'établissement ?
+     *
+     * @param int $newInRoom nouvelles réservations dans cette ressource
+     * @param int $newInAll  nouvelles réservations, les autres ressources du même domaine comprises
+     */
+    public function isUnderQuota(User $user, UserAccess $access, Room $room, int $newInRoom = 1, int $newInAll = 1): bool
+    {
+        $area = $room->area();
+        $limits = [$this->settings->int('UserAllRoomsMaxBooking', self::UNLIMITED), $area->maxBookingsPerUser(), $room->maxBookingsPerUser()];
+        if ($access->levelOn($room)->atLeast(AccessLevel::RoomManager) || max($limits) < 0) {
+            return true;
+        }
+        $upcoming = $this->bookings->countUpcomingByRoom($user, $this->now($area)->getTimestamp());
+        $inArea = array_filter($upcoming, static fn (array $count): bool => $count['area'] === $area->id());
+        $totals = [
+            array_sum(array_column($upcoming, 'count')) + $newInAll,
+            array_sum(array_column($inArea, 'count')) + $newInAll,
+            ($upcoming[$room->id()]['count'] ?? 0) + $newInRoom,
+        ];
+        foreach ($limits as $index => $limit) {
+            if ($limit >= 0 && $totals[$index] > $limit) {
+                return false;
+            }
         }
 
-        return ($room->isAvailable() || $level->atLeast(AccessLevel::RoomManager))
-            && $access->isOnBookingListOf($room)
-            && ($level->atLeast(AccessLevel::RoomManager) || $this->isUnderQuota($user, $room));
+        return true;
     }
 
     /** L'heure demandée est-elle permise ? À vérifier en plus de canBook(). */
@@ -51,7 +84,55 @@ final readonly class BookingRules
         $level = $access->levelOn($room);
 
         return $this->isNotPast($level, $room, $start)
-            && ($level->atLeast(AccessLevel::RoomManager) || $this->isWithinDelays($room, $start));
+            && $this->isSoonEnough($access, $room, $start)
+            && $this->isLateEnough($access, $room, $start);
+    }
+
+    /** Une ressource peut limiter combien de jours à l'avance on la réserve. */
+    public function isSoonEnough(UserAccess $access, Room $room, int $start): bool
+    {
+        return self::UNLIMITED === $room->maxDaysAhead()
+            || $access->levelOn($room)->atLeast(AccessLevel::RoomManager)
+            || $start <= $this->localTime()->setTime(0, 0)->getTimestamp() + $room->maxDaysAhead() * self::DAY + 1;
+    }
+
+    /** Une ressource peut demander d'être réservée un certain temps à l'avance. */
+    public function isLateEnough(UserAccess $access, Room $room, int $start): bool
+    {
+        return 0 === $room->minMinutesAhead()
+            || $access->levelOn($room)->atLeast(AccessLevel::RoomManager)
+            || $start >= $this->earliestStart($room, $start);
+    }
+
+    public function isPast(UserAccess $access, Room $room, int $start): bool
+    {
+        return !$this->isNotPast($access->levelOn($room), $room, $start);
+    }
+
+    /** Une réservation commencée peut être modifiable, mais pas au point de finir avant maintenant. */
+    public function endsInPast(UserAccess $access, Room $room, int $end): bool
+    {
+        return !$this->ignoresPast($access->levelOn($room), $room) && $end < $this->now($room->area())->getTimestamp();
+    }
+
+    public function isShortEnough(UserAccess $access, Room $room, int $seconds): bool
+    {
+        $area = $room->area();
+
+        return $area->maxDuration() < 0
+            || $access->levelOn($room)->atLeast(AccessLevel::RoomManager)
+            || $seconds <= $area->maxDuration() * ($area->usesPeriods() ? self::DAY : 60);
+    }
+
+    public function canBookForOthers(UserAccess $access, Room $room): bool
+    {
+        return $access->levelOn($room)->atLeast($room->minimumLevelToBookForOthers());
+    }
+
+    /** Remplacer les réservations déjà posées par les siennes. */
+    public function canOverrideConflicts(UserAccess $access, Room $room): bool
+    {
+        return $access->levelOn($room)->atLeast(AccessLevel::AreaAdministrator);
     }
 
     /** Cette personne peut-elle ouvrir la fiche de la réservation ? */
@@ -124,7 +205,7 @@ final readonly class BookingRules
         $limit = $allowsStarted ? $booking->end() : $booking->start();
 
         return ($this->ignoresPast($level, $room) || $limit >= $this->now($room->area())->getTimestamp())
-            && ($level->atLeast(AccessLevel::RoomManager) || $this->respectsMinimumDelay($room, $booking->start()));
+            && $this->isLateEnough($access, $room, $booking->start());
     }
 
     private function ignoresPast(AccessLevel $level, Room $room): bool
@@ -137,25 +218,6 @@ final readonly class BookingRules
         return AccessLevel::Visitor === $level && \in_array($room->id(), $this->visitorRooms, true);
     }
 
-    private function isUnderQuota(User $user, Room $room): bool
-    {
-        $area = $room->area();
-        $limits = [$this->settings->int('UserAllRoomsMaxBooking', self::UNLIMITED), $area->maxBookingsPerUser(), $room->maxBookingsPerUser()];
-        if (max($limits) < 0) {
-            return true;
-        }
-        $upcoming = $this->bookings->countUpcomingByRoom($user, $this->now($area)->getTimestamp());
-        $inArea = array_filter($upcoming, static fn (array $count): bool => $count['area'] === $area->id());
-        $used = [array_sum(array_column($upcoming, 'count')), array_sum(array_column($inArea, 'count')), $upcoming[$room->id()]['count'] ?? 0];
-        foreach ($limits as $index => $limit) {
-            if ($limit >= 0 && $used[$index] >= $limit) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     private function isNotPast(AccessLevel $level, Room $room, int $start): bool
     {
         if ($this->ignoresPast($level, $room)) {
@@ -165,21 +227,6 @@ final readonly class BookingRules
         $tolerance = $this->settings->bool('allow_user_delete_after_begin') ? $room->area()->slotSeconds() : 0;
 
         return $start > $this->now($room->area())->getTimestamp() - $tolerance;
-    }
-
-    private function isWithinDelays(Room $room, int $start): bool
-    {
-        $today = $this->localTime()->setTime(0, 0);
-        if (self::UNLIMITED !== $room->maxDaysAhead() && $start > $today->getTimestamp() + $room->maxDaysAhead() * self::DAY + 1) {
-            return false;
-        }
-
-        return $this->respectsMinimumDelay($room, $start);
-    }
-
-    private function respectsMinimumDelay(Room $room, int $start): bool
-    {
-        return 0 === $room->minMinutesAhead() || $start >= $this->earliestStart($room, $start);
     }
 
     /** Fin du délai minimal avant réservation, allongé des jours fermés si le réglage « jours ouvrés » est actif. */

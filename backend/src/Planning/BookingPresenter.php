@@ -81,6 +81,11 @@ final readonly class BookingPresenter
         return $level->atLeast(AccessLevel::AreaAdministrator) || BookingPlacement::Cell === $this->placement(BookingField::Title, $level);
     }
 
+    public function showsCreator(AccessLevel $level): bool
+    {
+        return null !== $this->placement(BookingField::Creator, $level);
+    }
+
     /** @return list<array{name: string, value: string}> */
     private function customFields(Booking $booking, BookingsContext $context, AccessLevel $level, BookingPlacement $placement): array
     {

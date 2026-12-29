@@ -11,7 +11,6 @@ use App\Settings\Settings;
 /** Écrit les dates et durées d'une réservation, en heures ou en créneaux intitulés selon le domaine. */
 final readonly class BookingTime
 {
-    private const PERIOD_SECONDS = 60;
     private const DAY = 86400;
     private const UNITS = ['weeks' => 604800, 'days' => self::DAY, 'hours' => 3600, 'minutes' => 60];
 
@@ -40,12 +39,14 @@ final readonly class BookingTime
     {
         $seconds = $end - $start;
         if ($area->usesPeriods()) {
-            $perDay = \count($this->periodNames->of($area));
+            [$first, $last] = [$this->local($start), $this->local($end)];
+            $days = (int) $first->setTime(0, 0)->diff($last->setTime(0, 0))->days;
+            // Un créneau intitulé est enregistré comme une minute
+            $periods = (int) $last->format('i') - (int) $first->format('i');
 
-            // Toute la journée est enregistrée de minuit à minuit, un créneau d'une minute par nom
-            return 0 === $seconds % self::DAY
-                ? [['unit' => 'days', 'count' => intdiv($seconds, self::DAY)]]
-                : [['unit' => 'periods', 'count' => intdiv($seconds, self::DAY) * $perDay + intdiv($seconds % self::DAY, self::PERIOD_SECONDS)]];
+            return 0 === $periods
+                ? [['unit' => 'days', 'count' => $days]]
+                : [['unit' => 'periods', 'count' => $days * \count($this->periodNames->of($area)) + $periods]];
         }
         $duration = [];
         foreach (self::UNITS as $unit => $length) {
