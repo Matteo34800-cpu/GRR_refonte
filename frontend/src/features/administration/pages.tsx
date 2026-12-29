@@ -18,6 +18,7 @@ import { GrantPage } from './grants/GrantPage';
 import { RoomManagersPage } from './grants/RoomManagersPage';
 import { GroupFormPage } from './groups/GroupFormPage';
 import { GroupsPage } from './groups/GroupsPage';
+import { ImportPage } from './import/ImportPage';
 import { BookingLogDetailPage } from './logs/BookingLogDetailPage';
 import { BookingLogPage } from './logs/BookingLogPage';
 import { ConnectionLogPage } from './logs/ConnectionLogPage';
@@ -95,6 +96,7 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_page_stat: { title: 'admin_menu_page_stat', element: <SearchSettingsPage />, fields: searchableFields(SEARCH_LABELS) },
   admin_reservation_bloc: { title: 'admin_reservation_bloc', element: <BulkBookingPage /> },
   admin_delete_entry: { title: 'admin_delete_entry', element: <BulkDeletionPage /> },
+  admin_import: { title: 'admin_import', element: <ImportPage /> },
   admin_page_connexion: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_page_connexion', element: <LoginSettingsPage />, fields: searchableFields(LOGIN_LABELS) },
   admin_log_resa_liste: { title: 'admin_log_resa_liste', element: <BookingLogPage /> },
   admin_log_resa: { title: 'admin_log_resa_liste', element: <BookingLogDetailPage />, menuPage: 'admin_log_resa_liste' },

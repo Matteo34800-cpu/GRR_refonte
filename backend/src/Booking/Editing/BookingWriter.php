@@ -18,9 +18,8 @@ use App\Booking\ModerationDecisions;
 use App\Booking\ModerationState;
 use App\Booking\Repetition;
 use App\Booking\RepetitionCalendar;
+use App\Booking\SeriesContent;
 use App\Resource\Room;
-use App\Shared\Database\Tables;
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 
 /** Enregistre une saisie déjà vérifiée. */
@@ -34,8 +33,7 @@ final readonly class BookingWriter
         private Moderation $moderation,
         private ModerationDecisions $decisions,
         private EntityManagerInterface $entityManager,
-        private Connection $connection,
-        private Tables $tables,
+        private SeriesContent $seriesContent,
     ) {
     }
 
@@ -102,21 +100,9 @@ final readonly class BookingWriter
         $this->entityManager->persist($series);
         $this->entityManager->flush();
         $bookings = array_map(fn (TimeRange $range): Booking => $this->create($submission, $room, $range, $content, $moderation, $series), $occurrences);
-        $this->copyContentToSeries($bookings[0], $series);
+        $this->seriesContent->copy($bookings[0], $series);
 
         return $bookings[0];
-    }
-
-    /** L'ancienne version relit le contenu d'une série dans sa propre table. */
-    private function copyContentToSeries(Booking $booking, BookingSeries $series): void
-    {
-        $columns = ['create_by', 'beneficiaire', 'beneficiaire_ext', 'name', 'type', 'description', 'overload_desc', 'courrier', 'nbparticipantmax'];
-        $this->connection->executeStatement(\sprintf(
-            'UPDATE %s series JOIN %s booking ON booking.id = ? SET %s WHERE series.id = ?',
-            $this->tables->name('repeat'),
-            $this->tables->name('entry'),
-            implode(', ', array_map(static fn (string $column): string => "series.$column = booking.$column", $columns)),
-        ), [$booking->id(), $series->id()]);
     }
 
     private function change(Booking $booking, Submission $submission, Room $room, BookingContent $content, ModerationState $moderation): Booking

@@ -10,6 +10,7 @@ for (const path of [
   'css/themes',
   'css/grr-header.css',
   'css/adminlte/adminlte.min.css',
+  'admin/ressources',
   'images/drapeaux',
   'images/templatelogin1.png',
   'images/templatelogin2.png',

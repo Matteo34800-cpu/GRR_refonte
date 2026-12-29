@@ -10,8 +10,11 @@ use App\Booking\BookingContent;
 use App\Booking\BookingDeletion;
 use App\Booking\BookingHistory;
 use App\Booking\BookingRepository;
+use App\Booking\BookingSeries;
 use App\Booking\Editing\BookingLock;
 use App\Booking\Editing\TimeRange;
+use App\Booking\Repetition;
+use App\Booking\SeriesContent;
 use App\Resource\PeriodNames;
 use App\Resource\Room;
 use App\User\User;
@@ -26,6 +29,7 @@ final readonly class BulkBooking
         private BookingHistory $history,
         private BookingLock $lock,
         private PeriodNames $periodNames,
+        private SeriesContent $seriesContent,
         private EntityManagerInterface $entityManager,
     ) {
     }
@@ -61,6 +65,40 @@ final readonly class BulkBooking
             });
 
             return ['created' => \count($created), 'deleted' => \count($deleted)];
+        });
+    }
+
+    /**
+     * Crée une série. Ce qui occupe déjà la place est supprimé.
+     *
+     * @param non-empty-list<TimeRange> $ranges dans l'ordre
+     *
+     * @return int nombre de réservations supprimées
+     */
+    public function createSeries(Room $room, Repetition $repetition, array $ranges, BookingContent $content, User $user): int
+    {
+        return $this->lock->during(function () use ($room, $repetition, $ranges, $content, $user): int {
+            $deleted = $this->occupying($room, $ranges);
+            $this->entityManager->wrapInTransaction(function () use ($room, $repetition, $ranges, $content, $user, $deleted): void {
+                $this->deletion->remove($deleted, $user);
+                $series = new BookingSeries($repetition, $room->id(), $ranges[0]->start, $ranges[0]->end, false, false);
+                $this->entityManager->persist($series);
+                $this->entityManager->flush();
+                $created = [];
+                foreach ($ranges as $range) {
+                    $booking = self::booking($room, $range, $content, $user);
+                    $booking->joinSeries($series, 0);
+                    $this->entityManager->persist($booking);
+                    $created[] = $booking;
+                }
+                $this->entityManager->flush();
+                $this->seriesContent->copy($created[0], $series);
+                foreach ($created as $booking) {
+                    $this->history->add($booking, BookingAction::Created, $user);
+                }
+            });
+
+            return \count($deleted);
         });
     }
 

@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, useRouteError } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
-import { dateParts, today, type CalendarDate } from '../../shared/date';
+import { shortDate, today } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
 import { useSession } from '../authentication/session';
@@ -51,11 +51,6 @@ function ClosedDate(period: { from?: string | number; to?: string | number }) {
       )}
     </PlanningLayout>
   );
-}
-
-function shortDate(date: CalendarDate): string {
-  const { year, month, day } = dateParts(date);
-  return [String(day).padStart(2, '0'), String(month).padStart(2, '0'), year].join('/');
 }
 
 function OpenDates({ from, to }: { from?: string | number; to?: string | number }) {
