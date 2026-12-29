@@ -13,6 +13,7 @@ use App\Booking\BookingSaved;
 use App\Booking\BookingSeries;
 use App\Booking\BookingTime;
 use App\Booking\CustomField;
+use App\Booking\ModerationDecisions;
 use App\Booking\ModerationState;
 use App\Booking\Repetition;
 use App\Booking\RepetitionCalendar;
@@ -29,6 +30,7 @@ final readonly class BookingWriter
         private BookingHistory $history,
         private BookingTime $time,
         private RepetitionCalendar $repetitions,
+        private ModerationDecisions $decisions,
         private EntityManagerInterface $entityManager,
         private Connection $connection,
         private Tables $tables,
@@ -70,6 +72,10 @@ final readonly class BookingWriter
         $this->entityManager->persist($booking);
         $this->entityManager->flush();
         $this->history->add($booking, BookingAction::Created, $submission->user);
+        // Une série déjà acceptée puis modifiée par un gestionnaire le reste
+        if (ModerationState::Accepted === $moderation) {
+            $this->decisions->record($booking, $submission->user);
+        }
 
         return $booking;
     }

@@ -6,7 +6,7 @@ export function BookingDialog({ id, page, onClose }: { id: number; page: string;
   const { t } = useI18n();
   return (
     <Dialog label={t('entry')} onClose={onClose}>
-      <BookingSheet id={id} page={page} onDeleted={onClose} />
+      <BookingSheet id={id} page={page} onDone={onClose} />
     </Dialog>
   );
 }

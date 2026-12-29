@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { api } from '../../shared/api/client';
 import type { CalendarDate } from '../../shared/date';
@@ -53,7 +53,7 @@ export interface BookingDetails {
   confirmBefore: CalendarDate | null;
   moderation: { state: 'pending' | 'accepted' | 'refused'; moderator: string | null; reason: string | null } | null;
   series: Series | null;
-  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; seeHistory: boolean };
+  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; moderate: boolean; seeHistory: boolean };
 }
 
 export interface HistoryEntry {
@@ -76,6 +76,11 @@ export function useBookingHistory(id: number) {
   return useQuery({ queryKey: ['bookings', id, 'history'], queryFn: () => api.get<{ entries: HistoryEntry[] }>(`/bookings/${id}/history`) });
 }
 
+/** À appeler après tout changement : plannings, fiches et nombre de réservations à modérer. */
+export async function refreshBookings(queryClient: QueryClient): Promise<void> {
+  await Promise.all(['planning', 'bookings', 'moderation', 'me'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+}
+
 export function useDeleteBooking(id: number, onDeleted: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -83,7 +88,7 @@ export function useDeleteBooking(id: number, onDeleted: () => void) {
     onSuccess: () => {
       onDeleted();
       queryClient.removeQueries({ queryKey: ['bookings', id] });
-      return queryClient.invalidateQueries({ queryKey: ['planning'] });
+      return refreshBookings(queryClient);
     },
   });
 }

@@ -30,7 +30,7 @@ export function BookingSheetPage() {
           {t('returnprev')}
         </Link>
       </div>
-      <BookingSheet id={id} page={page} onDeleted={goBack} />
+      <BookingSheet id={id} page={page} onDone={goBack} />
     </div>
   );
 }

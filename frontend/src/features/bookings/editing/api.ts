@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { api, type ApiError } from '../../../shared/api/client';
 import type { CalendarDate } from '../../../shared/date';
-import type { Moment } from '../api';
+import { refreshBookings, type Moment } from '../api';
 import type { Repetition } from '../repetition';
 
 export type DurationUnit = 'periods' | 'minutes' | 'hours' | 'days' | 'weeks';
@@ -152,8 +152,7 @@ export function useSaveBooking(id: number | null, onSaved: () => void) {
     mutationFn: (payload) => (id === null ? api.post('/bookings', payload) : api.put(`/bookings/${id}`, payload)),
     onSuccess: () => {
       onSaved();
-      void queryClient.invalidateQueries({ queryKey: ['planning'] });
-      return queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      return refreshBookings(queryClient);
     },
   });
 }

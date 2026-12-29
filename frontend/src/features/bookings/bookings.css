@@ -2,3 +2,8 @@
 .booking-actions a.btn {
   font-weight: normal;
 }
+
+.moderation-choice {
+  display: block;
+  font-weight: normal;
+}

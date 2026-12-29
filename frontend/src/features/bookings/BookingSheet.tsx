@@ -10,20 +10,22 @@ import { dayUrl } from '../planning/address';
 import { useBooking, useDeleteBooking, type BookingDetails, type DeletionScope, type Person } from './api';
 import { useBookingFormat } from './format';
 import './bookings.css';
+import { ModerationForm } from './moderation/ModerationForm';
 import { SeriesSection } from './SeriesSection';
 
 interface Props {
   id: number;
   /** Planning où revenir après une modification. */
   page: string;
-  onDeleted: () => void;
+  /** Appelé quand la réservation est supprimée ou modérée. */
+  onDone: () => void;
 }
 
 /** Fiche d'une réservation, dans une page ou dans une fenêtre. */
-export function BookingSheet({ id, page, onDeleted }: Props) {
+export function BookingSheet({ id, page, onDone }: Props) {
   const { t } = useI18n();
   const { data: booking, error } = useBooking(id);
-  const deletion = useDeleteBooking(id, onDeleted);
+  const deletion = useDeleteBooking(id, onDone);
   if (error) {
     return <ErrorMessage error={error} />;
   }
@@ -56,6 +58,7 @@ export function BookingSheet({ id, page, onDeleted }: Props) {
       {booking.series && (
         <SeriesSection series={booking.series} booking={booking} editUrl={editUrl({ edit_type: 'series' })} onDelete={confirmDeletion} />
       )}
+      {booking.can.moderate && <ModerationForm booking={booking} onDone={onDone} />}
     </>
   );
 }
