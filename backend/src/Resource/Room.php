@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resource;
+
+use App\Shared\Text\StoredText;
+use Doctrine\ORM\Mapping as ORM;
+
+/** Ressource réservable : une salle, un véhicule, un appareil… */
+#[ORM\Entity(repositoryClass: RoomRepository::class)]
+#[ORM\Table(name: 'room')]
+class Room
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private int $id;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(name: 'area_id', nullable: false)]
+    private Area $area;
+
+    #[ORM\Column(name: 'room_name', length: 60)]
+    private string $name = '';
+
+    #[ORM\Column(length: 60)]
+    private string $description = '';
+
+    #[ORM\Column]
+    private int $capacity = 0;
+
+    #[ORM\Column(name: 'max_booking')]
+    private int $maxBookingsPerUser = -1;
+
+    #[ORM\Column(name: 'statut_room', length: 1)]
+    private string $available = '1';
+
+    #[ORM\Column(name: 'show_fic_room', length: 1)]
+    private string $hasSheet = 'n';
+
+    #[ORM\Column(name: 'comment_room', type: 'text')]
+    private string $comment = '';
+
+    #[ORM\Column(name: 'show_comment', length: 1)]
+    private string $showsComment = 'n';
+
+    #[ORM\Column(name: 'delais_max_resa_room')]
+    private int $maxDaysAhead = -1;
+
+    #[ORM\Column(name: 'delais_min_resa_room')]
+    private int $minMinutesAhead = 0;
+
+    #[ORM\Column(name: 'allow_action_in_past', length: 1)]
+    private string $allowsPast = 'n';
+
+    #[ORM\Column(name: 'order_display')]
+    private int $position = 0;
+
+    #[ORM\Column(name: 'delais_option_reservation')]
+    private int $confirmationDays = 0;
+
+    #[ORM\Column(name: 'moderate', nullable: true)]
+    private ?bool $moderated = false;
+
+    #[ORM\Column(name: 'active_ressource_empruntee', length: 1)]
+    private string $tracksBorrowing = 'y';
+
+    #[ORM\Column(name: 'active_cle', length: 1)]
+    private string $tracksKeys = 'y';
+
+    #[ORM\Column(name: 'active_participant')]
+    private int $participantLevel = 0;
+
+    #[ORM\Column(name: 'who_can_see')]
+    private int $minimumLevelToSee = 0;
+
+    #[ORM\Column(name: 'who_can_book')]
+    private bool $bookableByEveryone = true;
+
+    #[ORM\Column(name: 'confidentiel_resa')]
+    private bool $confidential = false;
+
+    #[ORM\Column(name: 'couleur_active')]
+    private bool $hasOwnColor = false;
+
+    #[ORM\Column(name: 'couleur_fond', length: 10)]
+    private string $backgroundColor = '';
+
+    #[ORM\Column(name: 'couleur_texte', length: 10)]
+    private string $textColor = '';
+
+    #[ORM\Column(name: 'couleur_icone', length: 10)]
+    private string $iconColor = '';
+
+    public function __construct(Area $area, string $name)
+    {
+        $this->area = $area;
+        $this->name = StoredText::encode($name);
+    }
+
+    public function id(): int
+    {
+        return $this->id;
+    }
+
+    public function area(): Area
+    {
+        return $this->area;
+    }
+
+    public function name(): string
+    {
+        return StoredText::decode($this->name);
+    }
+
+    public function description(): string
+    {
+        return StoredText::decode($this->description);
+    }
+
+    public function capacity(): int
+    {
+        return $this->capacity;
+    }
+
+    /** -1 : pas de limite. */
+    public function maxBookingsPerUser(): int
+    {
+        return $this->maxBookingsPerUser;
+    }
+
+    public function isAvailable(): bool
+    {
+        return '0' !== $this->available;
+    }
+
+    public function hasSheet(): bool
+    {
+        return 'y' === $this->hasSheet;
+    }
+
+    /** Commentaire en HTML, à nettoyer avant affichage. Vide s'il ne doit pas apparaître dans les plannings. */
+    public function planningCommentHtml(): string
+    {
+        return 'y' === $this->showsComment ? $this->comment : '';
+    }
+
+    /** -1 : pas de limite. */
+    public function maxDaysAhead(): int
+    {
+        return $this->maxDaysAhead;
+    }
+
+    public function minMinutesAhead(): int
+    {
+        return $this->minMinutesAhead;
+    }
+
+    public function allowsPast(): bool
+    {
+        return 'y' === $this->allowsPast;
+    }
+
+    public function position(): int
+    {
+        return $this->position;
+    }
+
+    /** Délai pour confirmer une réservation posée « sous réserve » ; 0 si la ressource n'utilise pas cette option. */
+    public function confirmationDays(): int
+    {
+        return $this->confirmationDays;
+    }
+
+    public function isModerated(): bool
+    {
+        return true === $this->moderated;
+    }
+
+    public function tracksBorrowing(): bool
+    {
+        return 'y' === $this->tracksBorrowing;
+    }
+
+    public function tracksKeys(): bool
+    {
+        return 'y' === $this->tracksKeys;
+    }
+
+    public function acceptsParticipants(): bool
+    {
+        return $this->participantLevel > 0;
+    }
+
+    public function minimumLevelToSee(): int
+    {
+        return $this->minimumLevelToSee;
+    }
+
+    public function hasBookingList(): bool
+    {
+        return !$this->bookableByEveryone;
+    }
+
+    public function isConfidential(): bool
+    {
+        return $this->confidential;
+    }
+
+    /** Couleur propre à la ressource, prioritaire sur celle du type de réservation. */
+    public function color(): ?Color
+    {
+        return $this->hasOwnColor ? new Color($this->backgroundColor, $this->textColor, $this->iconColor) : null;
+    }
+}

@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
 import { routes } from '../../app/routes';
+import type { Session } from '../../features/authentication/session';
 import type { AppConfig } from '../api/config';
 import { I18nProvider } from '../i18n/i18n';
 
@@ -37,7 +38,7 @@ export type FakeApi = Record<string, { status?: number; body: unknown }>;
 export function renderApp(path: string, responses: FakeApi = {}) {
   const api: FakeApi = {
     'GET /api/config': { body: config },
-    'GET /api/me': { body: { user: null } },
+    'GET /api/me': { body: session() },
     'GET /api/translations/fr-fr': { body: {} },
     'GET /api/translations/en-gb': { body: { connect: 'Sign in' } },
     ...responses,
@@ -60,6 +61,10 @@ export function renderApp(path: string, responses: FakeApi = {}) {
   return { fetchMock };
 }
 
+export function session(overrides: Partial<Session> = {}): Session {
+  return { user: null, permissions: { administrate: false, search: false, requestBooking: false }, connectedUsers: null, ...overrides };
+}
+
 export function withConfig(overrides: Partial<AppConfig>): FakeApi {
   return { 'GET /api/config': { body: { ...config, ...overrides } } };
 }
@@ -68,7 +73,6 @@ export const alice = {
   login: 'ALICE',
   firstName: 'Alice',
   lastName: 'Martin',
-  status: 'utilisateur',
   mustChangePassword: false,
   theme: null,
   locale: null,

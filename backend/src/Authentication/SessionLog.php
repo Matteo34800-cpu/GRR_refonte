@@ -73,6 +73,13 @@ final readonly class SessionLog
         );
     }
 
+    public function countOpenSessions(): int
+    {
+        $count = $this->connection->fetchOne("SELECT COUNT(*) FROM {$this->table} WHERE END > NOW()");
+
+        return is_numeric($count) ? (int) $count : 0;
+    }
+
     private function maxIdleMinutes(): int
     {
         $minutes = $this->settings->int('sessionMaxLength');

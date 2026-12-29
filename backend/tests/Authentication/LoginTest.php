@@ -20,7 +20,7 @@ final class LoginTest extends DatabaseTestCase
         $user = $this->login('alice')['user'];
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['ALICE', 'Alice', "O'Neil", 'utilisateur'], [$user['login'], $user['firstName'], $user['lastName'], $user['status']]);
+        self::assertSame(['ALICE', 'Alice', "O'Neil"], [$user['login'], $user['firstName'], $user['lastName']]);
         self::assertSame('ALICE', $this->getJson('/api/me')['user']['login']);
     }
 

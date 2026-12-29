@@ -33,6 +33,6 @@ final readonly class LoginSuccessHandler implements AuthenticationSuccessHandler
             $this->entityManager->flush();
         }
 
-        return new JsonResponse(['user' => $this->view->of($user)]);
+        return new JsonResponse($this->view->of($user));
     }
 }
