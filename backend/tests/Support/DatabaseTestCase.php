@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Demo\InstallationScript;
+use App\Settings\Settings;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -50,6 +51,7 @@ abstract class DatabaseTestCase extends WebTestCase
     protected function setting(string $name, string $value): void
     {
         $this->connection->executeStatement('REPLACE INTO grr_setting (NAME, VALUE) VALUES (?, ?)', [$name, $value]);
+        static::getContainer()->get(Settings::class)->reset();
     }
 
     /** @param array<string, scalar> $values */
@@ -59,6 +61,33 @@ abstract class DatabaseTestCase extends WebTestCase
             'login' => $login, 'prenom' => 'Alice', 'nom' => 'O&#039;Neil', 'statut' => 'utilisateur', 'etat' => 'actif',
             'password' => password_hash('secret', \PASSWORD_BCRYPT, ['cost' => 4]), ...$values,
         ]);
+    }
+
+    /**
+     * @param array<string, scalar> $values
+     *
+     * @return int identifiant créé, 0 pour une table de liaison
+     */
+    protected function insert(string $table, array $values): int
+    {
+        $this->connection->insert('grr_'.$table, $values);
+
+        return (int) $this->connection->fetchOne('SELECT LAST_INSERT_ID()');
+    }
+
+    /** @param array<string, scalar> $values */
+    protected function createArea(array $values = []): int
+    {
+        return $this->insert('area', [
+            'area_name' => 'Domaine', 'access' => 'a', 'morningstarts_area' => 8, 'eveningends_area' => 12, 'resolution_area' => 3600,
+            'weekstarts_area' => 1, 'twentyfourhour_format_area' => 1, 'calendar_default_values' => 'n', ...$values,
+        ]);
+    }
+
+    /** @param array<string, scalar> $values */
+    protected function createRoom(int $area, array $values = []): int
+    {
+        return $this->insert('room', ['area_id' => $area, 'room_name' => 'Salle', 'comment_room' => '', ...$values]);
     }
 
     /** @return array<string, mixed> */

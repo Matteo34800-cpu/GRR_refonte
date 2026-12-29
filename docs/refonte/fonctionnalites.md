@@ -10,6 +10,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Réinitialisation du mot de passe
 - [ ] Demande de création de compte
 - [ ] LDAP, IMAP, SSO (CAS, LemonLDAP, HTTP)
+- [x] Niveaux de droits par site, domaine et ressource
 
 ## Plannings
 - [ ] Jour

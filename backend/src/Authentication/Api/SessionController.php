@@ -15,7 +15,7 @@ final readonly class SessionController
     #[Route('/api/me', methods: ['GET'])]
     public function me(#[CurrentUser] ?User $user, CurrentUserView $view): JsonResponse
     {
-        return new JsonResponse(['user' => $user ? $view->of($user) : null]);
+        return new JsonResponse($view->of($user));
     }
 
     #[Route('/api/login', name: 'api_login', methods: ['POST'])]
