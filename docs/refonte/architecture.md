@@ -61,3 +61,8 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Limite de réservations, plusieurs ressources à la fois | chaque ressource comptait pour les suivantes, même dans la limite propre à chacune | seules les réservations de la ressource comptent dans sa limite |
 | Réservation finissant à minuit | échappait au contrôle de l'heure de fermeture | contrôlée comme les autres |
 | Durée en jours | décalée d'une heure au changement d'heure | garde la même heure |
+| Périodicité, une semaine sur N | les semaines commençaient toujours le dimanche | elles commencent au premier jour de semaine du domaine |
+| Périodicité mensuelle, un jour absent du mois (le 31, le 5e lundi) | débordait sur le mois suivant et décalait la suite | la date est passée ce mois-là ; pour un 5e jour de semaine, le dernier du mois est pris |
+| Série, modification | repartait du premier jour de la série, même passé | repart de la première réservation que la personne peut encore modifier |
+| Série, auteur | envoyé par le formulaire, donc falsifiable | repris de la série |
+| Série, limite de réservations | à la modification, l'ancienne série comptait en plus de la nouvelle | seule la nouvelle compte |

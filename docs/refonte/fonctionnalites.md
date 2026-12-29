@@ -24,7 +24,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Fiche d'une réservation (la modération, l'emprunt, les participants et les fichiers arrivent avec leur branche)
 - [x] Suppression, seule ou avec sa série
 - [x] Création, modification, copie
-- [ ] Périodicité
+- [x] Périodicité
 - [x] Champs additionnels
 - [ ] Modération
 - [ ] Échange de réservations
