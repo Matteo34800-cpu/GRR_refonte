@@ -7,6 +7,7 @@ namespace App\Application;
 use App\Administration\AdminPage;
 use App\Administration\Settings\Field;
 use App\Administration\Settings\SettingsForm;
+use App\PublicApi\AccessTokens;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\Task\ScheduledPassword;
@@ -18,7 +19,7 @@ final readonly class ApplicationSettings extends SettingsForm
 {
     private const API_PATH = 'api/v1/';
 
-    public function __construct(Settings $settings, private ApiTokens $tokens)
+    public function __construct(Settings $settings, private AccessTokens $tokens)
     {
         parent::__construct($settings);
     }

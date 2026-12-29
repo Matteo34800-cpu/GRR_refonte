@@ -22,20 +22,25 @@ class BookingRepository extends ServiceEntityRepository
 
     /**
      * @param list<Room> $rooms
+     * @param User|null  $of    seulement celles que cette personne a créées ou dont elle est bénéficiaire
      *
      * @return list<Booking> triées par heure de début
      */
-    public function between(array $rooms, int $start, int $end): array
+    public function between(array $rooms, int $start, int $end, ?User $of = null, ?int $limit = null): array
     {
-        /** @var list<Booking> $bookings */
-        $bookings = $this->createQueryBuilder('booking')
+        $query = $this->createQueryBuilder('booking')
             ->where('booking.room IN (:rooms)')
             ->andWhere('booking.start < :end AND booking.end > :start AND booking.deleted = false')
             ->orderBy('booking.start')->addOrderBy('booking.id')
             ->setParameter('rooms', $rooms)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
-            ->getQuery()->getResult();
+            ->setMaxResults($limit);
+        if (null !== $of) {
+            $query->andWhere('booking.beneficiary = :login OR booking.creator = :login')->setParameter('login', $of->getUserIdentifier());
+        }
+        /** @var list<Booking> $bookings */
+        $bookings = $query->getQuery()->getResult();
 
         return $bookings;
     }
