@@ -13,6 +13,7 @@ use App\Installation\InstallationState;
 use App\Installation\Installer;
 use App\Installation\Requirements;
 use App\Localization\Locales;
+use App\Localization\VisitorLocale;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -31,13 +32,14 @@ final readonly class InstallationController
         private Installer $installer,
         private Requirements $requirements,
         private TranslatorBagInterface $translator,
+        private VisitorLocale $visitorLocale,
     ) {
     }
 
     #[Route('', methods: ['GET'])]
     public function show(Request $request): JsonResponse
     {
-        $locale = Locales::match($request->query->getString('langue')) ?? $this->preferredLocale($request);
+        $locale = $this->visitorLocale->of($request);
         $state = $this->installation->state();
 
         return new JsonResponse([
@@ -95,16 +97,5 @@ final readonly class InstallationController
             'timezone' => date_default_timezone_get(),
             'timezones' => \DateTimeZone::listIdentifiers(),
         ];
-    }
-
-    private function preferredLocale(Request $request): string
-    {
-        foreach ($request->getLanguages() as $language) {
-            if (null !== $locale = Locales::match($language)) {
-                return $locale;
-            }
-        }
-
-        return Locales::DEFAULT;
     }
 }
