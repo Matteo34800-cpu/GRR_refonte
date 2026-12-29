@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Localization;
+
+use App\Settings\Settings;
+
+/** Langues proposées aux utilisateurs. */
+final readonly class Locales
+{
+    public const DEFAULT = 'fr-fr';
+
+    private const NAMES = [
+        'da-dk' => 'Dansk', 'de-de' => 'Deutsch', 'el-gr' => 'Ελληνικά', 'en-gb' => 'English', 'es-es' => 'Español',
+        'fi-fi' => 'Suomi', 'fr-be' => 'Français (Belgique)', 'fr-ca' => 'Français (Canada)', 'fr-ch' => 'Français (Suisse)',
+        'fr-fr' => 'Français', 'fr-lu' => 'Français (Luxembourg)', 'it-it' => 'Italiano', 'nl-nl' => 'Nederlands',
+        'pl-pl' => 'Polski', 'pt-pt' => 'Português', 'sv-se' => 'Svenska',
+    ];
+
+    public function __construct(private Settings $settings)
+    {
+    }
+
+    public static function exists(string $locale): bool
+    {
+        return isset(self::NAMES[$locale]);
+    }
+
+    public function default(): string
+    {
+        $locale = $this->settings->string('default_language');
+
+        return self::exists($locale) ? $locale : self::DEFAULT;
+    }
+
+    /** @return list<array{code: string, name: string}> */
+    public function available(): array
+    {
+        $codes = preg_split('/[^a-z-]+/', $this->settings->string('langues_dispo'), -1, \PREG_SPLIT_NO_EMPTY) ?: [];
+        $codes = array_values(array_unique(array_filter([...$codes, $this->default()], self::exists(...))));
+
+        return array_map(static fn (string $code): array => ['code' => $code, 'name' => self::NAMES[$code]], $codes);
+    }
+}

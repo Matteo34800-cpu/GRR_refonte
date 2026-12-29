@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $tablePrefix: '%env(TABLE_PREFIX)%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+
+    Symfony\Component\Translation\TranslatorBagInterface: '@translator'

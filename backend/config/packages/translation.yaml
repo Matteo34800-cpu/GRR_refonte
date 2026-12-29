@@ -1,0 +1,6 @@
+framework:
+    default_locale: fr-fr
+    translator:
+        # Catalogues communs avec l'ancienne version, à la racine du dépôt
+        default_path: '%kernel.project_dir%/../translations'
+        fallbacks: ['fr-fr']
