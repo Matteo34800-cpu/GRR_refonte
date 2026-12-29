@@ -1,9 +1,10 @@
-import { useLocation, useNavigate, useRouteError } from 'react-router';
+import { useLocation, useRouteError } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { shortDate, today } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { Icon } from '../../shared/ui/Dropdown';
+import { PageError } from '../../shared/ui/PageError';
 import { useSession } from '../authentication/session';
 import { usePlanningAddress } from './address';
 import { PlanningLayout } from './PlanningLayout';
@@ -12,23 +13,10 @@ import { views, type PlanningView } from './views';
 /** Un planning qu'on ne peut pas afficher : droits, dates hors limites, domaine vide… */
 export function PlanningError() {
   const error = useRouteError();
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const { message, params } = error instanceof ApiError ? error : { message: String(error), params: {} };
-
-  if (message === 'nobookings') {
-    return <ClosedDate {...params} />;
+  if (error instanceof ApiError && error.message === 'nobookings') {
+    return <ClosedDate {...error.params} />;
   }
-  return (
-    <div className="center" role="alert">
-      <h2>{t(message, params)}</h2>
-      <p>
-        <button type="button" className="btn btn-default" onClick={() => void navigate(-1)}>
-          {t('returnprev')}
-        </button>
-      </p>
-    </div>
-  );
+  return <PageError error={error} />;
 }
 
 /** Le menu reste affiché pour choisir une autre date. */

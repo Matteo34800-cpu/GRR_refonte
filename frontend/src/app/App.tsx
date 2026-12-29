@@ -5,6 +5,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { useCurrentUser } from '../features/authentication/session';
 import { useConfig } from '../shared/api/config';
 import { I18nProvider } from '../shared/i18n/i18n';
+import { PageErrorBoundary } from '../shared/ui/PageError';
 import { routes } from './routes';
 import { ThemeStyles } from './ThemeStyles';
 
@@ -24,12 +25,28 @@ function ConfiguredApp() {
   );
 }
 
+/** Rien n'a pu être chargé, pas même les traductions. */
+function Unavailable() {
+  return (
+    <div style={{ textAlign: 'center' }} role="alert">
+      <h2>GRR ne répond pas</h2>
+      <p>
+        <button type="button" onClick={() => window.location.reload()}>
+          Réessayer
+        </button>
+      </p>
+    </div>
+  );
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Suspense fallback={null}>
-        <ConfiguredApp />
-      </Suspense>
+      <PageErrorBoundary fallback={() => <Unavailable />}>
+        <Suspense fallback={null}>
+          <ConfiguredApp />
+        </Suspense>
+      </PageErrorBoundary>
     </QueryClientProvider>
   );
 }

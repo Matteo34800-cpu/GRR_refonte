@@ -23,11 +23,13 @@ services:
     environment: &database
       DATABASE_URL: mysql://grr:grr@db:3306/grr?serverVersion=10.11.2-MariaDB&charset=utf8mb4
       TABLE_PREFIX: grr
+      # Sans le mode débogage, Symfony ne relit pas tous ses fichiers à chaque requête, ce qui est lent depuis Windows
+      APP_DEBUG: ${APP_DEBUG:-0}
     volumes:
       - .:/app
       - backend_vendor:/app/backend/vendor
       - backend_var:/app/backend/var
-    command: sh -c "composer install --no-interaction && php bin/console app:demo:install && php -S 0.0.0.0:8000 -t public public/index.php"
+    command: sh -c "composer install --no-interaction && php bin/console cache:clear && php bin/console app:demo:install && php -S 0.0.0.0:8000 -t public public/index.php"
     ports: ['127.0.0.1:8000:8000']
     depends_on:
       db: { condition: service_healthy }
