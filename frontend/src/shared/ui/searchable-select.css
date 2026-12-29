@@ -1,0 +1,3 @@
+.searchable-select { position: relative; min-width: 250px; }
+.searchable-select > button { width: 100%; padding: 0; text-align: left; }
+.searchable-select > .select2-dropdown { position: absolute; top: 100%; left: 0; }

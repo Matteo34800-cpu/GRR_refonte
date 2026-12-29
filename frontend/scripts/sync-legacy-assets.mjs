@@ -13,6 +13,7 @@ for (const path of [
   'jslib/bootstrap/css/bootstrap.min.css',
   'jslib/fontawesome-free/css/all.min.css',
   'jslib/fontawesome-free/webfonts',
+  'jslib/select2/css/select2.min.css',
   'favicon.ico',
 ]) {
   cpSync(root + path, target + path, { recursive: true, filter: (source) => !source.endsWith('.php') });
