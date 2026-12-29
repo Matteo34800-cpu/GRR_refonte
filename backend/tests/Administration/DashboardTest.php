@@ -59,6 +59,8 @@ final class DashboardTest extends DatabaseTestCase
         self::assertSame(['Réunion 1'], array_column($this->widget('moderation'), 'title'));
         $this->getJson('/api/admin/dashboard/widgets/mails', 403);
 
+        // Deux connexions dans la même seconde n'ont pas d'ordre
+        $this->connection->executeStatement('UPDATE grr_log SET START = START - INTERVAL 1 MINUTE');
         $this->login('CHEF');
         self::assertSame(3, $this->widget('chiffres')['bookingsToday']);
         self::assertSame([], $this->widget('mails'));
