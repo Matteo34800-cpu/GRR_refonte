@@ -92,6 +92,8 @@ export function Select<Value extends string | number | boolean | null>({ value, 
 interface SwitchProps extends Binding<boolean> {
   id: string;
   label: ReactNode;
+  /** Nom lu par les lecteurs d’écran, quand l’intitulé est vide. */
+  ariaLabel?: string;
   help?: ReactNode;
   className?: string;
   isStrong?: boolean;
@@ -103,11 +105,11 @@ interface CheckboxProps extends SwitchProps {
   color?: 'warning' | 'danger';
 }
 
-export function Switch({ id, label, help, className = '', isStrong = false, isDisabled = false, value, onChange }: SwitchProps) {
+export function Switch({ id, label, ariaLabel, help, className = '', isStrong = false, isDisabled = false, value, onChange }: SwitchProps) {
   return (
     <div className="form-group">
       <div className={`custom-control custom-switch ${className}`}>
-        <input type="checkbox" className="custom-control-input" id={id} checked={value} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
+        <input type="checkbox" className="custom-control-input" id={id} aria-label={ariaLabel} checked={value} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
         <label className={`custom-control-label ${isStrong ? '' : 'font-weight-normal'}`} htmlFor={id}>
           {label}
         </label>

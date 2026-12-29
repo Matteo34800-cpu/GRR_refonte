@@ -10,6 +10,10 @@ services:
         exclude:
             - '../src/Kernel.php'
 
+    # Modules ajoutés par l'administrateur du serveur
+    Modules\:
+        resource: '../modules/'
+
     App\Booking\BookingRules:
         arguments:
             # Remplace $gc_id_room_autorise de include/config.inc.php
@@ -88,6 +92,9 @@ services:
 when@test:
     services:
         App\Tests\Support\SentMails: ~
+        App\Tests\Support\GreetingModule:
+            autowire: true
+            autoconfigure: true
         Symfony\Component\Mailer\Transport\TransportInterface:
             alias: App\Tests\Support\SentMails
             public: true

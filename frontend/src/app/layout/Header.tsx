@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { useSession, type Session } from '../../features/authentication/session';
+import { LoginLink, ModuleContent } from '../../features/modules/ModuleContent';
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
 import { CustomLinks } from '../../shared/ui/CustomLinks';
@@ -129,11 +130,12 @@ function UserLinks({ session: { user, permissions, headerLinks } }: { session: S
         </span>
       )}
       {user ? (
-        <AccountMenu user={user} />
+        <>
+          <ModuleContent place="header" className="grr-header__auth grr-header__auth--login" />
+          <AccountMenu user={user} />
+        </>
       ) : (
-        <span className="grr-header__auth grr-header__auth--login">
-          <a href="/login">{t('connect')}</a>
-        </span>
+        <LoginLink label={t('connect')} />
       )}
     </div>
   );
