@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\ExternalLogin;
 
+use App\ExternalLogin\ExternalAccounts;
+use App\ExternalLogin\ExternalPerson;
 use App\ExternalLogin\Ldap\LdapEntry;
 use App\ExternalLogin\Ldap\LdapServer;
 use App\Tests\Support\DatabaseTestCase;
 use App\Tests\Support\FakeLdapServer;
+use App\User\UserStatus;
 use PHPUnit\Framework\Attributes\TestWith;
 
 final class PasswordSourceTest extends DatabaseTestCase
@@ -40,6 +43,14 @@ final class PasswordSourceTest extends DatabaseTestCase
         $this->ldap->entries[0] = new LdapEntry('uid=bob', ['uid' => ['bob'], 'sn' => ['Dupont']]);
         $this->attempt('BOB', 'secret de uid=bob');
         self::assertSame(['Dupont', 'Bob', 'bob@lycee.fr'], \array_slice(array_values($this->account('BOB') ?: []), 0, 3));
+    }
+
+    public function testExtraSpacesDoNotMakeAnotherAccount(): void
+    {
+        $accounts = self::getContainer()->get(ExternalAccounts::class);
+        foreach (['bob', ' bob', "bob\n"] as $login) {
+            self::assertSame('BOB', $accounts->open(new ExternalPerson($login), UserStatus::Visitor)->getUserIdentifier());
+        }
     }
 
     public function testLocalAccountsNeverDependOnTheDirectory(): void
@@ -95,8 +106,10 @@ final class PasswordSourceTest extends DatabaseTestCase
 
         $this->client->jsonRequest('POST', '/api/admin/ldap/paths', ['password' => null] + $form);
         self::assertSame('abc', $this->ldap->access?->password);
-        $this->client->jsonRequest('POST', '/api/admin/ldap/paths', ['password' => null, 'address' => 'ldap://ailleurs'] + $form);
-        self::assertSame('', $this->ldap->access->password);
+        foreach ([['address' => 'ldap://ailleurs'], ['port' => 3890], ['login' => 'cn=autre']] as $change) {
+            $this->client->jsonRequest('POST', '/api/admin/ldap/paths', ['password' => null, ...$change] + $form);
+            self::assertSame('', $this->ldap->access->password);
+        }
         $this->client->jsonRequest('POST', '/api/admin/ldap/paths', ['address' => 'http://annuaire'] + $form);
         self::assertResponseStatusCodeSame(422);
     }

@@ -16,7 +16,7 @@ use Doctrine\ORM\EntityManagerInterface;
 /** Compte GRR d'une personne reconnue ailleurs : créé à sa première connexion, puis tenu à jour. */
 final readonly class ExternalAccounts
 {
-    private const LOGIN = '/^[A-Z0-9_@. -]{1,190}$/';
+    private const LOGIN = '/^[A-Z0-9_@. -]{1,190}$/D';
     private const EMAIL_LENGTH = 100;
 
     public function __construct(private UserRepository $users, private Accounts $accounts, private EntityManagerInterface $entityManager)
@@ -26,7 +26,8 @@ final readonly class ExternalAccounts
     /** @throws LoginRefused si l'identifiant est déjà celui d'un compte propre à GRR */
     public function open(ExternalPerson $person, UserStatus $statusIfNew): User
     {
-        $login = strtoupper($person->login);
+        // Un annuaire ignore les espaces en trop : « marie » et «  marie » sont le même compte
+        $login = strtoupper(trim((string) preg_replace('/\s+/', ' ', $person->login)));
         if (1 !== preg_match(self::LOGIN, $login)) {
             throw new LoginRefused('importation_impossible');
         }
