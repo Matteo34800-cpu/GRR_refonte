@@ -5,6 +5,7 @@ import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
 import { BookingHistoryPage } from '../features/bookings/BookingHistoryPage';
 import { BookingSheetPage } from '../features/bookings/BookingSheetPage';
+import { ConfirmationLetterPage } from '../features/bookings/ConfirmationLetterPage';
 import { BookingFormPage } from '../features/bookings/editing/BookingFormPage';
 import { ExchangePage } from '../features/bookings/exchange/ExchangePage';
 import { ModerationPage } from '../features/bookings/moderation/ModerationPage';
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAccess />,
     children: [
+      { path: 'pdfgenerator', element: <ConfirmationLetterPage /> },
       {
         element: <MainLayout />,
         children: [

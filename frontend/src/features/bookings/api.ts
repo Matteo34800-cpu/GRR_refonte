@@ -67,7 +67,7 @@ export interface BookingDetails {
   attachments: Option[];
   /** Suivi du prêt, pour le gestionnaire. */
   lending: Lending | null;
-  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; participate: boolean; registerOthers: boolean; attach: boolean; deleteAttachments: boolean; moderate: boolean; seeHistory: boolean };
+  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; participate: boolean; registerOthers: boolean; attach: boolean; deleteAttachments: boolean; moderate: boolean; writeConfirmation: boolean; seeHistory: boolean };
 }
 
 export interface HistoryEntry {
