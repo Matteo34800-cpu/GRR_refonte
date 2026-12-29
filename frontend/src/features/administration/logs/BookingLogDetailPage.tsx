@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 import type { HistoryEntry } from '../../bookings/api';
 import { HISTORY_ICONS, HISTORY_RECIPIENTS } from '../../bookings/history';
 import { adminUrl } from '../menu';
@@ -131,7 +132,7 @@ function Timeline({ entries }: { entries: HistoryEntry[] }) {
                   )}{' '}
                   {failed && <small className="text-danger">{t('error')}</small>}
                 </h3>
-                <div className="timeline-body" dangerouslySetInnerHTML={{ __html: detailsHtml }} />
+                <Html className="timeline-body" html={detailsHtml} />
               </div>
             </div>
           </Fragment>

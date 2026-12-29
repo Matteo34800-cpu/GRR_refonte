@@ -26,6 +26,8 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 
 - Le backend décide des droits et renvoie des données (« réservable », « réservée », « hors réservation »), jamais de HTML d'affichage.
 - Le frontend affiche. Il ne recalcule aucun droit.
+- Le code de chaque page est chargé quand on l'ouvre (`frontend/src/app/routes.tsx`). Un lien vers une autre partie du site est un `<Link>` ; `reloadDocument` recharge la page quand on passe entre la connexion, le site et l'administration, qui n'ont pas les mêmes feuilles de style.
+- Un effet React ne sert qu'à suivre ce qui est hors de React : minuterie, défilement, éditeur de code. Le HTML venu de l'API passe toujours par le composant `Html`.
 - Un contrôleur annonce qui peut l'utiliser avec `#[IsGranted]`, et des voters décident : `AdminPageVoter` (pages de l'administration), `PlaceVoter` (domaines et ressources), `BookingVoter` (réservations), `UserVoter` (comptes). Un argument `UserAccess` lui donne les droits de la personne connectée, un argument `Room`, `Area`, `Booking`… l'objet désigné par l'adresse.
 - Les données reçues sont des classes en lecture seule, remplies et vérifiées par Symfony avant le contrôleur (`#[MapRequestPayload]`, `#[MapQueryString]`, `#[MapUploadedFile]`). Chaque règle est une contrainte dont le message est une clé de traduction.
 - Pas de variable globale ni d'accès direct à `$_GET` ou `$_SESSION`.

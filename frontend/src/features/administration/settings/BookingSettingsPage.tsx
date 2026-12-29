@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { ApiError } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 import { HtmlEditor } from '../../../shared/ui/html-editor/HtmlEditor';
 import type { Account } from '../../account/api';
 import { LIST_TYPES } from '../../account/preferences';
@@ -9,8 +10,8 @@ import { Card } from '../form/Card';
 import { ConfirmationDialog } from '../form/ConfirmationDialog';
 import { FormRow, NumberField, RadioChoices, Select, SelectField, Switch, TextField, useLevelChoices } from '../form/fields';
 import { PlaceFields } from '../form/PlaceFields';
-import { DisplayTable } from './DisplayTable';
 import { AUDIENCES, BOOKING_LABELS, INFORMATION, type BookingValues, type InformationSetting } from './bookingSettings';
+import { DisplayTable } from './DisplayTable';
 import { SettingsLayout } from './SettingsLayout';
 import { SyncButton } from './SyncButton';
 import { useSettingsForm, type SettingsForm } from './useSettingsForm';
@@ -258,7 +259,7 @@ function InformationCard({ form: { field, bind, context } }: CardProps) {
         <Switch isStrong {...field('javascript_info_disabled')} />
         <hr />
         <h6>{t('display_level_email_msg1')}</h6>
-        <p className="text-muted" dangerouslySetInnerHTML={{ __html: t('display_level_email_msg2') }} />
+        <Html as="p" className="text-muted" html={t('display_level_email_msg2')} />
         <SelectField isLight columns={HALF} choices={levels} {...field('display_level_email')} />
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
@@ -54,14 +56,14 @@ export function IllustratedLoginPage() {
             </div>
             <input className="btn btn-primary" type="submit" value={t('connect')} disabled={isPending} />
             {config.passwordResetEnabled && (
-              <a href="/reinitmdp" className="btn btn-link">
+              <Link to="/reinitmdp" className="btn btn-link" reloadDocument>
                 {t('reinit_mdp_lien')}
-              </a>
+              </Link>
             )}
             {config.accountRequestsEnabled && (
-              <a href="/creationcompte" className="btn btn-primary">
+              <Link to="/creationcompte" className="btn btn-primary" reloadDocument>
                 {t('crea_compte_inscrivez')}
-              </a>
+              </Link>
             )}
           </form>
           <hr />

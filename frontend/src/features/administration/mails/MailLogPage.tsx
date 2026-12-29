@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { api } from '../../../shared/api/client';
 import { displayMoment } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 import type { Column } from '../../../shared/ui/table/columns';
 import { DataTable } from '../../../shared/ui/table/DataTable';
 import { Card } from '../form/Card';
@@ -81,7 +82,7 @@ function OpenedMail({ id }: { id: number }) {
             </span>
           </div>
         )}
-        <div className="mailbox-read-message" dangerouslySetInnerHTML={{ __html: mail.html }} />
+        <Html className="mailbox-read-message" html={mail.html} />
         <div className="mailbox-controls with-border text-center">
           <hr />
           <span className="mailbox-read-time text-info">

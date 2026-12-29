@@ -1,4 +1,4 @@
-import { useLocation, useRouteError } from 'react-router';
+import { Link, useLocation, useRouteError } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { shortDate, today } from '../../shared/date';
@@ -57,9 +57,9 @@ function OpenDates({ from, to }: { from?: string | number; to?: string | number 
       {administrate && (
         <div className="alert alert-info d-inline-block">
           <p className="mb-2">{t('nobookings_admin_explain')}</p>
-          <a className="btn btn-primary btn-sm" href="/admin/admin.php?p=admin_page_reservation">
+          <Link className="btn btn-primary btn-sm" to="/admin/admin.php?p=admin_page_reservation" reloadDocument>
             <Icon name="calendar-plus" /> {t('nobookings_admin_ouvrir')}
-          </a>
+          </Link>
         </div>
       )}
     </>

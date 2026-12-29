@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { api, ApiError } from '../../shared/api/client';
 import { useI18n } from '../../shared/i18n/i18n';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { SuccessMessage } from '../../shared/ui/SuccessMessage';
-import { ErrorMessage } from '../bookings/BookingSheet';
 import { openPage, safeReturnPath, signInWithCode } from './session';
 
 interface CodeRequest {
@@ -42,9 +42,9 @@ export function TwoFactorPage() {
         {problem && <ErrorMessage error={problem} />}
         {resending.isSuccess && !problem && <SuccessMessage>{t('double_auth_renvoye')}</SuccessMessage>}
         {isOver && (
-          <a className="btn btn-primary" href="/login">
+          <Link className="btn btn-primary" to="/login" reloadDocument>
             {t('reinit_mdp_retour_login')}
-          </a>
+          </Link>
         )}
         {request && !isOver && (
           <form autoComplete="off" onSubmit={submit}>
@@ -74,9 +74,9 @@ export function TwoFactorPage() {
             >
               {t('double_auth_renvoyer')}
             </button>{' '}
-            <a className="btn btn-secondary" href="/login">
+            <Link className="btn btn-secondary" to="/login" reloadDocument>
               {t('reinit_mdp_retour_login')}
-            </a>
+            </Link>
           </form>
         )}
       </div>

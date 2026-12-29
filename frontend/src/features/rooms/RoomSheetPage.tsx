@@ -1,7 +1,8 @@
 import { useSearchParams } from 'react-router';
 
 import { useI18n } from '../../shared/i18n/i18n';
-import { ErrorMessage } from '../bookings/BookingSheet';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
+import { Html } from '../../shared/ui/Html';
 import { useRoomSheet, type RoomSheet } from './api';
 import { RoomPictures } from './RoomPictures';
 
@@ -45,7 +46,7 @@ function Sheet({ room }: { room: RoomSheet }) {
       {room.commentHtml && (
         <>
           <h3>{t('match_descr')}</h3>
-          <div dangerouslySetInnerHTML={{ __html: room.commentHtml }} />
+          <Html html={room.commentHtml} />
         </>
       )}
       {room.capacity > 0 && (

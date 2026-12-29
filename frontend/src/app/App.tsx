@@ -1,14 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Suspense } from 'react';
-import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
+import { createBrowserRouter, Outlet, RouterProvider, useLocation } from 'react-router';
 
 import { AppInstallation } from '../features/app-installation/AppInstallation';
 import { useCurrentUser } from '../features/authentication/session';
 import { useConfig } from '../shared/api/config';
 import { I18nProvider } from '../shared/i18n/i18n';
+import { isAdministration, ThemeStyles } from '../shared/ui/ThemeStyles';
 import { routes } from './routes';
 import { StartupError } from './StartupError';
-import { isAdministration, ThemeStyles } from './ThemeStyles';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const router = createBrowserRouter([
@@ -22,13 +22,14 @@ const router = createBrowserRouter([
 function Site() {
   const config = useConfig();
   const user = useCurrentUser();
+  const { pathname } = useLocation();
 
   return (
     <I18nProvider defaultLocale={user?.locale ?? config.defaultLocale} available={config.locales.map(({ code }) => code)}>
       <title>{`GRR - ${config.company}`}</title>
       <ThemeStyles theme={user?.theme ?? config.theme} customColors={config.customColors} customCss={config.customCss} />
       <Outlet />
-      {!isAdministration(window.location.pathname) && <AppInstallation />}
+      {!isAdministration(pathname) && <AppInstallation />}
     </I18nProvider>
   );
 }

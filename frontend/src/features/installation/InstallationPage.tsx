@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 
-import { AdministrationStyles } from '../../app/ThemeStyles';
 import { createTranslate } from '../../shared/i18n/i18n';
+import { AdministrationStyles } from '../../shared/ui/ThemeStyles';
 import { Card } from '../administration/form/Card';
 import { useInstallation, type Installation } from './api';
 import { DatabaseStep } from './DatabaseStep';
@@ -100,9 +100,9 @@ function Finished() {
       footer={
         <div className="text-center">
           {/* Chargement complet : les feuilles de style de l'assistant ne doivent pas rester */}
-          <a href="/login" className="btn btn-success">
+          <Link to="/login" className="btn btn-success" reloadDocument>
             {t('se_connecter')}
-          </a>
+          </Link>
         </div>
       }
     >
@@ -145,9 +145,9 @@ function Closed({ installation }: { installation: Installation }) {
       className="card-danger"
       footer={
         <div className="text-right">
-          <a href="/" className="btn btn-danger">
+          <Link to="/" className="btn btn-danger" reloadDocument>
             {t('retour')}
-          </a>
+          </Link>
         </div>
       }
     >

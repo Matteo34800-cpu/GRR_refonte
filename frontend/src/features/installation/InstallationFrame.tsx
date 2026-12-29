@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 import { useAdminBody } from '../administration/useAdminBody';
 import type { Installation } from './api';
@@ -39,9 +40,9 @@ export function InstallationFrame({ installation, step, children }: { installati
         </ul>
       </nav>
       <aside className="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="/installation" className="brand-link">
+        <Link to="/installation" className="brand-link" reloadDocument>
           <span className="brand-text font-weight-light">{t('marque')}</span>
-        </a>
+        </Link>
         <div className="sidebar">
           <nav className="mt-2">
             <ul className="nav nav-pills nav-sidebar flex-column">

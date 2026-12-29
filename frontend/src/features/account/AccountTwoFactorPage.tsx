@@ -4,9 +4,9 @@ import { useState, type SubmitEvent } from 'react';
 import { api } from '../../shared/api/client';
 import { formatDateTime } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { SuccessMessage } from '../../shared/ui/SuccessMessage';
 import { CodeInput } from '../authentication/TwoFactorPage';
-import { ErrorMessage } from '../bookings/BookingSheet';
 
 interface TwoFactor {
   isActive: boolean;

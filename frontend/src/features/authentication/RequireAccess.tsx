@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { useConfig } from '../../shared/api/config';
-import { isAdministration } from '../../app/ThemeStyles';
+import { isAdministration } from '../../shared/ui/ThemeStyles';
 import { openPage, useCurrentUser } from './session';
 import { singleSignOnUrl, skipAutomaticSignOn, wasSignOnAttempted } from './singleSignOn';
 

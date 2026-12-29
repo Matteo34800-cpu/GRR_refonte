@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 
 import { formatDateTime } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
-import { ErrorMessage } from '../../bookings/BookingSheet';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage';
+import { Html } from '../../../shared/ui/Html';
+import { isAdministration } from '../../../shared/ui/ThemeStyles';
 import { useBookingFormat } from '../../bookings/format';
 import { adminUrl, useAdminMenu } from '../menu';
 import { useWidget, type BookingSummary, type WidgetContents } from './api';
@@ -90,9 +92,9 @@ function KeyFigures({ data }: { data: WidgetContents['chiffres'] }) {
                 </Link>
               )}
               {url && (
-                <a className="tdb-chiffre" href={url}>
+                <Link className="tdb-chiffre" to={url} reloadDocument>
                   {content}
-                </a>
+                </Link>
               )}
               {!page && !url && <div className="tdb-chiffre">{content}</div>}
             </div>
@@ -113,11 +115,11 @@ function ToDo({ data }: { data: WidgetContents['atraiter'] }) {
   return (
     <div className="list-group list-group-flush">
       {items.map(({ count, label, icon, url }) => (
-        <a key={label} href={url} className="list-group-item list-group-item-action d-flex align-items-center gap-3">
+        <Link key={label} to={url} reloadDocument={!isAdministration(url)} className="list-group-item list-group-item-action d-flex align-items-center gap-3">
           <i className={`fa-solid fa-${icon} fa-fw ${count ? 'text-warning' : 'text-secondary'}`} />
           <span className={`flex-grow-1 ${count ? '' : 'text-muted'}`}>{t(label)}</span>
           <span className={`badge badge-pill ${count ? 'badge-warning' : 'badge-light border'}`}>{count}</span>
-        </a>
+        </Link>
       ))}
       {items.length === 0 && <div className="list-group-item text-muted">{t('tdb_aucune_donnee')}</div>}
     </div>
@@ -133,9 +135,9 @@ function Warnings({ data }: { data: WidgetContents['anomalies'] }) {
           <i className={`fa-solid fa-${severity === 'danger' ? 'circle' : 'triangle'}-exclamation fa-fw text-${severity}`} />
           <span className="flex-grow-1 text-break">{t(message)}</span>
           {action && page && (
-            <a href={page.startsWith('https:') ? page : adminUrl(page)} className={`btn btn-sm btn-outline-${severity} text-nowrap`}>
+            <Link to={page.startsWith('https:') ? page : adminUrl(page)} className={`btn btn-sm btn-outline-${severity} text-nowrap`}>
               {t(action)}
-            </a>
+            </Link>
           )}
         </li>
       ))}
@@ -181,7 +183,7 @@ function Version({ data: { installed, latest } }: { data: WidgetContents['versio
 function News({ data: { html } }: { data: WidgetContents['actualites'] }) {
   // HTML nettoyé par l'API
   return html ? (
-    <div className="card-body" dangerouslySetInnerHTML={{ __html: html }} />
+    <Html className="card-body" html={html} />
   ) : (
     <div className="card-body">
       <NoData />
@@ -192,9 +194,9 @@ function News({ data: { html } }: { data: WidgetContents['actualites'] }) {
 function SeeBooking({ id }: { id: number }) {
   return (
     <td className="text-right pr-3">
-      <a href={bookingUrl(id)} aria-label={`Réservation ${id}`}>
+      <Link to={bookingUrl(id)} aria-label={`Réservation ${id}`} reloadDocument>
         <i className="fa-solid fa-eye" />
-      </a>
+      </Link>
     </td>
   );
 }

@@ -1,10 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-
 import { api, type ApiError } from '../../../shared/api/client';
 import type { CalendarDate } from '../../../shared/date';
-import { attachFile } from '../attachments/api';
+import { useDebounced } from '../../../shared/useDebounced';
 import { refreshBookings, type Moment } from '../api';
+import { attachFile } from '../attachments/api';
 import type { Repetition } from '../repetition';
 
 export type DurationUnit = 'periods' | 'minutes' | 'hours' | 'days' | 'weeks';
@@ -131,11 +130,7 @@ const TYPING_PAUSE = 600;
 /** Vérifie pendant la saisie que la place est libre et permise. */
 export function useAvailability(id: number | null, payload: object) {
   const body = JSON.stringify({ id, ...payload });
-  const [settledBody, setSettledBody] = useState(body);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettledBody(body), TYPING_PAUSE);
-    return () => clearTimeout(timer);
-  }, [body]);
+  const settledBody = useDebounced(body, TYPING_PAUSE);
   const check = useQuery<true, ApiError>({
     queryKey: ['bookings', 'check', settledBody],
     queryFn: () => api.post('/bookings/check', JSON.parse(settledBody)).then(() => true),

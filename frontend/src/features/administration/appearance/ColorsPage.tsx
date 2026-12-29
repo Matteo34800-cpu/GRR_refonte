@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { api } from '../../../shared/api/client';
 import { useI18n } from '../../../shared/i18n/i18n';
+import { Html } from '../../../shared/ui/Html';
 import { ColorField } from '../form/fields';
 import { useSave } from '../form/useSave';
 import { useSettingsForm } from '../settings/useSettingsForm';
@@ -47,7 +48,7 @@ function ColorsTab() {
   });
   return (
     <form onSubmit={form.submit}>
-      <p dangerouslySetInnerHTML={{ __html: t('admin_couleurs_explications') }} />
+      <Html as="p" html={t('admin_couleurs_explications')} />
       {COLOR_GROUPS.map(([title, colors]) => (
         <fieldset key={title} aria-label={t(title)}>
           <h3>{t(title)}</h3>

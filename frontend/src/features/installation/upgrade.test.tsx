@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
+import { MemoryRouter } from 'react-router';
 
 import { UpgradePage } from './UpgradePage';
 
 // jsdom ne charge pas les feuilles de style, que React attend avant d'afficher
-vi.mock('../../app/ThemeStyles', () => ({ DefaultStyles: () => null }));
+vi.mock('../../shared/ui/ThemeStyles', () => ({ DefaultStyles: () => null }));
 
 function open(answers: Response[]) {
   let isNeeded = true;
@@ -20,7 +21,9 @@ function open(answers: Response[]) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <Suspense fallback={null}>
-        <UpgradePage />
+        <MemoryRouter>
+          <UpgradePage />
+        </MemoryRouter>
       </Suspense>
     </QueryClientProvider>,
   );

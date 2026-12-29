@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import type { ApiError } from '../../../shared/api/client';
 import { longDate } from '../../../shared/date';
 import { useI18n } from '../../../shared/i18n/i18n';
@@ -98,9 +100,9 @@ function ConflictList({ conflicts }: ConflictDetails) {
   const { t } = useI18n();
   const format = useBookingFormat();
   const link = (url: string, text: string) => (
-    <a href={url} target="_blank" rel="noopener">
+    <Link to={url} target="_blank" rel="noopener">
       {text}
-    </a>
+    </Link>
   );
   return (
     <div className="mt-1">

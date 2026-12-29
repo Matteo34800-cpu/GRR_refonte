@@ -1,17 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { CalendarDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { ModuleContent } from '../modules/ModuleContent';
-import { useNavigation, type Navigation } from './api';
 import { usePlanningAddress } from './address';
+import { useNavigation, type Navigation } from './api';
 import { DateField } from './menu/DateField';
 import { IconLegend, TypeLegend } from './menu/Legends';
 import { MiniCalendars } from './menu/MiniCalendar';
 import { ResourceSelector } from './menu/ResourceSelector';
+import { MovingProvider } from './moving/MovingProvider';
 import './planning.css';
 import type { PlanningControls } from './PlanningCaption';
-import { MovingProvider } from './moving/MovingProvider';
 import { PlanningColors } from './PlanningColors';
 import { canMoveIn, type PlanningView } from './views';
 
@@ -121,15 +121,14 @@ function TopMenu(props: MenuProps) {
   );
 }
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener('scroll', onChange, { passive: true });
+  return () => window.removeEventListener('scroll', onChange);
+}
+
 export function BackToTop() {
   const { t } = useI18n();
-  const [isScrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const isScrolled = useSyncExternalStore(subscribeToScroll, () => window.scrollY > 0);
 
   return (
     isScrolled && (

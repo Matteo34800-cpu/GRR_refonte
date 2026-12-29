@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type ReactNode } from 'react';
 
 import { useI18n } from '../../../shared/i18n/i18n';
-import { ErrorMessage } from '../../bookings/BookingSheet';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage';
 import { useToasts } from '../toast';
 import { useDashboard, useSaveDashboard, useSaveDefaultDashboard, type Dashboard, type Placement } from './api';
 import './dashboard.css';

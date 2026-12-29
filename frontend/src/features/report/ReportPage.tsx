@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useI18n } from '../../shared/i18n/i18n';
-import { ErrorMessage } from '../bookings/BookingSheet';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { criteriaOf, readAddress, writeAddress } from './address';
 import { useReport, useReportForm, type ReportForm } from './api';
 import { CriteriaForm } from './CriteriaForm';

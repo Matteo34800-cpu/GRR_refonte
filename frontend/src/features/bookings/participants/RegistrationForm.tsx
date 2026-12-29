@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useI18n } from '../../../shared/i18n/i18n';
-import { ErrorMessage } from '../BookingSheet';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage';
 import { useParticipantChoices, useRegisterParticipants, type Choice } from './api';
 
 interface Props {

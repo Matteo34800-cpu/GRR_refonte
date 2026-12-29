@@ -1,6 +1,6 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import { Component, useEffect, type ReactNode } from 'react';
-import { useRouteError } from 'react-router';
+import { Link, useRouteError } from 'react-router';
 
 import { ApiError } from '../api/client';
 import { useI18n } from '../i18n/i18n';
@@ -23,9 +23,9 @@ export function PageError({ error }: { error: unknown }) {
         <button type="button" className="btn btn-default" onClick={() => window.history.back()}>
           {t('returnprev')}
         </button>{' '}
-        <a className="btn btn-default" href="/">
+        <Link className="btn btn-default" to="/" reloadDocument>
           {t('welcome')}
-        </a>
+        </Link>
       </p>
     </div>
   );

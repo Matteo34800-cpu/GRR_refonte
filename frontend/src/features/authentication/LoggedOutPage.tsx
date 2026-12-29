@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { useI18n } from '../../shared/i18n/i18n';
 
 export function LoggedOutPage() {
@@ -6,7 +8,7 @@ export function LoggedOutPage() {
     <div className="center">
       <h1>{t('msg_logout1')}</h1>
       <br />
-      <a href="/login">{t('msg_logout3')}</a>
+      <Link to="/login" reloadDocument>{t('msg_logout3')}</Link>
     </div>
   );
 }

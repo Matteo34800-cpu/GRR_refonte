@@ -8,8 +8,8 @@ import { PasswordChecklist } from '../../shared/password/PasswordChecklist';
 import { meetsAllRules, type PasswordRules } from '../../shared/password/rules';
 import { CaptchaField } from '../../shared/ui/CaptchaField';
 import { Icon } from '../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { FieldProblem } from '../../shared/ui/FieldProblem';
-import { ErrorMessage } from '../bookings/BookingSheet';
 
 interface AccountRequestForm {
   needsCaptcha: boolean;

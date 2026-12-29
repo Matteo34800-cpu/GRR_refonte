@@ -4,8 +4,10 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useI18n } from '../../shared/i18n/i18n';
 import { BbText } from '../../shared/text/BbText';
 import { Icon } from '../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
+import { Html } from '../../shared/ui/Html';
 import { useBooking, useBookingHistory, type BookingDetails, type HistoryEntry } from './api';
-import { ErrorMessage, PersonName } from './BookingSheet';
+import { PersonName } from './BookingSheet';
 import { useBookingFormat } from './format';
 import { HISTORY_ICONS, HISTORY_RECIPIENTS } from './history';
 import './history.css';
@@ -116,7 +118,7 @@ function Timeline({ entries }: { entries: HistoryEntry[] }) {
               <h3 className="timeline-header">
                 {recipient ? t(HISTORY_RECIPIENTS[recipient]) : login} {failed && <small className="text-danger">{t('error')}</small>}
               </h3>
-              <div className="timeline-body" dangerouslySetInnerHTML={{ __html: detailsHtml }} />
+              <Html className="timeline-body" html={detailsHtml} />
             </div>
           </Fragment>
         );

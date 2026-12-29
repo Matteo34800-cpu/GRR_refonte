@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+
+import { useDismiss } from './useDismiss';
 
 interface Props {
   className?: string;
@@ -14,28 +16,12 @@ export function Dropdown({ className = '', title, label, children }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
-  useEffect(() => {
-    if (!open) {
-      return;
+  useDismiss(container, open, (reason) => {
+    setOpen(false);
+    if (reason === 'escape') {
+      button.current?.focus();
     }
-    const onClick = (event: MouseEvent) => {
-      if (!container.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        button.current?.focus();
-      }
-    };
-    document.addEventListener('click', onClick);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('click', onClick);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
+  });
 
   return (
     <div ref={container} className={`grr-dropdown ${className} ${open ? 'is-open' : ''}`}>

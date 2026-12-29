@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { ApiError } from '../../shared/api/client';
 import { longDate } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
 import { BbText } from '../../shared/text/BbText';
 import { ContactLink } from '../../shared/ui/ContactLink';
 import { Icon } from '../../shared/ui/Dropdown';
+import { ErrorMessage } from '../../shared/ui/ErrorMessage';
 import { dayUrl } from '../planning/address';
 import { useBooking, useDeleteBooking, type BookingDetails, type DeletionScope, type Person } from './api';
 import { AttachmentsSection } from './attachments/AttachmentsSection';
-import { useBookingFormat } from './format';
 import './bookings.css';
+import { useBookingFormat } from './format';
 import { LendingForm } from './LendingForm';
 import { ModerationForm } from './moderation/ModerationForm';
 import { ParticipantsSection } from './participants/ParticipantsSection';
@@ -221,13 +221,4 @@ export function PersonName({ person: { name, isUnknown, contactUrl } }: { person
     return <ContactLink url={contactUrl}>{name}</ContactLink>;
   }
   return isUnknown ? `${t('utilisateur_inconnu')}${name})` : name;
-}
-
-export function ErrorMessage({ error }: { error: Error }) {
-  const { t } = useI18n();
-  return (
-    <div className="alert alert-danger" role="alert">
-      {t(error.message, error instanceof ApiError ? error.params : {})}
-    </div>
-  );
 }

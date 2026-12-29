@@ -1,8 +1,8 @@
 import { useState, type SubmitEvent } from 'react';
 
 import { useI18n } from '../../../shared/i18n/i18n';
+import { ErrorMessage } from '../../../shared/ui/ErrorMessage';
 import type { BookingDetails } from '../api';
-import { ErrorMessage } from '../BookingSheet';
 import { useAttachFile, useDeleteAttachment } from './api';
 import { FilePicker } from './FilePicker';
 
