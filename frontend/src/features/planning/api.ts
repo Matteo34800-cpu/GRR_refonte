@@ -39,9 +39,17 @@ export interface Navigation {
   iconLegend: LegendIcon[] | null;
 }
 
+/** Heures d'une réservation dans un jour. Sans début ni fin, elle occupe toute la journée. */
+export interface Hours {
+  start: string | null;
+  end: string | null;
+  continuesBefore?: boolean;
+  continuesAfter?: boolean;
+}
+
 /** Ce que cette personne peut lire d'une réservation, dans la case ou dans l'infobulle. */
 export interface BookingContent {
-  hours: { start: string; end: string } | null;
+  hours: Hours | null;
   beneficiary: string | null;
   creator: string | null;
   type: string | null;
@@ -88,23 +96,69 @@ export interface PlannedRoom extends Option {
   borrowedBooking: number | null;
 }
 
-export interface DayRoom extends PlannedRoom {
+export interface PlannedDay {
+  date: CalendarDate;
+  dayType: 'publicHoliday' | 'schoolHoliday' | null;
+  /** Numéro, ou nom choisi par l'administrateur. */
+  cycleDay: string | null;
+  isClosed: boolean;
+}
+
+/** Une colonne d'une grille horaire. */
+export interface SlotColumn {
   bookings: (PlannedBooking & { firstSlot: number; slotCount: number })[];
   bookableSlots: number[];
 }
 
-export interface DayPlanning {
-  date: CalendarDate;
+export type DayRoom = PlannedRoom & SlotColumn;
+
+export interface DayPlanning extends PlannedDay {
   previousDay: CalendarDate;
   nextDay: CalendarDate;
-  dayType: 'publicHoliday' | 'schoolHoliday' | null;
-  cycleDay: number | string | null;
-  isClosed: boolean;
   area: Option;
   room: number | null;
   usesPeriods: boolean;
   slots: Slot[];
   rooms: DayRoom[];
+}
+
+interface PeriodPlanning {
+  date: CalendarDate;
+  firstDay: CalendarDate;
+  lastDay: CalendarDate;
+  previous: CalendarDate;
+  next: CalendarDate;
+}
+
+export interface RoomWeekPlanning extends PeriodPlanning {
+  area: Option;
+  room: PlannedRoom;
+  usesPeriods: boolean;
+  slots: Slot[];
+  days: (PlannedDay & SlotColumn)[];
+}
+
+export type ListedBooking = PlannedBooking & { start: number };
+
+/** Réservations de chaque ressource jour par jour. Les jours des ressources sont dans l'ordre de « days ». */
+export interface BookingList {
+  area: Option;
+  usesPeriods: boolean;
+  maxBookingsPerDay: number;
+  days: PlannedDay[];
+  rooms: (PlannedRoom & { days: { bookings: ListedBooking[]; isBookable: boolean }[] })[];
+}
+
+export type BookingListPlanning = BookingList & PeriodPlanning & { room: number | null };
+
+export interface MonthsPlanning {
+  /** « AAAA-MM » */
+  from: string;
+  to: string;
+  /** Première et dernière année ouvertes aux réservations. */
+  years: [number, number];
+  site: string | null;
+  areas: BookingList[];
 }
 
 export interface HomeView {
@@ -123,12 +177,25 @@ export function useNavigation(selection: URLSearchParams): Navigation {
   return usePlanningQuery(withQuery('navigation', selection));
 }
 
-export function useDayPlanning(selection: URLSearchParams, date: CalendarDate | null): DayPlanning {
+type DatedView = { day: DayPlanning; 'room-week': RoomWeekPlanning; week: BookingListPlanning; month: BookingListPlanning };
+
+/** @param date jour demandé ; sans lui, l'API choisit aujourd'hui */
+export function usePlanning<View extends keyof DatedView>(view: View, selection: URLSearchParams, date: CalendarDate | null): DatedView[View] {
   const query = new URLSearchParams(selection);
   if (date) {
     query.set('date', date);
   }
-  return usePlanningQuery(withQuery('day', query));
+  return usePlanningQuery(withQuery(view, query));
+}
+
+export function useMonthsPlanning(selection: URLSearchParams, months: { from: string | null; to: string | null }, isWholeSite: boolean): MonthsPlanning {
+  const query = new URLSearchParams(selection);
+  for (const [name, value] of Object.entries({ ...months, scope: isWholeSite ? 'site' : null })) {
+    if (value) {
+      query.set(name, value);
+    }
+  }
+  return usePlanningQuery(withQuery('months', query));
 }
 
 export function useHomeView(): HomeView {

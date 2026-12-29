@@ -1,24 +1,34 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import type { CalendarDate } from '../../shared/date';
 import { useI18n, type Translate } from '../../shared/i18n/i18n';
 import { dayUrl } from './address';
-import type { BookingContent, PlannedBooking } from './api';
+import type { BookingContent, Hours, PlannedBooking } from './api';
 import { BookingIcons } from './icons';
 
-/** Contenu d'une case réservée, commun à tous les plannings. */
-export function BookingBlock({ booking, date, page }: { booking: PlannedBooking; date: CalendarDate; page: string }) {
+const COMPACT_LENGTH = 4;
+
+interface Props {
+  booking: PlannedBooking;
+  date: CalendarDate;
+  /** Planning où revenir après la fiche. */
+  page: string;
+}
+
+/** Contenu d'une case réservée. Le nom de la ressource s'ajoute dans les plannings qui les mélangent. */
+export function BookingBlock({ room, ...props }: Props & { room?: string }) {
   const { t } = useI18n();
-  const content = (
-    <>
-      {bookingLines(booking.id, booking.cell, t).map((line, index) => (
+  const { id, cell } = props.booking;
+  return (
+    <BookingLink {...props}>
+      {bookingLines(id, cell, t, room).map((line, index) => (
         <Fragment key={index}>
           {line}
           <br />
         </Fragment>
       ))}
-      {booking.cell.customFields.map(({ name, value }) => (
+      {cell.customFields.map(({ name, value }) => (
         <Fragment key={name}>
           <i>
             {name}
@@ -28,22 +38,39 @@ export function BookingBlock({ booking, date, page }: { booking: PlannedBooking;
           <br />
         </Fragment>
       ))}
-      <BookingIcons booking={booking} />
-    </>
+      <BookingIcons booking={props.booking} />
+    </BookingLink>
   );
+}
 
-  if (!booking.canOpen) {
-    return content;
-  }
+/** Premières lettres seulement, pour les plannings où chaque jour est une colonne étroite. */
+export function CompactBookingBlock(props: Props) {
+  const { t } = useI18n();
+  const { id, cell } = props.booking;
+  const text = [cell.beneficiary, cell.creator, titleOrNumber(id, cell, t), cell.description].join('');
   return (
-    <Link className="lienCellule" title={tooltip(booking, t)} to={dayUrl('vuereservation', date, { id: booking.id, page })}>
-      {content}
-    </Link>
+    <BookingLink {...props}>
+      {text.slice(0, COMPACT_LENGTH)}
+      <br />
+      <BookingIcons booking={props.booking} />
+    </BookingLink>
   );
 }
 
 export function bookingClass({ color, isFull }: PlannedBooking): string {
   return `type${color}${isFull ? ' quota-atteint' : ''}`;
+}
+
+function BookingLink({ booking, date, page, children }: Props & { children: ReactNode }) {
+  const { t } = useI18n();
+  if (!booking.canOpen) {
+    return children;
+  }
+  return (
+    <Link className="lienCellule" title={tooltip(booking, t)} to={dayUrl('vuereservation', date, { id: booking.id, page })}>
+      {children}
+    </Link>
+  );
 }
 
 function tooltip({ id, tooltip: content }: PlannedBooking, t: Translate): string | undefined {
@@ -54,15 +81,29 @@ function tooltip({ id, tooltip: content }: PlannedBooking, t: Translate): string
   return [...bookingLines(id, content, t), ...fields].join('\n');
 }
 
-function bookingLines(id: number, content: BookingContent, t: Translate): string[] {
+function bookingLines(id: number, content: BookingContent, t: Translate, room: string | null = null): string[] {
   const { hours, participants } = content;
   return [
-    hours && `${hours.start}${t('to')}${hours.end}`,
+    hours && hoursLabel(hours, t),
+    room,
     content.beneficiary,
     content.creator,
     content.type,
-    content.showsNumber ? `${t('entryid')}${id}` : content.title,
+    titleOrNumber(id, content, t),
     content.description,
     participants && `${participants.count}/${participants.max}`,
   ].filter((line) => line !== null);
+}
+
+function titleOrNumber(id: number, { showsNumber, title }: BookingContent, t: Translate): string | null {
+  return showsNumber ? `${t('entryid')}${id}` : title;
+}
+
+/** Des flèches remplacent le début ou la fin quand la réservation déborde sur un autre jour. */
+function hoursLabel({ start, end, continuesBefore, continuesAfter }: Hours, t: Translate): string {
+  const [before, after] = [continuesBefore ? '<==' : '', continuesAfter ? '==>' : ''];
+  if (start === null && end === null) {
+    return before + t('all_day2') + after;
+  }
+  return start === end ? (start ?? '') : `${start ?? before}${t('to')}${end ?? after}`;
 }

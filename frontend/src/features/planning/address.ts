@@ -21,11 +21,16 @@ export function usePlanningAddress() {
       selection.set(name, String(value));
     }
   }
+  const site = Number(query.get('site'));
+  if (site > 0) {
+    selection.set('id_site', String(site));
+  }
   const [year, month, day] = ['year', 'month', 'day'].map((name) => Number(query.get(name)));
 
   return {
     selection,
-    date: year && month && day ? calendarDate(year, month, day) : null,
+    // Les liens vers un mois n'ont pas toujours de jour
+    date: year && month ? calendarDate(year, month, day || 1) : null,
     isPrinted: query.get('pview') === '1',
     canGoBack: query.get('precedent') === '1',
   };

@@ -26,34 +26,50 @@ export function daysInMonth(year: number, month: number): number {
   return dateParts(calendarDate(year, month + 1, 0)).day;
 }
 
+/** Premier jour du mois, avancé ou reculé. */
+export function addMonths(date: CalendarDate, months: number): CalendarDate {
+  const { year, month } = dateParts(date);
+  return calendarDate(year, month + months, 1);
+}
+
 /** Numéro de semaine ISO : la semaine appartient à l'année de son jeudi. */
 export function isoWeek(date: CalendarDate): number {
   const thursday = new Date(new Date(date).getTime() + (4 - (weekday(date) || 7)) * DAY);
   return Math.ceil(((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / DAY + 1) / 7);
 }
 
-function part(date: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(locale, options).format(date);
-}
+const dateWords = {
+  weekday: { weekday: 'long' },
+  shortWeekday: { weekday: 'short' },
+  day: { day: '2-digit', month: 'long' },
+  month: { month: 'long' },
+  shortMonth: { month: 'short' },
+  year: { year: 'numeric' },
+} satisfies Record<string, Intl.DateTimeFormatOptions>;
 
-/** « mardi 29 décembre 2026 » : même ordre dans toutes les langues, comme l'ancienne version. */
-export function longDate(date: CalendarDate | Date, locale: string): string {
+/**
+ * Écrit une date avec les mots demandés, toujours dans cet ordre : « mardi 29 décembre 2026 », « mar. 29 ».
+ * Une date de calendrier est à minuit UTC ; un instant se lit dans le fuseau du navigateur.
+ */
+export function formatDate(date: CalendarDate | Date, locale: string, words: (keyof typeof dateWords)[]): string {
   const value = new Date(date);
-  // Une date de calendrier est à minuit UTC ; un instant se lit dans le fuseau du navigateur
   const zone = typeof date === 'string' ? { timeZone: 'UTC' } : {};
-  const { day, month } = Object.fromEntries(
-    new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'long', ...zone }).formatToParts(value).map(({ type, value: text }) => [type, text]),
-  );
-  return [part(value, locale, { weekday: 'long', ...zone }), day, month, part(value, locale, { year: 'numeric', ...zone })].join(' ');
+  return words
+    .map((word) => {
+      const parts = new Intl.DateTimeFormat(locale, { ...dateWords[word], ...zone }).formatToParts(value);
+      const type = word === 'day' ? 'day' : word.toLowerCase().replace('short', '');
+      return parts.find((part) => part.type === type)?.value ?? '';
+    })
+    .join(' ');
 }
 
-export function monthName(date: CalendarDate, locale: string): string {
-  return part(new Date(date), locale, { month: 'long', timeZone: 'UTC' });
+export function longDate(date: CalendarDate | Date, locale: string): string {
+  return formatDate(date, locale, ['weekday', 'day', 'month', 'year']);
 }
 
 /** @param dayOfWeek 0 pour dimanche */
-export function shortDayName(dayOfWeek: number, locale: string): string {
-  return part(new Date(Date.UTC(2000, 0, 2 + dayOfWeek)), locale, { weekday: 'short', timeZone: 'UTC' });
+export function dayName(dayOfWeek: number, locale: string, width: 'weekday' | 'shortWeekday'): string {
+  return formatDate(calendarDate(2000, 1, 2 + dayOfWeek), locale, [width]);
 }
 
 export function capitalize(text: string): string {

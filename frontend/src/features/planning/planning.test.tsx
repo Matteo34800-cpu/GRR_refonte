@@ -74,7 +74,7 @@ const day: DayPlanning = {
   previousDay: '2026-12-28',
   nextDay: '2026-12-30',
   dayType: null,
-  cycleDay: 3,
+  cycleDay: '3',
   isClosed: false,
   area: { id: 1, name: 'Bâtiment A' },
   room: null,

@@ -5,7 +5,13 @@ import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
 import { DayPlanningPage } from '../features/planning/day/DayPlanningPage';
 import { HomeRedirect } from '../features/planning/HomeRedirect';
+import { CompactMonthPage } from '../features/planning/month/CompactMonthPage';
+import { MonthPage } from '../features/planning/month/MonthPage';
 import { PlanningError } from '../features/planning/PlanningError';
+import { RoomRequired } from '../features/planning/RoomRequired';
+import { AreaWeekPage } from '../features/planning/week/AreaWeekPage';
+import { RoomWeekPage } from '../features/planning/week/RoomWeekPage';
+import { YearPage } from '../features/planning/year/YearPage';
 import { MainLayout } from './layout/MainLayout';
 import { NotPortedPage } from './NotPortedPage';
 
@@ -25,6 +31,12 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <HomeRedirect /> },
               { path: 'jour', element: <DayPlanningPage /> },
+              { element: <RoomRequired />, children: [{ path: 'semaine', element: <RoomWeekPage /> }, { path: 'mois', element: <MonthPage view="mois" /> }] },
+              { path: 'semaine_all', element: <AreaWeekPage /> },
+              { path: 'mois_all', element: <MonthPage view="mois_all" /> },
+              { path: 'mois2_all', element: <CompactMonthPage /> },
+              { path: 'annee', element: <YearPage view="annee" /> },
+              { path: 'annee_all', element: <YearPage view="annee_all" /> },
             ],
           },
           { path: '*', element: <NotPortedPage /> },
