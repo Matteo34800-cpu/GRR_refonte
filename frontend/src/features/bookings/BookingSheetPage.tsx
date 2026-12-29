@@ -1,12 +1,9 @@
 import type { MouseEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
-import { today } from '../../shared/date';
 import { useI18n } from '../../shared/i18n/i18n';
-import { dayUrl, usePlanningAddress } from '../planning/address';
-import { isRoomView, type PlanningView } from '../planning/views';
-import { useBooking } from './api';
 import { BookingSheet } from './BookingSheet';
+import { usePlanningUrl } from './usePlanningUrl';
 
 export function BookingSheetPage() {
   const { t } = useI18n();
@@ -33,14 +30,4 @@ export function BookingSheetPage() {
       <BookingSheet id={id} page={page} onDone={goBack} />
     </div>
   );
-}
-
-function usePlanningUrl(id: number, page: string): string {
-  const { date } = usePlanningAddress();
-  const { data: booking } = useBooking(id);
-  if (!booking) {
-    return '/';
-  }
-  const target: Record<string, number> = isRoomView(page as PlanningView) ? { room: booking.room.id } : { area: booking.area.id };
-  return dayUrl(page, date ?? booking.start.date ?? today(), target);
 }
