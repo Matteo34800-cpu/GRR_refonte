@@ -9,6 +9,11 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+
+  /** Refusé à cette personne, ou à quelqu'un qui n'est pas connecté. */
+  get isForbidden(): boolean {
+    return this.status === 401 || this.status === 403;
+  }
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {

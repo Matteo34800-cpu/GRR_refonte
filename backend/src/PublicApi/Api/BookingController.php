@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\PublicApi\Api;
 
 use App\Access\UserAccess;
-use App\Access\UserAccessLoader;
 use App\Booking\Booking;
 use App\Booking\BookingDeletion;
 use App\Booking\BookingRepository;
@@ -23,9 +22,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
-#[Route('/api/v1', requirements: ['id' => '\d+'], stateless: true)]
+#[Route('/api/v1', requirements: ['id' => Requirement::DIGITS], stateless: true)]
 final readonly class BookingController
 {
     /** Au-delà, la réponse est coupée et le dit. */
@@ -36,7 +36,6 @@ final readonly class BookingController
         private BookingRepository $bookings,
         private BookingView $view,
         private BookingRules $rules,
-        private UserAccessLoader $accessLoader,
         private Settings $settings,
         private ClockInterface $clock,
     ) {
@@ -44,9 +43,8 @@ final readonly class BookingController
 
     /** Réservations d'une ressource (« room_id »), d'un domaine (« area_id ») ou de tout ce qui est visible, entre « from » et « to ». */
     #[Route('/entries', methods: ['GET'])]
-    public function list(Request $request, #[CurrentUser] User $user): JsonResponse
+    public function list(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        $access = $this->accessLoader->load($user);
         [$start, $end] = Input::period($request, $this->now()->setTime(0, 0), 7);
         $rooms = $this->catalog->search($access, Input::optionalId($request, 'room_id'), Input::optionalId($request, 'area_id'));
         $bookings = $this->bookings->between($rooms, $start->getTimestamp(), $end->getTimestamp(), limit: self::MAX_RESULTS + 1);
@@ -56,9 +54,8 @@ final readonly class BookingController
 
     /** Réservations que la personne a créées ou dont elle est bénéficiaire. */
     #[Route('/me/entries', methods: ['GET'])]
-    public function mine(Request $request, #[CurrentUser] User $user): JsonResponse
+    public function mine(Request $request, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        $access = $this->accessLoader->load($user);
         [$start, $end] = Input::period($request, $this->now(), 90);
         $bookings = $this->bookings->between($this->catalog->search($access, null, null), $start->getTimestamp(), $end->getTimestamp(), $user, self::MAX_RESULTS + 1);
         $entries = array_map(
@@ -71,17 +68,14 @@ final readonly class BookingController
     }
 
     #[Route('/entries/{id}', methods: ['GET'])]
-    public function show(int $id, #[CurrentUser] User $user): JsonResponse
+    public function show(int $id, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        $access = $this->accessLoader->load($user);
-
         return new JsonResponse(['data' => $this->view->full($this->booking($id, $access), $user, $access)]);
     }
 
     #[Route('/entries', methods: ['POST'])]
-    public function create(Request $request, #[CurrentUser] User $user, BookingCreation $creation): JsonResponse
+    public function create(Request $request, #[CurrentUser] User $user, UserAccess $access, BookingCreation $creation): JsonResponse
     {
-        $access = $this->accessLoader->load($user);
         $booking = $creation->create(Input::body($request), $user, $access);
 
         return new JsonResponse(['data' => $this->view->full($booking, $user, $access)], 201, ['Location' => $request->getUriForPath('/api/v1/entries/'.$booking->id())]);
@@ -89,9 +83,8 @@ final readonly class BookingController
 
     /** « series » : 0 pour cette réservation, 1 pour toute sa série, 2 pour elle et les suivantes. */
     #[Route('/entries/{id}', methods: ['DELETE'])]
-    public function delete(int $id, Request $request, #[CurrentUser] User $user, BookingDeletion $deletion): Response
+    public function delete(int $id, Request $request, #[CurrentUser] User $user, UserAccess $access, BookingDeletion $deletion): Response
     {
-        $access = $this->accessLoader->load($user);
         $scopes = match ($request->query->getString('series', '0')) {
             '0' => [DeletionScope::Single],
             '1' => [DeletionScope::Series],

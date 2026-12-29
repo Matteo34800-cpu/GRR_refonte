@@ -24,11 +24,6 @@ final readonly class Moderation
     }
 
     /** Cette personne modère-t-elle au moins une ressource ? */
-    public function isOpenTo(UserAccess $access): bool
-    {
-        return $access->highestLevel()->atLeast(AccessLevel::RoomManager);
-    }
-
     public function canModerate(UserAccess $access, Booking $booking): bool
     {
         return $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
@@ -47,7 +42,7 @@ final readonly class Moderation
     /** @return list<Booking> réservations que cette personne peut accepter ou refuser */
     public function pending(UserAccess $access): array
     {
-        if (!$this->isOpenTo($access)) {
+        if (!$access->highestLevel()->atLeast(AccessLevel::RoomManager)) {
             return [];
         }
 

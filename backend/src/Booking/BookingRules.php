@@ -243,6 +243,26 @@ final readonly class BookingRules
         return $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
     }
 
+    /** Changer une réservation à la souris, si l'administrateur l'a permis. Le droit de la modifier se vérifie en plus. */
+    public function canDrag(?User $user): bool
+    {
+        return null !== $user && $this->settings->bool('fct_drag_drop');
+    }
+
+    /** Suivre la ressource prêtée, sa clé et son courrier. */
+    public function canTrackLending(UserAccess $access, Booking $booking): bool
+    {
+        return $booking->room()->tracksBorrowing()
+            && !$booking->awaitsModeration()
+            && $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
+    }
+
+    /** Éditer la lettre de confirmation. */
+    public function canWriteConfirmation(UserAccess $access, Booking $booking): bool
+    {
+        return $this->settings->bool('pdf') && $access->levelOn($booking->room())->atLeast(AccessLevel::User);
+    }
+
     public function isUpcoming(Booking $booking): bool
     {
         return $booking->start() > $this->localTime()->getTimestamp();

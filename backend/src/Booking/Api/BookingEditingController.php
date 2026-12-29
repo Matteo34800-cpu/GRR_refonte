@@ -9,24 +9,26 @@ use App\Booking\Booking;
 use App\Booking\BookingDeletion;
 use App\Booking\BookingRepository;
 use App\Booking\BookingRules;
+use App\Booking\BookingVoter;
 use App\Booking\DeletionScope;
 use App\Booking\Editing\BookingEditor;
 use App\Booking\Editing\BookingForm;
 use App\Booking\Editing\EditingForm;
 use App\Booking\Editing\FormMode;
 use App\Booking\Editing\FormValues;
-use App\Resource\Room;
 use App\Resource\RoomRepository;
 use App\Settings\Settings;
 use App\Shared\Api\ApiProblem;
 use App\User\User;
 use Psr\Clock\ClockInterface;
-use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 final readonly class BookingEditingController
@@ -37,56 +39,30 @@ final readonly class BookingEditingController
         private BookingRules $rules,
         private BookingEditor $editor,
         private BookingDeletion $deletion,
+        private EditingForm $form,
+        private FormValues $values,
+        private AuthorizationCheckerInterface $authorization,
         private Settings $settings,
         private ClockInterface $clock,
     ) {
     }
 
-    /** Nouvelle réservation : « room » ou « area », « date », « time » ou « period ». Sinon « booking », avec « copy=1 » pour la dupliquer ou « series=1 » pour modifier toute sa série. */
     #[Route('/api/booking-form', methods: ['GET'])]
-    public function form(Request $request, #[CurrentUser] ?User $user, UserAccess $access, EditingForm $form, FormValues $values): JsonResponse
+    public function form(#[CurrentUser] User $user, UserAccess $access, #[MapQueryString(validationFailedStatusCode: 400)] AskedForm $asked = new AskedForm()): JsonResponse
     {
-        $query = $request->query;
-        if ($query->has('booking')) {
-            $booking = $this->booking($query->getInt('booking'));
-            $mode = match (true) {
-                $query->getBoolean('copy') => FormMode::Copy,
-                $query->getBoolean('series') && null !== $booking->seriesId() => FormMode::ChangeSeries,
-                default => FormMode::Change,
-            };
-            $isAllowed = FormMode::Copy === $mode
-                ? $this->rules->canOpen($user, $access, $booking) && $this->rules->canBook($user, $access, $booking->room())
-                : $this->rules->canChange($user, $access, $booking);
-            if (null === $user || !$isAllowed) {
-                throw new ApiProblem(403, 'norights');
-            }
-
-            // Une série se modifie à partir de sa première réservation que cette personne peut encore supprimer
-            $first = FormMode::ChangeSeries === $mode ? $this->deletion->deletable($booking, DeletionScope::Series, $user, $access)[0] ?? $booking : $booking;
-            $initial = FormMode::Change === $mode ? $values->from($booking) : $values->fromSeries($booking, $first);
-
-            return new JsonResponse($form->build($mode, $booking->room(), $initial, $booking, $user, $access));
-        }
-        $room = $this->rooms->find($query->getInt('room')) ?? throw new ApiProblem(404, 'choose_a_room');
-        if (null === $user || !$this->rules->isOpenTo($access, $room)) {
-            throw new ApiProblem(403, 'norights');
-        }
-        if (!$this->rules->isUnderQuota($user, $access, $room)) {
-            throw new ApiProblem(403, 'accessdeniedtoomanybooking');
-        }
-        $start = $this->requestedStart($query, $room);
-
-        return new JsonResponse($form->build(FormMode::Create, $room, $values->forNew($room, $user, $start, $query->has('period') ? $query->getInt('period') : null), null, $user, $access));
+        return new JsonResponse(null === $asked->booking
+            ? $this->blankForm($asked, $user, $access)
+            : $this->filledForm($asked, $this->booking($asked->booking), $user, $access));
     }
 
     /** Dit si la réservation serait acceptée, sans l'enregistrer. « id » pour une modification. */
     #[Route('/api/bookings/check', methods: ['POST'])]
-    public function check(#[MapRequestPayload] BookingForm $form, #[MapRequestPayload] CheckedBooking $checked, #[CurrentUser] ?User $user, UserAccess $access): Response
+    public function check(#[MapRequestPayload] BookingForm $form, #[MapRequestPayload] CheckedBooking $checked, #[CurrentUser] User $user, UserAccess $access): Response
     {
         $this->editor->check(
             $form->toInput(),
             null !== $checked->id ? $this->booking($checked->id) : null,
-            self::known($user),
+            $user,
             $access,
         );
 
@@ -94,34 +70,52 @@ final readonly class BookingEditingController
     }
 
     #[Route('/api/bookings', methods: ['POST'])]
-    public function create(#[MapRequestPayload] BookingForm $form, #[CurrentUser] ?User $user, UserAccess $access): JsonResponse
+    public function create(#[MapRequestPayload] BookingForm $form, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
         return $this->save($form, null, $user, $access);
     }
 
-    #[Route('/api/bookings/{id}', requirements: ['id' => '\d+'], methods: ['PUT'])]
-    public function change(int $id, #[MapRequestPayload] BookingForm $form, #[CurrentUser] ?User $user, UserAccess $access): JsonResponse
+    #[Route('/api/bookings/{id:booking}', requirements: ['id' => Requirement::DIGITS], methods: ['PUT'])]
+    public function change(Booking $booking, #[MapRequestPayload] BookingForm $form, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        return $this->save($form, $this->booking($id), $user, $access);
+        return $this->save($form, $booking, $user, $access);
     }
 
-    private function save(BookingForm $form, ?Booking $existing, ?User $user, UserAccess $access): JsonResponse
+    private function save(BookingForm $form, ?Booking $existing, User $user, UserAccess $access): JsonResponse
     {
-        $saved = $this->editor->save($form->toInput(), $existing, self::known($user), $access);
+        $saved = $this->editor->save($form->toInput(), $existing, $user, $access);
 
         return new JsonResponse(['ids' => array_map(static fn (Booking $booking): int => $booking->id(), $saved)], null === $existing ? 201 : 200);
     }
 
-    /** @param InputBag<string> $query */
-    private function requestedStart(InputBag $query, Room $room): \DateTimeImmutable
+    /** @return array<string, mixed> */
+    private function blankForm(AskedForm $asked, User $user, UserAccess $access): array
     {
-        $timezone = $this->settings->timezone();
-        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $query->getString('date'), $timezone)
-            ?: $this->clock->now()->setTimezone($timezone)->setTime(0, 0);
+        $room = $this->rooms->find($asked->room ?? 0) ?? throw new ApiProblem(404, 'choose_a_room');
+        if (!$this->rules->isOpenTo($access, $room)) {
+            throw new AccessDeniedException();
+        }
+        if (!$this->rules->isUnderQuota($user, $access, $room)) {
+            throw new ApiProblem(403, 'accessdeniedtoomanybooking');
+        }
+        $today = $this->clock->now()->setTimezone($this->settings->timezone())->setTime(0, 0);
+        $values = $this->values->forNew($room, $user, $asked->start($today, $room->area()->openingHour()), $asked->period);
 
-        return preg_match('/^(\d{1,2}):(\d{2})$/', $query->getString('time'), $time)
-            ? $day->setTime((int) $time[1], (int) $time[2])
-            : $day->setTime($room->area()->openingHour(), 0);
+        return $this->form->build(FormMode::Create, $room, $values, null, $user, $access);
+    }
+
+    /** @return array<string, mixed> */
+    private function filledForm(AskedForm $asked, Booking $booking, User $user, UserAccess $access): array
+    {
+        $mode = $asked->mode(null !== $booking->seriesId());
+        if (!$this->authorization->isGranted(FormMode::Copy === $mode ? BookingVoter::COPY : BookingVoter::CHANGE, $booking)) {
+            throw new AccessDeniedException();
+        }
+        // Une série se modifie à partir de sa première réservation que cette personne peut encore supprimer
+        $first = FormMode::ChangeSeries === $mode ? $this->deletion->deletable($booking, DeletionScope::Series, $user, $access)[0] ?? $booking : $booking;
+        $values = FormMode::Change === $mode ? $this->values->from($booking) : $this->values->fromSeries($booking, $first);
+
+        return $this->form->build($mode, $booking->room(), $values, $booking, $user, $access);
     }
 
     private function booking(int $id): Booking
@@ -129,10 +123,5 @@ final readonly class BookingEditingController
         $booking = $this->bookings->find($id);
 
         return null === $booking || $booking->isDeleted() ? throw new ApiProblem(404, 'invalid_entry_id') : $booking;
-    }
-
-    private static function known(?User $user): User
-    {
-        return $user ?? throw new ApiProblem(403, 'norights');
     }
 }

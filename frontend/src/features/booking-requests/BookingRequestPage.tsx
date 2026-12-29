@@ -23,7 +23,7 @@ export function BookingRequestPage() {
   const [sentCount, setSentCount] = useState(0);
   const sending = useSendRequest(() => setAttempt((count) => count + 1));
 
-  if (error instanceof ApiError && error.status === 403) {
+  if (error instanceof ApiError && error.isForbidden) {
     return (
       <div className="alert alert-danger" role="alert">
         Accès réservé

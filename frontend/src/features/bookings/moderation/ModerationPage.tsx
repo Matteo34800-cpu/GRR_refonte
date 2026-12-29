@@ -14,7 +14,7 @@ import { useDecision, usePendingBookings, type PendingBooking } from './api';
 export function ModerationPage() {
   const { data, error } = usePendingBookings();
   const decision = useDecision();
-  if (error instanceof ApiError && error.status === 403) {
+  if (error instanceof ApiError && error.isForbidden) {
     return (
       <div className="alert alert-danger" role="alert">
         Accès réservé

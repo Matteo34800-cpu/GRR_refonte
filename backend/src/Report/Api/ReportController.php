@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Report\Api;
 
 use App\Access\AccessLevel;
+use App\Access\LevelVoter;
 use App\Access\UserAccess;
 use App\Booking\Booking;
 use App\Booking\BookingRules;
@@ -28,8 +29,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/report')]
+#[IsGranted(LevelVoter::SEARCH)]
 final readonly class ReportController
 {
     public function __construct(
@@ -43,7 +46,6 @@ final readonly class ReportController
     #[Route('/form', methods: ['GET'])]
     public function form(UserAccess $access, AreaRepository $areas): JsonResponse
     {
-        $this->denyUnlessOpen($access);
         $today = $this->clock->now()->setTimezone($this->settings->timezone());
         $areaNames = [];
         foreach ($areas->findAll() as $area) {
@@ -74,7 +76,6 @@ final readonly class ReportController
         BookingTypeRepository $types,
         UserRepository $users,
     ): JsonResponse {
-        $this->denyUnlessOpen($access);
         $fields = $this->customFields($access);
         $criteria = $this->criteria($form, $fields);
         $bookings = $search->find($criteria, $access);
@@ -117,13 +118,6 @@ final readonly class ReportController
             'entries' => $form->listsEntries ? array_map($entry, $bookings) : [],
             'summaries' => $statistics->summarize($bookings, $criteria),
         ]);
-    }
-
-    private function denyUnlessOpen(UserAccess $access): void
-    {
-        if (!$access->highestLevel()->atLeast($this->settings->int('allow_search_level'))) {
-            throw new ApiProblem(403, 'norights');
-        }
     }
 
     /** @return list<CustomField> champs que cette personne peut voir */

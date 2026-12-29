@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Booking;
 
-use App\Access\AccessLevel;
 use App\Access\UserAccess;
 use App\Resource\Room;
 use App\Settings\Settings;
@@ -22,13 +21,6 @@ final readonly class Lending
         private Settings $settings,
         private EntityManagerInterface $entityManager,
     ) {
-    }
-
-    public function canTrack(UserAccess $access, Booking $booking): bool
-    {
-        return $booking->room()->tracksBorrowing()
-            && !$booking->awaitsModeration()
-            && $access->levelOn($booking->room())->atLeast(AccessLevel::RoomManager);
     }
 
     /** @return array<string, mixed> état actuel et choix proposés */

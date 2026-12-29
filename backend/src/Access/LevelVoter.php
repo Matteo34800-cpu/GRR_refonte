@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Settings\Settings;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -17,13 +18,18 @@ final class LevelVoter extends Voter
 {
     public const ADMINISTRATOR = 'LEVEL_ADMINISTRATOR';
 
-    public function __construct(private readonly CurrentAccess $access)
+    /** Gérer au moins une ressource. */
+    public const MANAGER = 'LEVEL_MANAGER';
+    /** Chercher dans les réservations, à partir du niveau choisi dans la configuration générale. */
+    public const SEARCH = 'LEVEL_SEARCH';
+
+    public function __construct(private readonly CurrentAccess $access, private readonly Settings $settings)
     {
     }
 
     public function supportsAttribute(string $attribute): bool
     {
-        return self::ADMINISTRATOR === $attribute;
+        return \in_array($attribute, [self::ADMINISTRATOR, self::MANAGER, self::SEARCH], true);
     }
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -33,6 +39,13 @@ final class LevelVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
-        return AccessLevel::Administrator === $this->access->of($token->getUser())->highestLevel();
+        $level = $this->access->of($token->getUser())->highestLevel();
+
+        return match ($attribute) {
+            self::ADMINISTRATOR => AccessLevel::Administrator === $level,
+            self::MANAGER => $level->atLeast(AccessLevel::RoomManager),
+            self::SEARCH => $level->atLeast($this->settings->int('allow_search_level')),
+            default => false,
+        };
     }
 }

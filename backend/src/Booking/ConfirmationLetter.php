@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Booking;
 
-use App\Access\AccessLevel;
-use App\Access\UserAccess;
 use App\Settings\PublicImage;
 use App\Settings\PublicImages;
 use App\Settings\Settings;
@@ -24,11 +22,6 @@ final readonly class ConfirmationLetter
         private EntityManagerInterface $entityManager,
         private Settings $settings,
     ) {
-    }
-
-    public function canWrite(UserAccess $access, Booking $booking): bool
-    {
-        return $this->settings->bool('pdf') && $access->levelOn($booking->room())->atLeast(AccessLevel::User);
     }
 
     /** @param list<string> $recipient nom et adresse, ligne par ligne */

@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\BookingRequest\Api;
 
+use App\Access\LevelVoter;
 use App\Access\UserAccess;
 use App\Booking\BookingTime;
-use App\Booking\Moderation;
 use App\BookingRequest\BookingRequest;
 use App\BookingRequest\BookingRequests;
-use App\Shared\Api\ApiProblem;
 use App\User\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** Traitement des demandes par les gestionnaires. */
 #[Route('/api/booking-requests')]
+#[IsGranted(LevelVoter::MANAGER)]
 final readonly class BookingRequestController
 {
     public function __construct(private BookingRequests $requests)
@@ -25,12 +26,8 @@ final readonly class BookingRequestController
     }
 
     #[Route(methods: ['GET'])]
-    public function pending(UserAccess $access, Moderation $moderation, BookingTime $time): JsonResponse
+    public function pending(UserAccess $access, BookingTime $time): JsonResponse
     {
-        if (!$moderation->isOpenTo($access)) {
-            throw new ApiProblem(403, 'norights');
-        }
-
         return new JsonResponse(['requests' => array_map(function (BookingRequest $request) use ($time): array {
             $area = $request->room()->area();
             $requester = $request->requester();
@@ -50,11 +47,8 @@ final readonly class BookingRequestController
     }
 
     #[Route('/{id<\d+>}', methods: ['POST'])]
-    public function decide(int $id, #[MapRequestPayload] RequestDecision $decision, #[CurrentUser] ?User $user, UserAccess $access): JsonResponse
+    public function decide(int $id, #[MapRequestPayload] RequestDecision $decision, #[CurrentUser] User $user, UserAccess $access): JsonResponse
     {
-        if (null === $user) {
-            throw new ApiProblem(403, 'norights');
-        }
         if ($decision->isAccepted) {
             $this->requests->accept($id, $user, $access);
         } else {
