@@ -1,1 +1,2 @@
-config/reference.php text eol=lf
+# Même format de fin de ligne sur tous les postes : php-cs-fixer refuse celui de Windows
+*.php text eol=lf

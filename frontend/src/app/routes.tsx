@@ -29,59 +29,75 @@ import { YearPage } from '../features/planning/year/YearPage';
 import { ReportPage } from '../features/report/ReportPage';
 import { AreaAccessPage, RoomAccessPage } from '../features/rooms/AccessPages';
 import { RoomSheetPage } from '../features/rooms/RoomSheetPage';
+import { ApiError } from '../shared/api/client';
+import { NOT_FOUND, PageError, RouteError } from '../shared/ui/PageError';
 import { MainLayout } from './layout/MainLayout';
-import { NotPortedPage } from './NotPortedPage';
 
 /** Les adresses sont celles de l'ancienne version : les liens et favoris existants restent valables. */
 export const routes: RouteObject[] = [
-  { path: 'login', element: <LoginPage /> },
-  { path: 'deconnexion', element: <LoggedOutPage /> },
-  { path: 'contact', element: <ContactPage /> },
   {
-    element: <MainLayout />,
+    errorElement: <RouteError />,
     children: [
-      { path: 'contactresa', element: <BookingRequestPage /> },
-      { path: 'page', element: <ContentPage /> },
-      { path: 'doubleauth', element: <TwoFactorPage /> },
-      { path: 'reinitmdp', element: <PasswordResetPage /> },
-      { path: 'creationcompte', element: <AccountRequestPage /> },
-      { path: 'desinscription', element: <UnsubscribePage /> },
-    ],
-  },
-  {
-    element: <RequireAccess />,
-    children: [
-      { path: 'pdfgenerator', element: <ConfirmationLetterPage /> },
-      { path: 'admin', element: <Navigate to="/admin/admin.php" replace /> },
-      // Chargée à part : la plupart des visiteurs n'y vont jamais
-      { path: 'admin/admin.php', lazy: async () => ({ Component: (await import('../features/administration/AdminLayout')).AdminLayout }) },
-      { path: 'ressourcefiche', element: <RoomSheetPage /> },
-      { path: 'vuedroitsressource', element: <RoomAccessPage /> },
-      { path: 'vuedroitsdomaine', element: <AreaAccessPage /> },
+      { path: 'login', element: <LoginPage /> },
+      { path: 'deconnexion', element: <LoggedOutPage /> },
+      { path: 'contact', element: <ContactPage /> },
       {
         element: <MainLayout />,
         children: [
           {
-            errorElement: <PlanningError />,
+            errorElement: <RouteError />,
             children: [
-              { index: true, element: <HomeRedirect /> },
-              { path: 'jour', element: <DayPlanningPage /> },
-              { element: <RoomRequired />, children: [{ path: 'semaine', element: <RoomWeekPage /> }, { path: 'mois', element: <MonthPage view="mois" /> }] },
-              { path: 'semaine_all', element: <AreaWeekPage /> },
-              { path: 'mois_all', element: <MonthPage view="mois_all" /> },
-              { path: 'mois2_all', element: <CompactMonthPage /> },
-              { path: 'annee', element: <YearPage view="annee" /> },
-              { path: 'annee_all', element: <YearPage view="annee_all" /> },
+              { path: 'contactresa', element: <BookingRequestPage /> },
+              { path: 'page', element: <ContentPage /> },
+              { path: 'doubleauth', element: <TwoFactorPage /> },
+              { path: 'reinitmdp', element: <PasswordResetPage /> },
+              { path: 'creationcompte', element: <AccountRequestPage /> },
+              { path: 'desinscription', element: <UnsubscribePage /> },
             ],
           },
-          { path: 'vuereservation', element: <BookingSheetPage /> },
-          { path: 'editentree', element: <BookingFormPage /> },
-          { path: 'echangeresa', element: <ExchangePage /> },
-          { path: 'moderationsliste', element: <ModerationPage /> },
-          { path: 'account', element: <AccountPage /> },
-          { path: 'report', element: <ReportPage /> },
-          { path: 'resahistorique', element: <BookingHistoryPage /> },
-          { path: '*', element: <NotPortedPage /> },
+        ],
+      },
+      {
+        element: <RequireAccess />,
+        children: [
+          { path: 'pdfgenerator', element: <ConfirmationLetterPage /> },
+          { path: 'admin', element: <Navigate to="/admin/admin.php" replace /> },
+          // Chargée à part : la plupart des visiteurs n'y vont jamais
+          { path: 'admin/admin.php', lazy: async () => ({ Component: (await import('../features/administration/AdminLayout')).AdminLayout }) },
+          { path: 'ressourcefiche', element: <RoomSheetPage /> },
+          { path: 'vuedroitsressource', element: <RoomAccessPage /> },
+          { path: 'vuedroitsdomaine', element: <AreaAccessPage /> },
+          {
+            element: <MainLayout />,
+            children: [
+              {
+                errorElement: <PlanningError />,
+                children: [
+                  { index: true, element: <HomeRedirect /> },
+                  { path: 'jour', element: <DayPlanningPage /> },
+                  { element: <RoomRequired />, children: [{ path: 'semaine', element: <RoomWeekPage /> }, { path: 'mois', element: <MonthPage view="mois" /> }] },
+                  { path: 'semaine_all', element: <AreaWeekPage /> },
+                  { path: 'mois_all', element: <MonthPage view="mois_all" /> },
+                  { path: 'mois2_all', element: <CompactMonthPage /> },
+                  { path: 'annee', element: <YearPage view="annee" /> },
+                  { path: 'annee_all', element: <YearPage view="annee_all" /> },
+                ],
+              },
+              {
+                errorElement: <RouteError />,
+                children: [
+                  { path: 'vuereservation', element: <BookingSheetPage /> },
+                  { path: 'editentree', element: <BookingFormPage /> },
+                  { path: 'echangeresa', element: <ExchangePage /> },
+                  { path: 'moderationsliste', element: <ModerationPage /> },
+                  { path: 'account', element: <AccountPage /> },
+                  { path: 'report', element: <ReportPage /> },
+                  { path: 'resahistorique', element: <BookingHistoryPage /> },
+                  { path: '*', element: <PageError error={new ApiError(404, NOT_FOUND)} /> },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],
