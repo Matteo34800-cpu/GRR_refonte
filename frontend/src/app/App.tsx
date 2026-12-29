@@ -2,12 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Suspense } from 'react';
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router';
 
+import { AppInstallation } from '../features/app-installation/AppInstallation';
 import { useCurrentUser } from '../features/authentication/session';
 import { useConfig } from '../shared/api/config';
 import { I18nProvider } from '../shared/i18n/i18n';
 import { routes } from './routes';
 import { StartupError } from './StartupError';
-import { ThemeStyles } from './ThemeStyles';
+import { isAdministration, ThemeStyles } from './ThemeStyles';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const router = createBrowserRouter([
@@ -27,6 +28,7 @@ function Site() {
       <title>{`GRR - ${config.company}`}</title>
       <ThemeStyles theme={user?.theme ?? config.theme} customColors={config.customColors} customCss={config.customCss} />
       <Outlet />
+      {!isAdministration(window.location.pathname) && <AppInstallation />}
     </I18nProvider>
   );
 }

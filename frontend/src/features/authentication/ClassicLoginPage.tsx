@@ -77,11 +77,15 @@ export function ClassicLoginPage() {
       </form>
 
       {config.accountRequestsEnabled && (
-        <h4>
-          <a href="/creationcompte" className="btn btn-primary">
-            {t('crea_compte_inscrivez')}
-          </a>
-        </h4>
+        <>
+          <h4>
+            <a href="/creationcompte" className="btn btn-primary">
+              {t('crea_compte_inscrivez')}
+            </a>
+          </h4>
+          <br />
+          <br />
+        </>
       )}
       <LoginLinks />
       <PreviousPageLink>
