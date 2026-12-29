@@ -24,6 +24,8 @@ export interface Session {
   pendingModerations: number;
   /** Demandes reçues par le formulaire public, à accepter ou refuser. */
   pendingRequests: number;
+  /** Demandes de création de compte à traiter. */
+  pendingAccountRequests: number;
   /** Nombre de personnes connectées, visible des seuls administrateurs. */
   connectedUsers: number | null;
 }

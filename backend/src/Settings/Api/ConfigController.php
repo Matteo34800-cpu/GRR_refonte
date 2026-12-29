@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Settings\Api;
 
 use App\Access\AccessLevel;
+use App\Account\PasswordReset;
 use App\Content\ContentPages;
 use App\Content\LinkPlace;
 use App\Localization\Locales;
@@ -24,6 +25,7 @@ final readonly class ConfigController
         private PublicImages $images,
         private HtmlSanitizerInterface $htmlSanitizer,
         private ContentPages $pages,
+        private PasswordReset $passwordReset,
     ) {
     }
 
@@ -43,7 +45,7 @@ final readonly class ConfigController
             'loginShowsLogo' => $this->settings->bool('login_logo'),
             'loginShowsCompany' => $this->settings->bool('login_nom'),
             'loginDisabled' => $this->settings->bool('disable_login'),
-            'passwordResetEnabled' => $this->settings->bool('fct_reinit_mdp') && $this->settings->mailEnabled() && '' !== trim($this->settings->string('grr_url')),
+            'passwordResetEnabled' => $this->passwordReset->isEnabled(),
             'accountRequestsEnabled' => $this->settings->bool('fct_crea_cpt'),
             'bookingRequestsEnabled' => $this->settings->bool('mail_etat_destinataire'),
             'bookingsOpenInPopup' => !$this->settings->bool('display_level_view_entry'),

@@ -102,3 +102,4 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Fiche d'une ressource : textes visibles | Selon le plus haut niveau de droits, toutes ressources confondues | Selon le niveau de droits sur cette ressource |
 | Photos d'une ressource | Dossier public, protégé par un nom difficile à deviner | Mêmes droits que la fiche |
 | Plannings : textes mis en forme | Balises affichées telles quelles | Mise en forme affichée |
+| Nouveau mot de passe | Conditions résumées en une ligne, longueur toujours annoncée à 8 | Conditions cochées au fil de la saisie, comme à la création de compte |

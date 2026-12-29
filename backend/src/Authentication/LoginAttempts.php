@@ -67,6 +67,12 @@ final readonly class LoginAttempts
         $this->connection->executeStatement("DELETE FROM {$this->table} WHERE ip = ? AND login = ?", $this->key($ip, $login));
     }
 
+    /** Lève les blocages de ce compte, d'où que viennent les échecs. */
+    public function forget(string $login): void
+    {
+        $this->connection->executeStatement("DELETE FROM {$this->table} WHERE login = ?", [$this->key('', $login)[1]]);
+    }
+
     private function maxFailures(): int
     {
         return max(0, $this->settings->int('connexion_echecs_max', 5));

@@ -41,6 +41,9 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Pages de contenu et contact
 
 ## Compte
+- [x] Mot de passe oublié
+- [ ] Demande de création de compte
+- [ ] Double authentification
 - [ ] Mon compte, mes réservations, mes connexions
 
 ## Administration

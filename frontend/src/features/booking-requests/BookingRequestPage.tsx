@@ -1,10 +1,11 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useNavigate } from 'react-router';
 
 import { ApiError } from '../../shared/api/client';
 import { useI18n } from '../../shared/i18n/i18n';
 import { CaptchaField } from '../../shared/ui/CaptchaField';
 import { Icon } from '../../shared/ui/Dropdown';
+import { FieldProblem } from '../../shared/ui/FieldProblem';
 import { SuccessMessage } from '../../shared/ui/SuccessMessage';
 import { ErrorMessage } from '../bookings/BookingSheet';
 import { useRequestForm, useSendRequest, type BookingRequestInput, type RequestFormData } from './api';
@@ -109,7 +110,7 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
           onChange={(event) => change({ [field]: event.target.value })}
         />
       </div>
-      <Problem>{errors[field]}</Problem>
+      <FieldProblem>{errors[field]}</FieldProblem>
     </div>
   );
 
@@ -138,7 +139,7 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
             </legend>
             <label htmlFor="sujet">Sujet :</label>
             <textarea className={look('subject', 'form-control')} id="sujet" cols={30} rows={4} value={values.subject} onChange={(event) => change({ subject: event.target.value })} />
-            <Problem>{errors.subject}</Problem>
+            <FieldProblem>{errors.subject}</FieldProblem>
             <br />
             <label htmlFor="area">Domaines : </label>
             <select
@@ -157,7 +158,7 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
                 </option>
               ))}
             </select>
-            <Problem>{errors.areaId}</Problem>
+            <FieldProblem>{errors.areaId}</FieldProblem>
             <label htmlFor="room">Ressources : </label>
             <select id="room" className={look('roomId', 'form-control')} value={values.roomId} onChange={(event) => change({ roomId: event.target.value })}>
               {!area && <option value="">SELECTIONNER UNE RESSOURCE </option>}
@@ -168,7 +169,7 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
                 </option>
               ))}
             </select>
-            <Problem>{errors.roomId}</Problem>
+            <FieldProblem>{errors.roomId}</FieldProblem>
           </fieldset>
         </div>
         <div className="row">
@@ -200,7 +201,7 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
                 </select>
                 <MinuteSelect id="debdureemin" label="Minutes de début" choices={minutes} value={values.minute} onChange={(minute) => change({ minute })} />
               </div>
-              <Problem>{errors.date}</Problem>
+              <FieldProblem>{errors.date}</FieldProblem>
             </div>
             <div className="form-group">
               <div className="input-group">
@@ -216,12 +217,12 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
                 <label htmlFor="dureemin"> et </label>
                 <MinuteSelect id="dureemin" choices={minutes} value={values.durationMinutes} onChange={(durationMinutes) => change({ durationMinutes })} />
               </div>
-              <Problem>{errors.durationHours}</Problem>
+              <FieldProblem>{errors.durationHours}</FieldProblem>
               {form.needsCaptcha && (
                 <>
                   <br />
                   <CaptchaField key={captchaKey} className={look('captcha', '')} value={values.captcha} onChange={(captcha) => change({ captcha })} />
-                  <Problem>{errors.captcha}</Problem>
+                  <FieldProblem>{errors.captcha}</FieldProblem>
                 </>
               )}
               <br />
@@ -240,14 +241,6 @@ function RequestForm({ form, captchaKey, isSending, onSend }: Props) {
       </div>
     </form>
   );
-}
-
-function Problem({ children }: { children: ReactNode }) {
-  return children ? (
-    <div className="invalid-feedback" role="alert">
-      {children}
-    </div>
-  ) : null;
 }
 
 /** Minutes où un créneau du domaine peut commencer. */

@@ -125,6 +125,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->password = $hash;
     }
 
+    /** Mot de passe choisi par la personne elle-même. */
+    public function changePassword(string $hash): void
+    {
+        $this->password = $hash;
+        $this->mustChangePassword = false;
+    }
+
     #[\Deprecated]
     public function eraseCredentials(): void
     {

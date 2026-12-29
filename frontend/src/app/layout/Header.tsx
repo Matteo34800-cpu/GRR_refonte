@@ -84,7 +84,7 @@ export function Header() {
 function ActionLinks({ session }: { session: Session }) {
   const { permissions, connectedUsers } = session;
   const { t } = useI18n();
-  if (!permissions.requestBooking && !permissions.administrate && session.pendingModerations + session.pendingRequests === 0) {
+  if (!permissions.requestBooking && !permissions.administrate && session.pendingModerations + session.pendingRequests + session.pendingAccountRequests === 0) {
     return null;
   }
   return (

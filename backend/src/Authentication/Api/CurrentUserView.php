@@ -6,6 +6,7 @@ namespace App\Authentication\Api;
 
 use App\Access\AccessLevel;
 use App\Access\UserAccessLoader;
+use App\Account\AccountRequests;
 use App\Authentication\SessionLog;
 use App\Booking\Moderation;
 use App\BookingRequest\BookingRequests;
@@ -26,6 +27,7 @@ final readonly class CurrentUserView
         private RequestForm $requestForm,
         private BookingRequests $requests,
         private ContentPages $pages,
+        private AccountRequests $accountRequests,
     ) {
     }
 
@@ -53,6 +55,7 @@ final readonly class CurrentUserView
             'hasAnnouncement' => $this->hasAnnouncement($user),
             'pendingModerations' => \count($this->moderation->pending($access)),
             'pendingRequests' => \count($this->requests->pending($access)),
+            'pendingAccountRequests' => $this->accountRequests->countPending($access),
             'connectedUsers' => AccessLevel::Administrator === $level ? $this->sessions->countOpenSessions() : null,
         ];
     }

@@ -46,6 +46,14 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         return $users;
     }
 
+    /** @return list<string> adresses des comptes actifs qui ont ce statut */
+    public function emailsOf(UserStatus $status): array
+    {
+        $users = array_filter($this->findBy(['status' => $status->value]), static fn (User $user): bool => $user->isActive() && '' !== $user->email());
+
+        return array_values(array_map(static fn (User $user): string => $user->email(), $users));
+    }
+
     /**
      * @param list<string> $logins
      *
