@@ -1,10 +1,9 @@
-# Lancer la nouvelle version
+# Développer
 
 Seul Docker est nécessaire :
 
 ```
-docker compose up                    # nouvelle version : http://localhost:5173
-docker compose --profile legacy up   # et l'ancienne, sur la même base : http://localhost:8100
+docker compose up    # http://localhost:5173
 ```
 
 Le backend tourne sans le mode débogage de Symfony, qui relit tous les fichiers à chaque requête et rend l'application très lente quand le dossier est sur Windows. Une modification dans une classe est prise en compte tout de suite. Après avoir ajouté une classe, une adresse ou une configuration : `docker compose exec backend php bin/console cache:clear`. Pour travailler avec le débogage : `APP_DEBUG=1 docker compose up`.
@@ -29,6 +28,6 @@ La base d'une ancienne version se met à jour depuis le navigateur (`/installati
 
 Pour une nouvelle table ou une nouvelle colonne :
 
-1. la décrire dans `tables.my.sql`, qui sert aux installations neuves ;
+1. la décrire dans `backend/config/installation/schema.sql`, qui sert aux installations neuves ;
 2. augmenter `GrrWebsite::DATABASE_VERSION` ;
 3. ajouter une migration qui ne fait rien (`skipIf`) quand la base est déjà à cette version, et qui écrit le nouveau numéro dans le réglage `version` à la fin.

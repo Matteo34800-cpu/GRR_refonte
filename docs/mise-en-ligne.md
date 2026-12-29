@@ -28,4 +28,5 @@ Il faut PHP 8.3, une base MySQL 5.7.9 ou MariaDB 10.4.3 (ou plus récentes) et u
      ```
 
 3. Laisser le serveur web écrire dans `backend/var` et `personnalisation`.
-4. Ouvrir le site : l'installation démarre, ou la mise à jour si `personnalisation/connect.inc.php` désigne la base d'une ancienne version. Sauvegarder cette base avant de la mettre à jour.
+4. Pour mettre à jour un site existant, sauvegarder sa base puis copier son dossier `personnalisation` à la place de celui-ci. Il contient la connexion à la base, les fichiers joints et les images.
+5. Ouvrir le site : l'installation démarre, ou la mise à jour si `personnalisation/connect.inc.php` désigne la base d'une ancienne version.

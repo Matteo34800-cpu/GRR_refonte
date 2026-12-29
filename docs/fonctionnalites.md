@@ -1,6 +1,6 @@
 # Inventaire des fonctionnalités
 
-Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. Une case est cochée quand la fonctionnalité est portée et testée.
+Liste tirée des pages de l'ancienne version. Une case est cochée quand la fonctionnalité est portée et testée.
 
 ## Accès
 - [x] Connexion par compte local, blocage après échecs, restrictions d'IP et d'horaires

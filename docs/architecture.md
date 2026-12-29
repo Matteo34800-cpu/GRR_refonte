@@ -1,12 +1,11 @@
-# Refonte de GRR : architecture
+# Architecture
 
 But : la même application, les mêmes fonctionnalités et la même interface, avec un code propre et facile à étendre.
 
 ## Principes
 
-- **L'ancien code reste en place comme référence** jusqu'à ce que toutes ses fonctionnalités soient portées. Il est retiré en dernier.
-- **La base de données ne change pas de schéma** pendant la refonte. Les deux versions tournent sur la même base, ce qui permet de les comparer écran par écran.
-- **L'interface garde le même HTML et les mêmes feuilles de style** (`css/`, thèmes compris).
+- **La base de données garde le schéma de l'ancienne version**, qu'une mise à jour reprend telle quelle.
+- **L'interface garde le même HTML et les mêmes feuilles de style**, thèmes compris (`frontend/public/styles`).
 - **Une fonctionnalité = une branche**, avec ses tests.
 
 ## Organisation
@@ -15,10 +14,16 @@ But : la même application, les mêmes fonctionnalités et la même interface, a
 backend/    API JSON, Symfony 7.4 (LTS), PHP >= 8.3, Doctrine
   src/<Fonctionnalité>/      entités, règles métier et requêtes de la fonctionnalité
   src/<Fonctionnalité>/Api/  contrôleurs, sans règle métier
+  modules/<Nom>/             modules ajoutés par le site
+  translations/              textes, un fichier par langue
 frontend/   React + TypeScript (Vite)
   src/features/<fonctionnalité>/   écrans, composants et appels d'API
   src/shared/                      ce qui sert à plusieurs fonctionnalités
+  public/                          thèmes, images et bibliothèques servis tels quels
+personnalisation/   données propres au site : connexion à la base, fichiers joints, images, styles
 ```
+
+L'ancienne version, en PHP sans découpage, n'est plus dans ce dossier. Elle reste consultable dans l'historique Git et dans le dépôt d'origine.
 
 Le découpage suit les fonctionnalités, pas les couches techniques : pour ajouter ou modifier une fonctionnalité, on travaille dans un dossier de chaque côté.
 
@@ -32,7 +37,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 - Les données reçues sont des classes en lecture seule, remplies et vérifiées par Symfony avant le contrôleur (`#[MapRequestPayload]`, `#[MapQueryString]`, `#[MapUploadedFile]`). Chaque règle est une contrainte dont le message est une clé de traduction.
 - Pas de variable globale ni d'accès direct à `$_GET` ou `$_SESSION`.
 - Les niveaux d'accès, jusqu'ici des nombres de 0 à 6, sont une énumération (`AccessLevel`).
-- Les textes viennent des catalogues existants (`translations/`), dans les 12 langues.
+- Les textes viennent des catalogues existants (`backend/translations`), dans les 12 langues.
 - Les textes enregistrés échappés en HTML par l'ancienne version sont décodés à la lecture.
 
 ## Écarts volontaires avec l'ancienne version
@@ -190,7 +195,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Installation : mot de passe de la base | Recopié dans chaque page de l'assistant | Gardé par le navigateur le temps de l'assistant, jamais renvoyé par le serveur |
 | GRR pas encore installé | Page qui propose l'installation ou la mise à jour | L'assistant s'ouvre directement |
 | Configuration | `connect.inc.php` seulement | Variables d'environnement, sinon le même `connect.inc.php` |
-| Serveur web | Dossier entier du dépôt, protégé par `.htaccess` ; peut être dans un sous-dossier du site | Seulement `backend/public`, à la racine d'un domaine ou d'un sous-domaine (`docs/refonte/mise-en-ligne.md`) |
+| Serveur web | Dossier entier du dépôt, protégé par `.htaccess` ; peut être dans un sous-dossier du site | Seulement `backend/public`, à la racine d'un domaine ou d'un sous-domaine (`docs/mise-en-ligne.md`) |
 | Mise à jour de la base : version de départ | Toutes, depuis GRR 1.3 | GRR 3.2 au plus tôt ; une base plus ancienne passe d'abord par GRR 4.6 |
 | Mise à jour de la base : structure obtenue | Celle laissée par la suite des mises à jour, un peu différente d'une installation neuve | La même que celle d'une installation neuve, sans rien supprimer |
 | Mise à jour de la base : options ajoutées depuis | Parfois coupées, selon la version de départ (glisser-déposer, périodicité…) | Actives, comme leur valeur par défaut le prévoit |
