@@ -1,0 +1,81 @@
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
+
+import { ApiError } from '../../shared/api/client';
+import { useConfig } from '../../shared/api/config';
+import { useI18n } from '../../shared/i18n/i18n';
+import { ErrorMessage } from '../bookings/BookingSheet';
+import './admin.css';
+import { AdminNavbar } from './AdminNavbar';
+import { AdminSidebar } from './AdminSidebar';
+import { useAdminMenu } from './menu';
+import { ADMIN_PAGES } from './pages';
+import { ToastProvider } from './toast';
+
+const BODY_CLASSES = ['sidebar-mini', 'layout-fixed'];
+/** En dessous, le menu recouvre la page au lieu de la décaler. */
+const NARROW_SCREEN = 992;
+const DEFAULT_PAGE = 'admin_accueil';
+
+/** Cadre de l'administration : bandeau, menu et page demandée par « ?p= ». */
+export function AdminLayout() {
+  const { t } = useI18n();
+  const { company } = useConfig();
+  const [query] = useSearchParams();
+  const { version, pages } = useAdminMenu();
+  const [isMenuToggled, setIsMenuToggled] = useState(false);
+  const name = query.get('p') ?? DEFAULT_PAGE;
+  const page = ADMIN_PAGES[name];
+  const menuPage = page?.menuPage ?? name;
+
+  useEffect(() => {
+    document.body.classList.add(...BODY_CLASSES);
+    return () => document.body.classList.remove(...BODY_CLASSES);
+  }, []);
+  useEffect(() => {
+    const isNarrow = window.innerWidth < NARROW_SCREEN;
+    document.body.classList.toggle('sidebar-collapse', isNarrow !== isMenuToggled);
+    document.body.classList.toggle('sidebar-open', isNarrow && isMenuToggled);
+  }, [isMenuToggled]);
+
+  return (
+    <ToastProvider>
+      <title>{`GRR Admin - ${company}`}</title>
+      <div className="wrapper">
+        <AdminNavbar onToggleMenu={() => setIsMenuToggled(!isMenuToggled)} />
+        <AdminSidebar currentPage={menuPage} />
+        <div className="content-wrapper">
+          <div className="content-header">
+            <div className="container-fluid">
+              <div className="row mb-2">
+                <div className="col col-sm-12">
+                  <h1 className="m-0">
+                    {t(page?.title ?? name)}
+                    {page?.subtitle && <small> - {t(page.subtitle)}</small>}
+                  </h1>
+                </div>
+              </div>
+            </div>
+          </div>
+          <section className="content">
+            <div className="container-fluid h-100">
+              {pages.includes(menuPage) ? (
+                // Une page n'hérite jamais de l'état de la précédente
+                <Suspense key={query.toString()} fallback={null}>
+                  {page?.element ?? <div className="alert alert-info">Cette page de l’administration n’est pas encore portée.</div>}
+                </Suspense>
+              ) : (
+                <ErrorMessage error={new ApiError(403, 'norights')} />
+              )}
+            </div>
+          </section>
+        </div>
+        <footer className="main-footer">
+          <strong>
+            GRR : {t('admin_layout_grr_nom')} - <a href="https://devome.com/">DEVOME</a> - <b>{t('grr_version')}</b> {version}
+          </strong>
+        </footer>
+      </div>
+    </ToastProvider>
+  );
+}

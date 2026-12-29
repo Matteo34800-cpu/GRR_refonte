@@ -9,11 +9,15 @@ const target = fileURLToPath(new URL('../public/legacy/', import.meta.url));
 for (const path of [
   'css/themes',
   'css/grr-header.css',
+  'css/adminlte/adminlte.min.css',
   'images/drapeaux',
   'jslib/bootstrap/css/bootstrap.min.css',
   'jslib/fontawesome-free/css/all.min.css',
   'jslib/fontawesome-free/webfonts',
   'jslib/select2/css/select2.min.css',
+  'jslib/toastr/toastr.min.css',
+  'jslib/summernote/summernote-lite.min.css',
+  'jslib/summernote/font',
   'favicon.ico',
 ]) {
   cpSync(root + path, target + path, { recursive: true, filter: (source) => !source.endsWith('.php') });

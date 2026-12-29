@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import type { Session } from '../../features/authentication/session';
 import { useI18n } from '../../shared/i18n/i18n';
+import { isAdministration } from '../ThemeStyles';
 import { Dropdown, Icon } from '../../shared/ui/Dropdown';
 
 /** Ce qui attend une décision : un lien direct s'il n'y en a qu'une sorte, sinon un menu avec le total. */
@@ -14,7 +15,7 @@ export function TodoLinks({ session: { pendingModerations, pendingRequests, pend
   ].filter(({ count }) => count > 0);
   const links = (className: string) =>
     todos.map(({ count, url, icon, label }) => (
-      <Link key={icon} className={className} to={url}>
+      <Link key={icon} className={className} to={url} reloadDocument={isAdministration(url)}>
         <Icon name={icon} />
         {count}
         {label}

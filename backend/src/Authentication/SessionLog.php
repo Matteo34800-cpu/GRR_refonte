@@ -81,6 +81,14 @@ final readonly class SessionLog
         return is_numeric($count) ? (int) $count : 0;
     }
 
+    /** @return list<array{login: string, start: string, isOpen: bool}> dernières connexions, toutes personnes confondues */
+    public function latest(int $count): array
+    {
+        $rows = $this->connection->fetchAllAssociative("SELECT LOGIN, START, END > NOW() AS IS_OPEN FROM {$this->table} ORDER BY START DESC LIMIT $count");
+
+        return array_map(static fn (array $row): array => ['login' => $row['LOGIN'], 'start' => $row['START'], 'isOpen' => (bool) $row['IS_OPEN']], $rows);
+    }
+
     /**
      * Sessions d'une personne, la plus récente d'abord. Leur état : « open », « closed » par une déconnexion, ou « expired ».
      *

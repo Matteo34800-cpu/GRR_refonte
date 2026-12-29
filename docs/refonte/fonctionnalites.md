@@ -44,6 +44,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Mon compte, mes réservations, mes connexions
 
 ## Administration
+- [x] Cadre, menu, recherche et tableau de bord
 - [ ] Configuration générale, page de connexion, réservations, comptes, couleurs
 - [ ] Sites, domaines, ressources, types, champs additionnels
 - [ ] Utilisateurs, groupes, droits, demandes de compte
@@ -51,7 +52,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Mails et modèles de mails
 - [ ] Modules et points d'accroche
 - [ ] Journaux, sauvegarde, import, nettoyage
-- [ ] Mode démonstration
+- [x] Mode démonstration
 
 ## Technique
 - [ ] API v1 par jetons

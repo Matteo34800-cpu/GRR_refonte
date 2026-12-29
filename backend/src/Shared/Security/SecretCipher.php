@@ -21,9 +21,15 @@ final readonly class SecretCipher
     {
     }
 
+    /** Sans clé assez longue, les secrets sont enregistrés en clair. */
+    public function isReady(): bool
+    {
+        return \strlen($this->key) >= self::MIN_KEY_LENGTH;
+    }
+
     public function encrypt(string $secret): string
     {
-        if ('' === $secret || \strlen($this->key) < self::MIN_KEY_LENGTH) {
+        if ('' === $secret || !$this->isReady()) {
             return $secret;
         }
         $iv = random_bytes(self::IV_LENGTH);
