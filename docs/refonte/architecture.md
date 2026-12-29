@@ -143,3 +143,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Suppression d'un compte | laisse ses droits, ses groupes et ses appareils de confiance | les retire (ses réservations restent) |
 | Compte rendu actif ou inactif en masse | les droits venus des groupes ne changent pas | ils sont recalculés |
 | Suppression groupée de comptes | immédiate | demande confirmation |
+| Enregistrement des réglages | Chaque réglage est écrit au fil de l'eau, une erreur laisse la page à moitié enregistrée | Tout est vérifié d'abord, puis tout est enregistré, ou rien |
+| Début et fin des réservations | Un seul champ, les réservations hors période sont supprimées après une page de confirmation | Deux champs date, et une fenêtre indique combien de réservations seraient perdues avant d'enregistrer |
+| Redirection HTTPS et affichage dans un cadre | Traités dans chaque page PHP | Appliqués par Symfony à toutes ses réponses |
+| Réglages sans effet (imprimante, calcul des plages libres, adresse forcée, fenêtres d'alerte) | Présents, sans effet pour certains | Conservés à l'écran et en base, sans effet dans la nouvelle version |
