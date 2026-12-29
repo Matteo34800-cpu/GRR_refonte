@@ -21,14 +21,14 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Glisser-déposer et étirement
 
 ## Réservations
-- [x] Fiche d'une réservation (l'emprunt, les participants et les fichiers arrivent avec leur branche)
+- [x] Fiche d'une réservation (l'emprunt et les fichiers arrivent avec leur branche)
 - [x] Suppression, seule ou avec sa série
 - [x] Création, modification, copie
 - [x] Périodicité
 - [x] Champs additionnels
 - [x] Modération (les mails arrivent avec les notifications)
 - [ ] Échange de réservations
-- [ ] Participants
+- [x] Participants
 - [ ] Pièces jointes
 - [ ] Emprunt, clés, courrier
 - [x] Historique

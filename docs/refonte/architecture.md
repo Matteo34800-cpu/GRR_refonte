@@ -69,3 +69,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Modération, réservation déjà traitée | une seconde décision remplaçait la première, même depuis une page restée ouverte | la première décision est gardée |
 | Modération, refus de toute la série | les réservations déjà acceptées perdaient leur série | elles la gardent |
 | Modération, modification par un gestionnaire | il remplaçait la personne qui avait accepté et effaçait son motif | la décision est gardée |
+| Participants, inscription d'autres personnes | acceptée de tous par une requête directe | réservée à ceux qui peuvent réserver pour un autre |
+| Participants, « je m'inscris » | bouton proposé même quand l'inscription était ensuite refusée ; retour au planning | proposé seulement si elle est possible ; on reste sur la fiche |
