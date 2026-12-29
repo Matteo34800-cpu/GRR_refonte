@@ -1,12 +1,11 @@
 // Copie dans public/ les feuilles de style et images de l'ancienne version, encore source unique de l'apparence.
-// public/legacy est généré : ne rien y modifier.
-import { cpSync, rmSync } from 'node:fs';
+// public/legacy est généré : ne rien y modifier. On ne le vide pas : un serveur de développement ouvert perdrait ses fichiers.
+import { cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const target = fileURLToPath(new URL('../public/legacy/', import.meta.url));
 
-rmSync(target, { recursive: true, force: true });
 for (const path of [
   'css/themes',
   'css/grr-header.css',
