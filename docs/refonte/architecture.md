@@ -170,3 +170,9 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Modules | Fichiers PHP procéduraux, avec un accès libre à tout GRR | Une classe par module, [voir comment en écrire un](modules.md). Les anciens modules sont à réécrire |
 | Modules, import d'un ZIP | L'administrateur envoie du code PHP depuis le navigateur, aussitôt exécuté | Retiré : un compte volé donnait la main sur le serveur. Le dossier se copie sur le serveur |
 | Modules, réglages | Page PHP écrite par le module | Champs décrits par le module, affichés par GRR |
+| LemonLDAP et HTTP | L'identifiant pouvait venir de l'adresse (`?login=`), d'un cookie ou d'un en-tête que chacun peut écrire | Seule la variable posée par le serveur web compte (`REMOTE_USER`, ou celle de `SSO_LOGIN_VARIABLE`) |
+| Accès à l'annuaire LDAP | Écrit, mot de passe compris, dans `config_ldap.inc.php` | Enregistré en base avec les autres réglages, mot de passe chiffré |
+| Attributs CAS | Fonctions PHP à écrire dans `config_CAS.inc.php` | Noms des attributs saisis dans l'administration |
+| Certificat du serveur CAS | Jamais vérifié | Vérifié, sauf si `CAS_CERTIFICATE_CHECKED=0` |
+| IMAP et POP3 | Demandent l'extension PHP `imap`, retirée de PHP 8.4 | Fonctionnent sans extension |
+| Correspondance des statuts | Un gestionnaire d'utilisateurs peut donner un statut supérieur au sien | Seuls les statuts que la personne a le droit de donner sont proposés |
