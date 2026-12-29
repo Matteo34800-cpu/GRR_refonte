@@ -5,6 +5,10 @@ import { BookingTypeFormPage } from './booking-types/BookingTypeFormPage';
 import { BookingTypesPage } from './booking-types/BookingTypesPage';
 import { CustomFieldsPage } from './custom-fields/CustomFieldsPage';
 import { DashboardPage } from './dashboard/DashboardPage';
+import { GrantPage } from './grants/GrantPage';
+import { RoomManagersPage } from './grants/RoomManagersPage';
+import { GroupFormPage } from './groups/GroupFormPage';
+import { GroupsPage } from './groups/GroupsPage';
 import { AreaFormPage } from './resources/AreaFormPage';
 import { DeletionPage } from './resources/DeletionPage';
 import { ResourcesPage } from './resources/ResourcesPage';
@@ -36,4 +40,18 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_type: { title: 'admin_type', element: <BookingTypesPage /> },
   admin_type_modify: { title: 'admin_type', element: <BookingTypeFormPage />, menuPage: 'admin_type' },
   admin_overload: { title: 'admin_overload', element: <CustomFieldsPage /> },
+  admin_groupe: { title: 'admin_groupe', element: <GroupsPage /> },
+  admin_groupe_edit: { title: 'admin_groupe', element: <GroupFormPage />, menuPage: 'admin_groupe' },
+  admin_admin_site: {
+    title: 'admin_admin_site',
+    element: <GrantPage grant="site-administration" page="admin_admin_site" param="p_id_site" label="sites" explanation="admin_admin_site_explain" />,
+  },
+  admin_access_site: { title: 'admin_access_site', element: <GrantPage grant="site-access" page="admin_access_site" param="p_id_site" label="sites" /> },
+  admin_right_admin: {
+    title: 'admin_right_admin',
+    element: <GrantPage grant="area-administration" page="admin_right_admin" param="p_id_area" label="areas" explanation="admin_right_admin_explain" />,
+  },
+  admin_access_area: { title: 'admin_access_area', element: <GrantPage grant="area-access" page="admin_access_area" param="p_id_area" label="areas" /> },
+  admin_right: { title: 'admin_right', element: <RoomManagersPage /> },
+  admin_book_room: { title: 'admin_book_room', element: <GrantPage grant="room-booking" page="admin_book_room" param="p_id_room" label="rooms" /> },
 };

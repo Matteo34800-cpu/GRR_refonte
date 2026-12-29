@@ -75,7 +75,7 @@ function AreaCard({ area, isOpen, onToggle }: { area: AreaRow; isOpen: boolean; 
       <div className="card-header bg-gray p-2">
         <div className="d-flex justify-content-between align-items-center">
           {area.isRestricted ? (
-            <Link className="btn btn-primary btn-sm" to={`${adminUrl('admin_access_area')}&id_area=${area.id}`} title={t('admin_access_area')}>
+            <Link className="btn btn-primary btn-sm" to={`${adminUrl('admin_access_area')}&p_id_area=${area.id}`} title={t('admin_access_area')}>
               <span className="fa fa-lock" />
             </Link>
           ) : (
@@ -110,7 +110,7 @@ function AreaCard({ area, isOpen, onToggle }: { area: AreaRow; isOpen: boolean; 
                   <tr key={room.id}>
                     <td width="80">
                       {room.hasBookingList && (
-                        <Link className="btn btn-primary btn-sm" to={`${adminUrl('admin_book_room')}&id_room=${room.id}`} title={t('admin_access_area')}>
+                        <Link className="btn btn-primary btn-sm" to={`${adminUrl('admin_book_room')}&p_id_room=${room.id}`} title={t('admin_access_area')}>
                           <span className="fa fa-lock" />
                         </Link>
                       )}

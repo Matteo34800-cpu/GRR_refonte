@@ -7,8 +7,6 @@ type Level = 'success' | 'info' | 'warning' | 'error';
 
 interface Toasts {
   show: (level: Level, message: string) => void;
-  /** « Les modifications ont été enregistrées » */
-  saved: () => void;
   failed: (error: Error) => void;
 }
 
@@ -28,7 +26,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Toasts>(
     () => ({
       show,
-      saved: () => show('success', t('message_records')),
       failed: (error) => show('error', t(error.message, error instanceof ApiError ? error.params : {})),
     }),
     [show, t],

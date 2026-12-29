@@ -1,0 +1,27 @@
+.dual-list label {
+  display: block;
+}
+
+.dual-list-info {
+  display: inline-block;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.dual-list input {
+  height: 31px;
+  margin-bottom: 5px;
+}
+
+.dual-list .btn-all {
+  width: 100%;
+  margin-bottom: -1px;
+  border-color: #6c757d;
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+
+.dual-list select {
+  width: 100%;
+  border: 1px solid #6c757d;
+  border-radius: 0 0 0.25rem 0.25rem;
+}
