@@ -1,3 +1,5 @@
+# Le .gitignore racine exclut *.test
+!/.env.test
 
 ###> symfony/framework-bundle ###
 /.env.local
