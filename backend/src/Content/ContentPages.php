@@ -17,7 +17,11 @@ final readonly class ContentPages
     /** Page montrée à chacun après sa connexion, jusqu'à ce qu'il demande de ne plus la voir. */
     public const ANNOUNCEMENT = 'popup';
 
-    private const FOR_EVERYONE = 'nc';
+    /** Conditions d'utilisation. */
+    public const TERMS = 'cgu';
+
+    private const TITLE_LENGTH = 255;
+    public const FOR_EVERYONE = 'nc';
 
     public function __construct(private Connection $connection, private Tables $tables, private HtmlSanitizerInterface $htmlSanitizer)
     {
@@ -31,10 +35,28 @@ final readonly class ContentPages
         return $page ? ['title' => StoredText::decode($page['titre']), 'html' => $this->htmlSanitizer->sanitize($page['valeur'])] : null;
     }
 
-    /** Change le contenu d'une page fournie avec GRR. */
-    public function write(string $name, string $html): void
+    /**
+     * Texte tel qu'il a été écrit, pour le modifier.
+     *
+     * @return array{title: string, html: string}
+     */
+    public function source(string $name): array
     {
-        $this->connection->update($this->tables->name('page'), ['valeur' => $html], ['nom' => $name]);
+        $page = $this->connection->fetchAssociative(\sprintf('SELECT titre, valeur FROM %s WHERE nom = ?', $this->tables->name('page')), [$name]);
+
+        return ['title' => StoredText::decode($page['titre'] ?? ''), 'html' => $page['valeur'] ?? ''];
+    }
+
+    /** Change le contenu d'une page, et la crée si elle manque. Son titre ne change que s'il est donné. */
+    public function write(string $name, string $html, ?string $title = null): void
+    {
+        $table = $this->tables->name('page');
+        $values = ['valeur' => $html] + (null === $title ? [] : ['titre' => StoredText::encode($title, self::TITLE_LENGTH)]);
+        if ($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE nom = ?', $table), [$name])) {
+            $this->connection->update($table, $values, ['nom' => $name]);
+        } else {
+            $this->connection->insert($table, $values + ['nom' => $name, 'titre' => '', 'systeme' => 0, 'statutmini' => '', 'lien' => '', 'nouveauonglet' => 0, 'ordre' => 0, 'emplacement' => 0]);
+        }
     }
 
     /** @return list<array{label: string, url: string, opensNewTab: bool}> */
@@ -46,7 +68,7 @@ final readonly class ContentPages
         );
 
         return array_values(array_map(
-            static fn (array $row): array => ['label' => $row['titre'], 'url' => $row['lien'], 'opensNewTab' => (bool) $row['nouveauonglet']],
+            static fn (array $row): array => ['label' => StoredText::decode($row['titre']), 'url' => StoredText::decode($row['lien']), 'opensNewTab' => (bool) $row['nouveauonglet']],
             array_filter($rows, static fn (array $row): bool => self::isShownTo($row['statutmini'], $level)),
         ));
     }

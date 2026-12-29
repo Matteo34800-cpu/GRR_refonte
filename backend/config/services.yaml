@@ -29,6 +29,10 @@ services:
         arguments:
             $directory: '%env(resolve:PUBLIC_IMAGES_DIR)%'
 
+    App\Settings\CustomStyles:
+        arguments:
+            $directory: '%env(resolve:CUSTOM_CSS_DIR)%'
+
     App\Administration\GrrWebsite:
         arguments:
             $isEnabled: '%env(bool:GRR_WEBSITE_ENABLED)%'
