@@ -170,7 +170,7 @@ function ActionStep({ form, areas }: { form: Form<Operation>; areas: BulkArea[] 
         <i className="fas fa-exclamation-triangle text-warning" /> {t('admin_reservation_bloc_avertissement')}
       </div>
       <ChoiceRow label={t('admin_reservation_bloc_action')}>
-        <RadioChoices id="p_type_resa" {...form.bind('isDeletion')} choices={[false, true].map((isDeletion) => [isDeletion, t(`admin_reservation_bloc_action_${actionName(isDeletion)}`)] as const)} />
+        <RadioChoices isStrong id="p_type_resa" {...form.bind('isDeletion')} choices={[false, true].map((isDeletion) => [isDeletion, t(`admin_reservation_bloc_action_${actionName(isDeletion)}`)] as const)} />
       </ChoiceRow>
       <ChoiceRow label={t('admin_reservation_bloc_domaines')}>
         <CheckboxList id="p_domaine" groups={[{ options: areas }]} {...form.bind('areas')} />

@@ -33,6 +33,19 @@ services:
         arguments:
             $directory: '%env(resolve:CUSTOM_CSS_DIR)%'
 
+    App\Mail\Mailer:
+        arguments:
+            $imposedSender: '%env(MAIL_SENDER)%'
+
+    App\Mail\MailLog:
+        arguments:
+            $maxDays: '%env(int:MAIL_LOG_MAX_DAYS)%'
+
+    App\Mail\MailServerSettings:
+        arguments:
+            $imposedSender: '%env(MAIL_SENDER)%'
+            $isServerFunctionDisabled: '%env(bool:MAIL_FUNCTION_DISABLED)%'
+
     App\Administration\GrrWebsite:
         arguments:
             $isEnabled: '%env(bool:GRR_WEBSITE_ENABLED)%'

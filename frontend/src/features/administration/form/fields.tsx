@@ -77,9 +77,9 @@ export function SelectField<Value extends string | number | boolean | null>({ id
   );
 }
 
-export function Select<Value extends string | number | boolean | null>({ value, onChange, choices, id, className = 'form-control', 'aria-label': ariaLabel }: Binding<Value> & { id?: string; 'aria-label'?: string; className?: string; choices: Choices<Value> }) {
+export function Select<Value extends string | number | boolean | null>({ value, onChange, choices, id, isDisabled = false, className = 'form-control', 'aria-label': ariaLabel }: Binding<Value> & { id?: string; isDisabled?: boolean; 'aria-label'?: string; className?: string; choices: Choices<Value> }) {
   return (
-    <select id={id} aria-label={ariaLabel} className={className} value={choices.findIndex(([choice]) => choice === value)} onChange={(event) => onChange((choices[Number(event.target.value)] as readonly [Value, string])[0])}>
+    <select id={id} disabled={isDisabled} aria-label={ariaLabel} className={className} value={choices.findIndex(([choice]) => choice === value)} onChange={(event) => onChange((choices[Number(event.target.value)] as readonly [Value, string])[0])}>
       {choices.map(([, name], index) => (
         <option key={index} value={index}>
           {name}
@@ -113,11 +113,11 @@ export function Switch({ id, label, help, className = '', isStrong = false, isDi
 }
 
 /** Case à cocher simple, avec son intitulé à droite. */
-export function Checkbox({ id, label, isDisabled = false, value, onChange }: SwitchProps) {
+export function Checkbox({ id, label, isStrong = false, isDisabled = false, value, onChange }: SwitchProps) {
   return (
     <div className="custom-control custom-checkbox">
       <input type="checkbox" className="custom-control-input" id={id} checked={value} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
-      <label className="custom-control-label font-weight-normal" htmlFor={id}>
+      <label className={`custom-control-label ${isStrong ? '' : 'font-weight-normal'}`} htmlFor={id}>
         {label}
       </label>
     </div>
@@ -125,11 +125,11 @@ export function Checkbox({ id, label, isDisabled = false, value, onChange }: Swi
 }
 
 /** Boutons radio, un par ligne. */
-export function RadioChoices<Value extends string | number | boolean>({ id, value, onChange, choices }: Binding<Value> & { id: string; choices: Choices<Value> }) {
+export function RadioChoices<Value extends string | number | boolean>({ id, value, onChange, choices, isStrong = false }: Binding<Value> & { id: string; choices: Choices<Value>; isStrong?: boolean }) {
   return choices.map(([choice, name], index) => (
     <div key={index} className="custom-control custom-radio">
       <input type="radio" className="custom-control-input" id={index === 0 ? id : `${id}_${index}`} name={id} checked={choice === value} onChange={() => onChange(choice)} />
-      <label className="custom-control-label font-weight-normal" htmlFor={index === 0 ? id : `${id}_${index}`}>
+      <label className={`custom-control-label ${isStrong ? '' : 'font-weight-normal'}`} htmlFor={index === 0 ? id : `${id}_${index}`}>
         {name}
       </label>
     </div>

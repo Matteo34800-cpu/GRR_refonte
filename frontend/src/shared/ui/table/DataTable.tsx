@@ -10,6 +10,7 @@ interface Props<Row> {
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string | number;
+  rowClass?: (row: Row) => string;
   /** Lignes toujours en bas, comme un total : ni triées ni filtrées. */
   lastRows?: Row[];
   initialPageSize?: number;
@@ -18,7 +19,7 @@ interface Props<Row> {
 }
 
 /** Tableau que l'on peut chercher, trier, paginer et exporter. Seules les colonnes visibles sont exportées. */
-export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPageSize = 10, hasFooter = false }: Props<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, rowClass, lastRows = [], initialPageSize = 10, hasFooter = false }: Props<Row>) {
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState<Sorting | null>(null);
   const [pageSize, setPageSize] = useState(initialPageSize);
@@ -97,7 +98,7 @@ export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPa
           </thead>
           <tbody>
             {[...shown, ...lastRows].map((row) => (
-              <tr key={rowKey(row)}>
+              <tr key={rowKey(row)} className={rowClass?.(row)}>
                 {visible.map(({ column, index }) => (
                   <td key={index} title={column.tooltip?.(row)} style={column.style?.(row)}>
                     {column.render ? column.render(row) : column.text(row)}

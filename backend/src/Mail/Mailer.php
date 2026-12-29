@@ -24,6 +24,7 @@ final readonly class Mailer
         private MailLog $log,
         private Settings $settings,
         private TranslatorInterface $translator,
+        private string $imposedSender,
     ) {
     }
 
@@ -35,17 +36,26 @@ final readonly class Mailer
      */
     public function send(MailMessage $message, array $recipients, ?string $sender = null, ?LoggedBooking $booking = null): bool
     {
-        if (!$this->settings->mailEnabled()) {
-            return false;
-        }
-        $isSent = true;
+        return $this->settings->mailEnabled() && [] === $this->attempt($message, $recipients, $sender, $booking);
+    }
+
+    /**
+     * Envoie sans vérifier que l'envoi est activé.
+     *
+     * @param list<string> $recipients
+     *
+     * @return list<string> erreurs du serveur de mail
+     */
+    public function attempt(MailMessage $message, array $recipients, ?string $sender = null, ?LoggedBooking $booking = null): array
+    {
+        $errors = [];
         foreach ($this->deliveries($message, $recipients) as ['to' => $to, 'html' => $html]) {
             $error = $this->deliver($message->subject, $html, $to, $sender);
             $this->log->add($message, $this->from($sender), $to, $html, $booking, $error);
-            $isSent = $isSent && '' === $error;
+            $errors[] = $error;
         }
 
-        return $isSent;
+        return array_values(array_unique(array_filter($errors)));
     }
 
     /**
@@ -103,9 +113,11 @@ final readonly class Mailer
 
     private function from(?string $sender): string
     {
-        $isSmtp = 'smtp' === $this->settings->string('grr_mail_method');
+        $configured = 'smtp' === $this->settings->string('grr_mail_method')
+            ? $this->settings->string('grr_mail_from')
+            : ($this->imposedSender ?: $this->settings->string('mail_serveur_from'));
 
-        return $this->settings->string($isSmtp ? 'grr_mail_from' : 'mail_serveur_from') ?: $sender ?: $this->settings->string('webmaster_email');
+        return $configured ?: $sender ?: $this->settings->string('webmaster_email');
     }
 
     private function unsubscribeLink(string $email, string $locale): string

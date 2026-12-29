@@ -22,7 +22,7 @@ export function CheckboxList({ id, groups, value, onChange }: Props) {
     <>
       {all.length > 1 && (
         <div className="mb-2 font-italic">
-          <Checkbox id={`${id}_all`} label={t('admin_reservation_bloc_tout_cocher')} value={all.every((option) => value.includes(option))} onChange={(isChecked) => onChange(isChecked ? all : [])} />
+          <Checkbox isStrong id={`${id}_all`} label={t('admin_reservation_bloc_tout_cocher')} value={all.every((option) => value.includes(option))} onChange={(isChecked) => onChange(isChecked ? all : [])} />
         </div>
       )}
       {groups.map(({ title, options }, index) => (
@@ -30,6 +30,7 @@ export function CheckboxList({ id, groups, value, onChange }: Props) {
           {title && <p className="font-weight-bold mb-1 mt-2">{title}</p>}
           {options.map((option) => (
             <Checkbox
+              isStrong
               key={option.id}
               id={`${id}_${option.id}`}
               label={option.name}

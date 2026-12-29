@@ -42,7 +42,7 @@ abstract readonly class SettingsForm
     }
 
     /**
-     * Tout est enregistré, ou rien si une valeur est refusée. Un réglage absent de la demande ne change pas.
+     * Tout est enregistré, ou rien si une valeur est refusée. Un réglage absent de la demande, ou nul, ne change pas.
      *
      * @return list<array{level: string, text: string, params: array<string, string>}> remarques à montrer après l'enregistrement
      *
@@ -52,7 +52,7 @@ abstract readonly class SettingsForm
     {
         $changes = [];
         foreach ($this->fields() as $name => $field) {
-            if ($payload->has($name)) {
+            if (null !== $payload->raw($name)) {
                 $changes[$name] = $field->write($payload->raw($name));
             }
         }

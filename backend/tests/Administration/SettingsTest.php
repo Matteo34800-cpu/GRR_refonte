@@ -23,7 +23,7 @@ final class SettingsTest extends DatabaseTestCase
     /** @return iterable<string, array{string}> */
     public static function pages(): iterable
     {
-        foreach (['admin_page_generale', 'admin_page_compte', 'admin_page_connexion', 'admin_page_stat', 'admin_page_reservation'] as $page) {
+        foreach (['admin_page_generale', 'admin_page_compte', 'admin_page_connexion', 'admin_page_stat', 'admin_page_reservation', 'admin_mail_serveur'] as $page) {
             yield $page => [$page];
         }
     }
