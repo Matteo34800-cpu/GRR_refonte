@@ -6,6 +6,8 @@ import { TermsPage } from './appearance/TermsPage';
 import { AreaTypesPage } from './booking-types/AreaTypesPage';
 import { BookingTypeFormPage } from './booking-types/BookingTypeFormPage';
 import { BookingTypesPage } from './booking-types/BookingTypesPage';
+import { BulkBookingPage } from './bulk/BulkBookingPage';
+import { BulkDeletionPage } from './bulk/BulkDeletionPage';
 import { CycleGenerationPage } from './calendars/CycleGenerationPage';
 import { CycleNamesPage } from './calendars/CycleNamesPage';
 import { CycleSettingsPage } from './calendars/CycleSettingsPage';
@@ -82,6 +84,8 @@ export const ADMIN_PAGES: Record<string, AdminPageDefinition> = {
   admin_access_area: { title: 'admin_access_area', element: <GrantPage grant="area-access" page="admin_access_area" param="p_id_area" label="areas" /> },
   admin_page_reservation: { title: 'admin_menu_resa', subtitle: 'admin_menu_page_reservation', element: <BookingSettingsPage />, fields: searchableFields(BOOKING_LABELS) },
   admin_page_stat: { title: 'admin_menu_page_stat', element: <SearchSettingsPage />, fields: searchableFields(SEARCH_LABELS) },
+  admin_reservation_bloc: { title: 'admin_reservation_bloc', element: <BulkBookingPage /> },
+  admin_delete_entry: { title: 'admin_delete_entry', element: <BulkDeletionPage /> },
   admin_page_connexion: { title: 'admin_menu_connexion_externe', subtitle: 'admin_titre_page_connexion', element: <LoginSettingsPage />, fields: searchableFields(LOGIN_LABELS) },
   admin_couleurs: { title: 'admin_couleurs', element: <ColorsPage /> },
   admin_page: { title: 'admin_page', element: <CustomLinksPage /> },
