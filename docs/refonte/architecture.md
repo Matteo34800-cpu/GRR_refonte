@@ -147,3 +147,5 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Début et fin des réservations | Un seul champ, les réservations hors période sont supprimées après une page de confirmation | Deux champs date, et une fenêtre indique combien de réservations seraient perdues avant d'enregistrer |
 | Redirection HTTPS et affichage dans un cadre | Traités dans chaque page PHP | Appliqués par Symfony à toutes ses réponses |
 | Réglages sans effet (imprimante, calcul des plages libres, adresse forcée, fenêtres d'alerte) | Présents, sans effet pour certains | Conservés à l'écran et en base, sans effet dans la nouvelle version |
+| Couleurs du thème personnalisé | Écrites en base et recopiées dans un fichier CSS | Lues en base et servies par une adresse qui change à chaque modification |
+| CSS personnalisé | Refuse aussi des sélecteurs valides, comme `[position=...]` | Refuse seulement ce qui peut exécuter du code ou charger une autre feuille |
