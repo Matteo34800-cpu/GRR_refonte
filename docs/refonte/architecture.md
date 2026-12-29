@@ -186,6 +186,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Installation : mot de passe de la base | Recopié dans chaque page de l'assistant | Gardé par le navigateur le temps de l'assistant, jamais renvoyé par le serveur |
 | GRR pas encore installé | Page qui propose l'installation ou la mise à jour | L'assistant s'ouvre directement |
 | Configuration | `connect.inc.php` seulement | Variables d'environnement, sinon le même `connect.inc.php` |
+| Serveur web | Dossier entier du dépôt, protégé par `.htaccess` ; peut être dans un sous-dossier du site | Seulement `backend/public`, à la racine d'un domaine ou d'un sous-domaine (`docs/refonte/mise-en-ligne.md`) |
 | Mise à jour de la base : version de départ | Toutes, depuis GRR 1.3 | GRR 3.2 au plus tôt ; une base plus ancienne passe d'abord par GRR 4.6 |
 | Mise à jour de la base : structure obtenue | Celle laissée par la suite des mises à jour, un peu différente d'une installation neuve | La même que celle d'une installation neuve, sans rien supprimer |
 | Mise à jour de la base : options ajoutées depuis | Parfois coupées, selon la version de départ (glisser-déposer, périodicité…) | Actives, comme leur valeur par défaut le prévoit |

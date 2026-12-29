@@ -10,6 +10,8 @@ export default defineConfig({
     port: 5173,
     proxy: Object.fromEntries(BACKEND_PATHS.map((path) => [path, process.env.API_URL ?? 'http://127.0.0.1:8000'])),
   },
+  // Symfony sert le résultat : un seul site à mettre en ligne
+  build: { outDir: '../backend/public', emptyOutDir: false },
   test: {
     environment: 'jsdom',
     globals: true,

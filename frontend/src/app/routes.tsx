@@ -35,6 +35,7 @@ import { MainLayout } from './layout/MainLayout';
 
 /** Les adresses sont celles de l'ancienne version : les liens et favoris existants restent valables. */
 export const routes: RouteObject[] = [
+  ...['index.php', 'app.php'].map((path) => ({ path, element: <Navigate to="/" replace /> })),
   {
     errorElement: <RouteError />,
     children: [

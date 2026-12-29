@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Task\Api;
 
 use App\Maintenance\Backup;
-use App\Shared\Api\ApiProblem;
 use App\Task\DailyTasks;
 use App\Task\ScheduledPassword;
 use App\Task\ScheduledTaskSettings;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
 /** Adresses de l'ancienne version, déjà enregistrées dans les planificateurs de tâches. Un mot de passe y remplace la connexion. */
@@ -24,24 +22,31 @@ final readonly class ScheduledTaskController
     #[Route('/verif_auto_grr.php', methods: ['GET'])]
     public function runTasks(Request $request, DailyTasks $tasks): Response
     {
-        $this->check(ScheduledTaskSettings::TASKS_PASSWORD, $request->query->getString('mdp'));
+        if (!$this->password->accepts(ScheduledTaskSettings::TASKS_PASSWORD, $request->query->getString('mdp'))) {
+            return self::refused();
+        }
         $tasks->run();
 
-        return new Response('Le script a été exécuté.', headers: ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return self::text('Le script a été exécuté.');
     }
 
     #[Route('/admin/admin_save_mysql.php', methods: ['GET'])]
-    public function backUp(Request $request, Backup $backup): StreamedResponse
+    public function backUp(Request $request, Backup $backup): Response
     {
-        $this->check(ScheduledTaskSettings::BACKUP_PASSWORD, $request->query->getString('p_mdp'));
+        if (!$this->password->accepts(ScheduledTaskSettings::BACKUP_PASSWORD, $request->query->getString('p_mdp'))) {
+            return self::refused();
+        }
 
         return $backup->download();
     }
 
-    private function check(string $setting, #[\SensitiveParameter] string $password): void
+    private static function refused(): Response
     {
-        if (!$this->password->accepts($setting, $password)) {
-            throw new ApiProblem(403, 'Le mot de passe fourni est invalide.');
-        }
+        return self::text('Le mot de passe fourni est invalide.', Response::HTTP_FORBIDDEN);
+    }
+
+    private static function text(string $message, int $status = Response::HTTP_OK): Response
+    {
+        return new Response($message, $status, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

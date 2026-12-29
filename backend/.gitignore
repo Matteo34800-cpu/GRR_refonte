@@ -20,3 +20,8 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# Frontend compilé par « npm run build »
+/public/*
+!/public/index.php
+!/public/.htaccess
