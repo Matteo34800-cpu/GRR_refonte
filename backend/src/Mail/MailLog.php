@@ -20,12 +20,13 @@ final readonly class MailLog
     /** @param list<string> $to */
     public function add(MailMessage $message, string $from, array $to, string $html, ?LoggedBooking $booking, string $error): void
     {
+        $mask = static fn (string $text): string => '' === $message->secret ? $text : str_replace($message->secret, '******', $text);
         $this->connection->insert($this->tables->name('log_mail'), [
             'date' => $this->clock->now()->getTimestamp(),
             'de' => mb_substr($from, 0, self::TEXT_LENGTH),
             'a' => mb_substr(implode(';', $to), 0, self::TEXT_LENGTH),
-            'sujet' => mb_substr($message->subject, 0, self::TEXT_LENGTH),
-            'message' => $html,
+            'sujet' => mb_substr($mask($message->subject), 0, self::TEXT_LENGTH),
+            'message' => $mask($html),
             'template' => "mails_{$message->template}_$message->locale",
             'idresa' => $booking?->id,
             'type' => $booking?->recipient,

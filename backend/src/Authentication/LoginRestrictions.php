@@ -6,7 +6,6 @@ namespace App\Authentication;
 
 use App\Settings\Settings;
 use App\User\User;
-use App\User\UserStatus;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
@@ -17,9 +16,6 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusExce
  */
 final readonly class LoginRestrictions
 {
-    private const TWO_FACTOR_FOR_ADMINISTRATORS = 2;
-    private const TWO_FACTOR_FOR_ALL = 3;
-
     public function __construct(private Settings $settings, private ClockInterface $clock)
     {
     }
@@ -39,10 +35,6 @@ final readonly class LoginRestrictions
             if (!$this->isOpenNow()) {
                 throw new CustomUserMessageAccountStatusException('echec_authentification_horaire', ['%from%' => $this->settings->string('horaireconnexionde'), '%to%' => $this->settings->string('horaireconnexiona')]);
             }
-        }
-        if ($this->requiresTwoFactor($user)) {
-            // La saisie du code n'est pas encore portée : refuser plutôt que contourner la protection
-            throw new CustomUserMessageAccountStatusException('double_auth_impossible');
         }
     }
 
@@ -71,16 +63,5 @@ final readonly class LoginRestrictions
 
         return $now >= (new \DateTimeImmutable($from, $timezone))->format('H:i')
             && $now <= (new \DateTimeImmutable($to, $timezone))->format('H:i');
-    }
-
-    private function requiresTwoFactor(User $user): bool
-    {
-        return match ($this->settings->int('double_auth')) {
-            0 => false,
-            self::TWO_FACTOR_FOR_ALL => true,
-            self::TWO_FACTOR_FOR_ADMINISTRATORS => '' !== $user->twoFactorMethod()
-                || \in_array($user->status(), [UserStatus::Administrator, UserStatus::UserManager], true),
-            default => '' !== $user->twoFactorMethod(),
-        };
     }
 }

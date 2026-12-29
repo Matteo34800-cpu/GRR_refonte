@@ -215,6 +215,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->twoFactorMethod;
     }
 
+    /** @param string $method vide : aucune */
+    public function chooseTwoFactorMethod(string $method): void
+    {
+        $this->twoFactorMethod = $method;
+    }
+
     public function preferences(): Preferences
     {
         return new Preferences($this->listType, $this->defaultSite, $this->defaultArea, $this->defaultRoom, $this->theme, $this->locale());
