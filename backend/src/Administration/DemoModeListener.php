@@ -16,7 +16,7 @@ final readonly class DemoModeListener
 {
     private const AFTER_FIREWALL = 5;
     private const PROTECTED = '#^/api/(admin|account)(/|$)#';
-    private const MESSAGE = "Vous êtes dans une version de démonstration de GRR. Certaines fonctions ont été volontairement bridées. C'est le cas pour l'opération que vous avez tenté d'effectuer.";
+    public const MESSAGE = "Vous êtes dans une version de démonstration de GRR. Certaines fonctions ont été volontairement bridées. C'est le cas pour l'opération que vous avez tenté d'effectuer.";
 
     public function __construct(private Settings $settings)
     {

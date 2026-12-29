@@ -50,6 +50,34 @@ services:
         arguments:
             $isEnabled: '%env(bool:GRR_WEBSITE_ENABLED)%'
 
+    App\Maintenance\ServerInformation:
+        arguments:
+            $isShown: '%env(bool:SERVER_INFORMATION_SHOWN)%'
+            $folders:
+                - '%env(resolve:DOCUMENTS_DIR)%'
+                - '%env(resolve:ROOM_PICTURES_DIR)%'
+                - '%env(resolve:PUBLIC_IMAGES_DIR)%'
+                - '%env(resolve:CUSTOM_CSS_DIR)%'
+                - '%kernel.cache_dir%'
+                - '%kernel.logs_dir%'
+            # Réglages du serveur montrés à l'administrateur : jamais les mots de passe ni les clés
+            $configuration:
+                TABLE_PREFIX: '%env(TABLE_PREFIX)%'
+                DOCUMENTS_DIR: '%env(DOCUMENTS_DIR)%'
+                ROOM_PICTURES_DIR: '%env(ROOM_PICTURES_DIR)%'
+                PUBLIC_IMAGES_DIR: '%env(PUBLIC_IMAGES_DIR)%'
+                CUSTOM_CSS_DIR: '%env(CUSTOM_CSS_DIR)%'
+                TWO_FACTOR_DISABLED: '%env(TWO_FACTOR_DISABLED)%'
+                GRR_WEBSITE_ENABLED: '%env(GRR_WEBSITE_ENABLED)%'
+                MAIL_SENDER: '%env(MAIL_SENDER)%'
+                MAIL_FUNCTION_DISABLED: '%env(MAIL_FUNCTION_DISABLED)%'
+                MAIL_LOG_MAX_DAYS: '%env(MAIL_LOG_MAX_DAYS)%'
+                RESTORATION_ENABLED: '%env(RESTORATION_ENABLED)%'
+
+    App\Maintenance\Restoration:
+        arguments:
+            $isEnabled: '%env(bool:RESTORATION_ENABLED)%'
+
     App\Authentication\TwoFactor\TwoFactor:
         arguments:
             $isDisabled: '%env(bool:TWO_FACTOR_DISABLED)%'
