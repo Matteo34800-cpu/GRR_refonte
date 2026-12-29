@@ -1,0 +1,11 @@
+.invalid-feedback {
+  display: block;
+  color: #dc3545;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.form-control.is-invalid,
+.is-invalid {
+  border-color: #dc3545;
+}

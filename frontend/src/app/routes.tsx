@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
 
+import { AccountRequestPage } from '../features/account/AccountRequestPage';
+import { PasswordResetPage } from '../features/account/PasswordResetPage';
 import { LoggedOutPage } from '../features/authentication/LoggedOutPage';
 import { LoginPage } from '../features/authentication/LoginPage';
 import { RequireAccess } from '../features/authentication/RequireAccess';
@@ -32,13 +34,14 @@ import { NotPortedPage } from './NotPortedPage';
 export const routes: RouteObject[] = [
   { path: 'login', element: <LoginPage /> },
   { path: 'deconnexion', element: <LoggedOutPage /> },
-  ...['reinitmdp', 'creationcompte'].map((path) => ({ path, element: <NotPortedPage /> })),
   { path: 'contact', element: <ContactPage /> },
   {
     element: <MainLayout />,
     children: [
       { path: 'contactresa', element: <BookingRequestPage /> },
       { path: 'page', element: <ContentPage /> },
+      { path: 'reinitmdp', element: <PasswordResetPage /> },
+      { path: 'creationcompte', element: <AccountRequestPage /> },
       { path: 'desinscription', element: <UnsubscribePage /> },
     ],
   },
