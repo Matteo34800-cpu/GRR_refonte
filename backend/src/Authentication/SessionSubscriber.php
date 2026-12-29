@@ -6,6 +6,7 @@ namespace App\Authentication;
 
 use App\User\User;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -40,7 +41,7 @@ final readonly class SessionSubscriber implements EventSubscriberInterface
     public function endExpiredSession(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || !$request->hasPreviousSession()) {
+        if (!$event->isMainRequest() || self::isStateless($request) || !$request->hasPreviousSession()) {
             return;
         }
         $user = $this->tokens->getToken()?->getUser();
@@ -53,9 +54,15 @@ final readonly class SessionSubscriber implements EventSubscriberInterface
     public function openLog(LoginSuccessEvent $event): void
     {
         $user = $event->getUser();
-        if ($user instanceof User) {
+        if ($user instanceof User && !self::isStateless($event->getRequest())) {
             $this->log->open($user, $event->getRequest());
         }
+    }
+
+    /** Les autres applications s'identifient à chaque requête : elles n'ont pas de session. */
+    private static function isStateless(Request $request): bool
+    {
+        return $request->attributes->getBoolean('_stateless');
     }
 
     public function closeLog(LogoutEvent $event): void

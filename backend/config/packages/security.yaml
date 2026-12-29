@@ -10,6 +10,15 @@ security:
         dev:
             pattern: ^/(_profiler|_wdt)/
             security: false
+        # Pour les autres applications : un jeton à chaque requête, jamais de session
+        public_api:
+            pattern: ^/api/v1/
+            stateless: true
+            provider: users
+            user_checker: App\Authentication\UserChecker
+            custom_authenticators:
+                - App\PublicApi\TokenAuthenticator
+                - App\PublicApi\PasswordAuthenticator
         main:
             pattern: ^/api/
             lazy: true
@@ -25,5 +34,8 @@ security:
                 path: api_logout
 
     access_control:
+        - { path: ^/api/v1/status$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/auth/token(/verify)?$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/v1/, roles: IS_AUTHENTICATED }
         - { path: ^/api/(config|translations|images|sso|module-content|me|login|logout|mail-unsubscription|booking-request-form|captcha|contact|pages|password-reset|account-request-form)(/|$), roles: PUBLIC_ACCESS }
         - { path: ^/api/, roles: APPLICATION_ACCESS }

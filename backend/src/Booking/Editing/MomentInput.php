@@ -18,6 +18,12 @@ final readonly class MomentInput
     {
     }
 
+    /** Une heure exacte, déjà lue. */
+    public static function at(\DateTimeImmutable $moment): self
+    {
+        return new self($moment->setTime(0, 0), $moment->format('H:i'), null);
+    }
+
     public static function fromPayload(Payload $payload, \DateTimeZone $timezone, string $errorKey): self
     {
         $date = $payload->date('date', $timezone) ?? throw new ApiProblem(422, $errorKey);

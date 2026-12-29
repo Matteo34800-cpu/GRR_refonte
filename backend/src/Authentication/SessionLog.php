@@ -50,6 +50,15 @@ final readonly class SessionLog
         }
     }
 
+    /** Une application vient d'obtenir un jeton : la connexion est notée, mais n'ouvre pas de session. */
+    public function recordApiLogin(User $user, Request $request): void
+    {
+        $this->connection->executeStatement(
+            "INSERT INTO {$this->table} (LOGIN, START, SESSION_ID, REMOTE_ADDR, USER_AGENT, REFERER, AUTOCLOSE, END) VALUES (?, NOW(), ?, ?, ?, 'API REST', '0', NOW())",
+            [$user->getUserIdentifier(), bin2hex(random_bytes(16)), (string) $request->getClientIp(), $this->header($request, 'User-Agent')],
+        );
+    }
+
     /** Repousse la fin de la session. Renvoie false si elle a déjà expiré. */
     public function extend(Request $request): bool
     {

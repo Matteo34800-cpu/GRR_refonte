@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Authentication;
 
+use App\PublicApi\TokenAuthenticator;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
@@ -49,7 +50,10 @@ final readonly class LoginThrottlingSubscriber implements EventSubscriberInterfa
 
     public function forgetFailures(LoginSuccessEvent $event): void
     {
-        $this->attempts->clear($this->ip(), $this->login($event->getPassport()));
+        // Un jeton de l'API passe ici à chaque requête, sans mot de passe
+        if (!$event->getAuthenticator() instanceof TokenAuthenticator) {
+            $this->attempts->clear($this->ip(), $this->login($event->getPassport()));
+        }
     }
 
     private function login(Passport $passport): string
