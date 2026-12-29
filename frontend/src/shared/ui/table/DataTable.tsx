@@ -12,13 +12,14 @@ interface Props<Row> {
   rowKey: (row: Row) => string | number;
   /** Lignes toujours en bas, comme un total : ni triées ni filtrées. */
   lastRows?: Row[];
+  initialPageSize?: number;
 }
 
 /** Tableau que l'on peut chercher, trier, paginer et exporter. Seules les colonnes visibles sont exportées. */
-export function DataTable<Row>({ columns, rows, rowKey, lastRows = [] }: Props<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, lastRows = [], initialPageSize = 10 }: Props<Row>) {
   const [search, setSearch] = useState('');
   const [sorting, setSorting] = useState<Sorting | null>(null);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(initialPageSize);
   const [page, setPage] = useState(0);
   const [hidden, setHidden] = useState<number[]>([]);
 
@@ -52,10 +53,10 @@ export function DataTable<Row>({ columns, rows, rowKey, lastRows = [] }: Props<R
               {size}
             </option>
           ))}
-          <option value={Infinity}>All</option>
+          <option value={Infinity}>Tous</option>
         </select>
         <ExportButton look="btn-primary" onExport={() => copyTable(cells())}>
-          Copy
+          Copier
         </ExportButton>
         <ExportButton look="btn-success" onExport={() => downloadExcel(cells())}>
           Excel
@@ -96,7 +97,7 @@ export function DataTable<Row>({ columns, rows, rowKey, lastRows = [] }: Props<R
             {[...shown, ...lastRows].map((row) => (
               <tr key={rowKey(row)}>
                 {visible.map(({ column, index }) => (
-                  <td key={index} title={column.tooltip?.(row)}>
+                  <td key={index} title={column.tooltip?.(row)} style={column.style?.(row)}>
                     {column.render ? column.render(row) : column.text(row)}
                   </td>
                 ))}

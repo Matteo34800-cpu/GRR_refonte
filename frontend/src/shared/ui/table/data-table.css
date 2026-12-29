@@ -1,3 +1,8 @@
+/* Le thème de l'administration aligne sinon ces parties sur une seule ligne */
+.grr-table > * {
+  width: 100%;
+}
+
 .grr-table-bar {
   display: flex;
   flex-wrap: wrap;
