@@ -43,3 +43,7 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Planning, réservation complète | elle perdait la couleur de son type | elle la garde |
 | Planning, choix du site | proposé même quand le module multisite était désactivé | proposé seulement s'il est activé |
 | Planning, titres | les apostrophes s'affichaient sous la forme « &#039; » | elles s'affichent normalement |
+| Plannings semaine et mois, « + » | affiché selon trois réglages de calcul, parfois sur un jour déjà complet | affiché seulement quand une réservation est vraiment possible |
+| Année, tous les domaines | restait vide sans le module multisite, et listait des domaines interdits | montre les domaines que la personne peut voir |
+| Plannings, heures débordant sur un autre jour | notées différemment selon la vue | toujours « <== » et « ==> » |
+| Plannings, type supprimé | la réservation disparaissait alors que le créneau restait pris | elle reste visible, sans couleur |
