@@ -1,0 +1,40 @@
+/* Le thème embarque Bootstrap 3, chargé après Bootstrap 5 : on rétablit ici le comportement de Bootstrap 5,
+   aux dimensions des champs du thème (34px, 14px). Règles reprises de l'ancien formulaire. */
+#main .input-group { display: flex; flex-wrap: nowrap; align-items: stretch; width: 100%; }
+#main .input-group.w-auto { width: auto; }
+#main .input-group > .form-control,
+#main .input-group > .form-select { float: none; width: auto; flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+#main .input-group > .input-group-text { display: flex; align-items: center; width: auto; }
+#main .form-control-sm,
+#main .input-group-sm > .form-control,
+#main .form-select,
+#main .input-group-text { height: 34px; padding: 6px 12px; font-size: 14px; line-height: 1.42857143; margin-bottom: 0; font-weight: normal; }
+#main .form-select { padding-right: 36px; background-position: right 10px center; }
+#main .form-control.is-invalid,
+#main .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+#main input[type="date"].form-control,
+#main .booking-time { display: inline-block; width: auto; }
+#main .form-check-input { font-size: 14px; }
+#main .form-check-label { font-weight: normal; margin-bottom: 0; }
+#main .card-header { font-size: 14px; }
+#main .card-header h2 { text-align: left; font-size: 16px; font-weight: 600; }
+#main .card-footer { font-size: 13px; }
+
+/* Grille libellé | champ */
+#main .ligne-champ { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 12px; align-items: center; margin-bottom: 12px; }
+#main .ligne-champ > .libelle { font-weight: 700; margin: 0; }
+#main .ligne-champ .form-text { margin-top: 4px; }
+#main .ligne-champ-haut { align-items: start; }
+#main .ligne-champ-haut > .libelle { padding-top: 6px; }
+#main .invalid-feedback { display: block; flex-basis: 100%; margin-top: 0; font-size: 13px; }
+@media (max-width: 575px) { #main .ligne-champ { grid-template-columns: minmax(0, 1fr); row-gap: 4px; } }
+
+#main .input-group > .duration-count { flex: none; width: 80px; }
+#main .participant-count { width: 100px; }
+#main .custom-number { width: 150px; }
+#main .room-list { height: auto; min-width: 200px; }
+
+/* Résultat de la vérification, au-dessus des boutons */
+#verification_resa { max-width: 420px; max-height: 40vh; overflow: auto; font-size: 13px; }
+#verification_resa ul { margin: 4px 0 0; padding-left: 18px; }
+#verification_resa .replace-conflicts { white-space: normal; }

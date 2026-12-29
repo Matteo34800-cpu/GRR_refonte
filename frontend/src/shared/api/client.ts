@@ -4,6 +4,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly params: Record<string, string | number> = {},
+    /** Données propres à certains refus, comme la liste des réservations en conflit. */
+    readonly details?: unknown,
   ) {
     super(message);
   }
@@ -20,8 +22,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const { error, params } = (payload ?? {}) as { error?: string; params?: Record<string, string | number> };
-    throw new ApiError(response.status, error ?? `Erreur ${response.status}`, params);
+    const { error, params, details } = (payload ?? {}) as { error?: string; params?: Record<string, string | number>; details?: unknown };
+    throw new ApiError(response.status, error ?? `Erreur ${response.status}`, params, details);
   }
   return payload as T;
 }
@@ -30,4 +32,5 @@ export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   delete: <T>(path: string) => request<T>('DELETE', path),
   post: <T>(path: string, body: unknown = {}) => request<T>('POST', path, body),
+  put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
 };

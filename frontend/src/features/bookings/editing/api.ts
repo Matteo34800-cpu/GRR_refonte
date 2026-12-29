@@ -1,0 +1,146 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+
+import { api, type ApiError } from '../../../shared/api/client';
+import type { CalendarDate } from '../../../shared/date';
+import type { Moment } from '../api';
+
+export type DurationUnit = 'periods' | 'minutes' | 'hours' | 'days' | 'weeks';
+
+/** Une heure « HH:MM », ou le numéro d'un créneau intitulé. */
+export interface MomentInput {
+  date: CalendarDate;
+  time?: string;
+  period?: number;
+}
+
+export interface BookingValues {
+  roomIds: number[];
+  title: string;
+  description: string;
+  /** Null tant que rien n'est choisi, comme le nombre de participants. */
+  type: string | null;
+  beneficiary: string | null;
+  /** Personne sans compte, à la place du bénéficiaire. */
+  externalBeneficiary: { name: string; email: string } | null;
+  start: MomentInput;
+  end: MomentInput;
+  duration: { count: number; unit: DurationUnit };
+  isAllDay: boolean;
+  customFields: Record<number, string>;
+  confirmBefore: CalendarDate | null;
+  isConfirmed: boolean;
+  maxParticipants: number | null;
+  isKeyGiven: boolean;
+  isMailReceived: boolean;
+  isBorrowed: boolean;
+  notifiesBeneficiary: boolean;
+}
+
+export interface CustomField {
+  id: number;
+  name: string;
+  type: 'text' | 'longText' | 'number' | 'choice' | 'checkboxes';
+  isRequired: boolean;
+  choices: string[];
+  default: string;
+}
+
+export interface RoomOption {
+  id: number;
+  name: string;
+  description: string;
+  isModerated: boolean;
+  /** Sinon on choisit la date et l'heure de fin. */
+  asksDuration: boolean;
+  canChooseBeneficiary: boolean;
+  canNotify: boolean;
+  /** 0 : pas de réservation sous réserve de confirmation. */
+  confirmationDays: number;
+  asksKey: boolean;
+  asksBorrowing: boolean;
+  /** Null si la réservation ne peut pas être ouverte aux participants. */
+  defaultMaxParticipants: number | null;
+}
+
+export interface AreaOptions {
+  id: number;
+  name: string;
+  /** Noms des créneaux intitulés ; null si le domaine utilise des heures. */
+  periods: string[] | null;
+  opening: string;
+  closing: string;
+  title: 'optional' | 'required' | 'beneficiaryName';
+  description: 'optional' | 'required' | 'hidden';
+  durationUnits: DurationUnit[];
+  types: { letter: string; name: string }[];
+  defaultType: string | null;
+  customFields: CustomField[];
+  rooms: RoomOption[];
+}
+
+export interface BookingFormData {
+  mode: 'create' | 'change' | 'copy';
+  id: number | null;
+  creator: string | null;
+  firstDay: CalendarDate;
+  lastDay: CalendarDate;
+  roomListSize: number;
+  isCentered: boolean;
+  asksMail: boolean;
+  asksExternalEmail: boolean;
+  areas: AreaOptions[];
+  people: { login: string; name: string }[];
+  values: Omit<BookingValues, 'isAllDay' | 'isConfirmed' | 'notifiesBeneficiary'>;
+}
+
+export interface ConflictDetails {
+  /** Id et titre manquent si la personne n'a pas le droit de voir la réservation. */
+  conflicts: { id: number | null; title: string | null; start: Moment; roomId: number; areaId: number }[];
+  canOverride: boolean;
+}
+
+/** @param query réservation à modifier ou à copier, ou place d'une nouvelle réservation */
+export function useBookingForm(query: URLSearchParams) {
+  return useQuery({
+    queryKey: ['booking-form', query.toString()],
+    queryFn: () => api.get<BookingFormData>(`/booking-form?${query}`),
+    // Les valeurs de départ ne doivent pas changer pendant la saisie
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+}
+
+const TYPING_PAUSE = 600;
+
+/** Vérifie pendant la saisie que la place est libre et permise. */
+export function useAvailability(id: number | null, payload: object) {
+  const body = JSON.stringify({ id, ...payload });
+  const [settledBody, setSettledBody] = useState(body);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettledBody(body), TYPING_PAUSE);
+    return () => clearTimeout(timer);
+  }, [body]);
+  const check = useQuery<true, ApiError>({
+    queryKey: ['bookings', 'check', settledBody],
+    queryFn: () => api.post('/bookings/check', JSON.parse(settledBody)).then(() => true),
+    placeholderData: keepPreviousData,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const isPending = body !== settledBody || check.isFetching;
+  return { isPending, isFree: check.isSuccess, error: check.error };
+}
+
+export function useSaveBooking(id: number | null, onSaved: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation<{ ids: number[] }, ApiError, object>({
+    mutationFn: (payload) => (id === null ? api.post('/bookings', payload) : api.put(`/bookings/${id}`, payload)),
+    onSuccess: () => {
+      onSaved();
+      void queryClient.invalidateQueries({ queryKey: ['planning'] });
+      return queryClient.invalidateQueries({ queryKey: ['bookings'] });
+    },
+  });
+}
