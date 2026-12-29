@@ -6,6 +6,8 @@ Seul Docker est nécessaire :
 docker compose up    # http://localhost:5173
 ```
 
+Swagger UI est à http://localhost:5173/api/docs pour l'API v1 et à http://localhost:5173/api/docs/internal pour l'API interne ([détails](api.md#essayer-les-appels)).
+
 Le backend tourne sans le mode débogage de Symfony, qui relit tous les fichiers à chaque requête et rend l'application très lente quand le dossier est sur Windows. Une modification dans une classe est prise en compte tout de suite. Après avoir ajouté une classe, une adresse ou une configuration : `docker compose exec backend php bin/console cache:clear`. Pour travailler avec le débogage : `APP_DEBUG=1 docker compose up`.
 
 Au premier démarrage, une base de démonstration est créée. Comptes : `ADMINISTRATEUR`, `ALICE` (utilisatrice) et `VISITEUR`, mot de passe `Demo-1234`. Pour repartir de zéro : `docker compose down -v`.
