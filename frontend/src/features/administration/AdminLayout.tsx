@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { ApiError } from '../../shared/api/client';
 import { useConfig } from '../../shared/api/config';
 import { useI18n } from '../../shared/i18n/i18n';
+import { NOT_FOUND, PageError, PageErrorBoundary } from '../../shared/ui/PageError';
 import { ErrorMessage } from '../bookings/BookingSheet';
 import './admin.css';
 import { AdminNavbar } from './AdminNavbar';
@@ -66,10 +67,12 @@ export function AdminLayout() {
               {pages.includes(page?.hasOwnRight ? name : menuPage) ? (
                 // Une page n'hérite jamais de l'état de la précédente
                 <SubtitleSlot value={subtitleSlot}>
-                  <Suspense key={query.toString()} fallback={null}>
-                    <FieldHighlight />
-                    {page?.element ?? <div className="alert alert-info">Cette page de l’administration n’est pas encore portée.</div>}
-                  </Suspense>
+                  <PageErrorBoundary key={query.toString()}>
+                    <Suspense fallback={null}>
+                      <FieldHighlight />
+                      {page?.element ?? <PageError error={new ApiError(404, NOT_FOUND)} />}
+                    </Suspense>
+                  </PageErrorBoundary>
                 </SubtitleSlot>
               ) : (
                 <ErrorMessage error={new ApiError(403, 'norights')} />
