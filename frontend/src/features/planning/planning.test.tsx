@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { alice, renderApp, session, type FakeApi } from '../../shared/test/renderApp';
@@ -11,6 +11,8 @@ const navigation: Navigation = {
   showsDateField: true,
   calendarCount: 1,
   printOpensNewWindow: false,
+  canMoveBookings: false,
+  canSwapBookings: false,
   weekStart: 1,
   displayedDays: [1, 2, 3, 4, 5],
   site: null,
@@ -200,4 +202,59 @@ test('l’accueil ouvre le planning par défaut', async () => {
 
   await table();
   await waitFor(() => expect(fetchMock.mock.calls.map(([url]) => url)).toContain('/api/planning/day?area=1'));
+});
+
+const dataTransfer = { clearData: vi.fn(), setData: vi.fn(), setDragImage: vi.fn() };
+const movable = { canMoveBookings: true, canSwapBookings: true };
+
+test('déplace une réservation sur un créneau libre', async () => {
+  const { fetchMock } = renderDay({}, movable, undefined, { 'PUT /api/bookings/7/place': { body: {} } });
+  const dragged = (await table()).getByText(/Cours <b>/).closest('td')!;
+  const target = (await table()).getByTitle('cliquez_pour_effectuer_une_reservation').closest('td')!;
+
+  fireEvent.dragStart(dragged, { dataTransfer });
+  fireEvent.dragOver(target);
+  expect(target).toHaveClass('resa-deplacement-cible');
+  fireEvent.drop(target);
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/bookings/7/place', expect.objectContaining({ body: JSON.stringify({ room: 1, date: '2026-12-29', time: '10:00' }) })));
+});
+
+test('dit pourquoi le déplacement est refusé', async () => {
+  const alert = vi.spyOn(window, 'alert').mockReturnValue();
+  renderDay({}, movable, undefined, { 'PUT /api/bookings/7/place': { status: 409, body: { error: 'reservation_impossible' } } });
+
+  fireEvent.dragStart((await table()).getByText(/Cours <b>/).closest('td')!, { dataTransfer });
+  fireEvent.drop((await table()).getByTitle('cliquez_pour_effectuer_une_reservation').closest('td')!);
+
+  await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.stringMatching(/^reservation_impossible 29 /)));
+});
+
+test('demande confirmation avant d’échanger deux réservations', async () => {
+  HTMLDialogElement.prototype.showModal ??= function showModal() {
+    this.open = true;
+  };
+  const place = { room: 'Salle', start: { date: '2026-12-29', time: '08:00' }, end: { date: '2026-12-29', time: '10:00' } };
+  const swapped = { ...place, id: 7, title: 'Cours', description: '', beneficiary: 'ALICE', type: 'Cours', color: 'A', usesPeriods: false, after: place };
+  const { fetchMock } = renderDay(
+    { rooms: [{ ...room, bookings: [...room.bookings, { ...booking, id: 8, firstSlot: 3, slotCount: 1 }] }] },
+    movable,
+    undefined,
+    { 'GET /api/bookings/7/exchanges/8': { body: { booking: swapped, other: { ...swapped, id: 8 }, colors: {} } }, 'POST /api/bookings/7/exchanges/8': { body: {} } },
+  );
+  const [first, second] = (await table()).getAllByText(/Cours <b>/).map((text) => text.closest('td')!);
+
+  fireEvent.dragStart(first!, { dataTransfer });
+  expect(second).toHaveClass('resa-echange-possible');
+  fireEvent.drop(second!);
+  await userEvent.click(await screen.findByRole('button', { name: 'OK' }));
+
+  expect(fetchMock).toHaveBeenCalledWith('/api/bookings/7/exchanges/8', expect.objectContaining({ method: 'POST' }));
+});
+
+test('sans le réglage, les réservations ne se déplacent pas', async () => {
+  renderDay();
+
+  expect((await table()).getByText(/Cours <b>/).closest('td')).not.toHaveAttribute('draggable');
+  expect(screen.queryByTitle('etirer_reservation')).toBeNull();
 });

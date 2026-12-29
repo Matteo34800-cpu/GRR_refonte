@@ -10,8 +10,9 @@ import { MiniCalendars } from './menu/MiniCalendar';
 import { ResourceSelector } from './menu/ResourceSelector';
 import './planning.css';
 import type { PlanningControls } from './PlanningCaption';
+import { MovingProvider } from './moving/MovingProvider';
 import { PlanningColors } from './PlanningColors';
-import type { PlanningView } from './views';
+import { canMoveIn, type PlanningView } from './views';
 
 interface Props {
   view: PlanningView;
@@ -48,13 +49,14 @@ export function PlanningLayout({ children, ...view }: Props) {
       <i className="fas fa-bars" aria-hidden="true" />
     </button>
   );
+  const planning = children({ menuButton, printOpensNewWindow });
   const Menu = menuPosition === 'top' ? TopMenu : LeftMenu;
   return (
     <div className={`planning-page ${menuPosition === 'left' && !isMenuHidden ? 'has-left-menu' : ''}`}>
       <PlanningColors colors={colors} />
       {!isMenuHidden && <Menu {...view} navigation={navigation} />}
       <div id="planning2">
-        {children({ menuButton, printOpensNewWindow })}
+        {navigation.canMoveBookings && canMoveIn(view.view) ? <MovingProvider canSwap={navigation.canSwapBookings}>{planning}</MovingProvider> : planning}
         <BackToTop />
       </div>
     </div>

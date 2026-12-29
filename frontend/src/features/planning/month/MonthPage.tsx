@@ -5,7 +5,7 @@ import { useI18n } from '../../../shared/i18n/i18n';
 import { Icon } from '../../../shared/ui/Dropdown';
 import { dayUrl, usePlanningAddress } from '../address';
 import { useNavigation, usePlanning, type BookingListPlanning, type ListedBooking, type PlannedDay } from '../api';
-import { ClosedIcon, DayBookings, NewBookingLink } from '../cells';
+import { ClosedIcon, DayBookings, FreePlace, NewBookingLink } from '../cells';
 import { dayTypeClass, PlanningCaption, useCycleDayLabel } from '../PlanningCaption';
 import { PlanningLayout } from '../PlanningLayout';
 import { RoomCapacity, RoomStatus } from '../RoomHeading';
@@ -71,7 +71,7 @@ export function MonthPage({ view }: { view: 'mois' | 'mois_all' }) {
                   day === null ? (
                     <td key={column} className="cell_month_o" />
                   ) : (
-                    <td key={column}>
+                    <FreePlace key={column} place={{ date: day.date }}>
                       <DayHeading day={day} area={area.id} />
                       <DayBookings
                         bookings={bookingsOf(planning, day, !room)}
@@ -89,7 +89,7 @@ export function MonthPage({ view }: { view: 'mois' | 'mois_all' }) {
                           <NewBookingLink room={room.id} date={day.date} view={view} returnRoom={room.id} />
                         </div>
                       )}
-                    </td>
+                    </FreePlace>
                   ),
                 )}
               </tr>

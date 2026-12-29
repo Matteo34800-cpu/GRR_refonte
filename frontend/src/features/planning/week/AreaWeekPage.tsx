@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useI18n } from '../../../shared/i18n/i18n';
 import { dayUrl, usePlanningAddress } from '../address';
 import { usePlanning, type BookingListPlanning } from '../api';
-import { ClosedIcon, DayBookings, NewBookingLink } from '../cells';
+import { ClosedIcon, DayBookings, FreePlace, NewBookingLink } from '../cells';
 import { dayTypeClass, PlanningCaption, useCycleDayLabel } from '../PlanningCaption';
 import { PlanningLayout } from '../PlanningLayout';
 import { RoomLinks } from '../RoomHeading';
@@ -66,14 +66,14 @@ export function AreaWeekPage() {
                   const day = days[column]!;
                   const emptyClass = room.isAvailable ? 'empty_cell' : 'avertissement';
                   return (
-                    <td key={day.date} className={`dragdrop ${bookings.length > 0 ? '' : emptyClass}`}>
+                    <FreePlace key={day.date} place={{ room: room.id, date: day.date }} className={bookings.length > 0 ? '' : emptyClass}>
                       <DayBookings bookings={bookings} date={day.date} page="semaine_all" />
                       {(day.isClosed || (isBookable && !isPrinted)) && (
                         <div className="empty_cell">
                           {day.isClosed ? <ClosedIcon /> : <NewBookingLink room={room.id} date={day.date} view="semaine_all" returnRoom={null} />}
                         </div>
                       )}
-                    </td>
+                    </FreePlace>
                   );
                 })}
               </tr>
