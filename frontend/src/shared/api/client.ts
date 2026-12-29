@@ -12,10 +12,12 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  // Pour un envoi de fichier, le navigateur écrit lui-même l'en-tête
+  const isJson = body !== undefined && !(body instanceof FormData);
   const response = await fetch(`/api${path}`, {
     method,
-    headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { Accept: 'application/json', ...(isJson ? { 'Content-Type': 'application/json' } : {}) },
+    body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
   });
   if (response.status === 204) {
     return undefined as T;

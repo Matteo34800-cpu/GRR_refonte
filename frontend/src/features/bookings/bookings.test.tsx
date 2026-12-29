@@ -29,8 +29,9 @@ const booking: BookingDetails = {
   moderation: null,
   series: null,
   participants: null,
+  attachments: [],
   lending: null,
-  can: { change: true, copy: true, swap: false, delete: true, participate: false, registerOthers: false, moderate: false, seeHistory: true },
+  can: { change: true, copy: true, swap: false, delete: true, participate: false, registerOthers: false, attach: false, deleteAttachments: false, moderate: false, seeHistory: true },
 };
 
 const series: Series = {

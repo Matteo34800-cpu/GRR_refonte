@@ -21,7 +21,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [ ] Glisser-déposer et étirement
 
 ## Réservations
-- [x] Fiche d'une réservation (les fichiers arrivent avec leur branche)
+- [x] Fiche d'une réservation
 - [x] Suppression, seule ou avec sa série
 - [x] Création, modification, copie
 - [x] Périodicité
@@ -29,7 +29,7 @@ Liste tirée de `src/Devome/Grr/Routing/Pages.php` et de `admin/controleurs/`. U
 - [x] Modération (les mails arrivent avec les notifications)
 - [ ] Échange de réservations
 - [x] Participants
-- [ ] Pièces jointes
+- [x] Pièces jointes
 - [x] Emprunt, clés, courrier (l'envoi immédiat d'un mail de retard arrive avec les notifications)
 - [x] Historique
 - [ ] PDF

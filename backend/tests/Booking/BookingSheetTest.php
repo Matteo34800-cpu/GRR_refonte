@@ -31,7 +31,7 @@ final class BookingSheetTest extends PlanningTestCase
         self::assertSame(['name' => 'Zoé', 'isUnknown' => false, 'contactUrl' => 'mailto:zoe@example.org'], $sheet['beneficiary']);
         self::assertSame(['name' => 'Bob Martin', 'isUnknown' => false, 'contactUrl' => 'mailto:bob@example.org'], $sheet['creator']);
         self::assertSame([['name' => 'Matériel', 'value' => 'Micro - Pied']], $sheet['customFields']);
-        self::assertSame(['change' => false, 'copy' => true, 'swap' => false, 'delete' => false, 'participate' => false, 'registerOthers' => false, 'moderate' => false, 'seeHistory' => false], $sheet['can']);
+        self::assertSame(['change' => false, 'copy' => true, 'swap' => false, 'delete' => false, 'participate' => false, 'registerOthers' => false, 'attach' => false, 'deleteAttachments' => false, 'moderate' => false, 'seeHistory' => false], $sheet['can']);
     }
 
     public function testDescribesTheSeries(): void

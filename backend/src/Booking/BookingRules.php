@@ -171,6 +171,24 @@ final readonly class BookingRules
         return $this->mayChange($user, $access, $booking) && $this->isChangeTimely($access, $booking);
     }
 
+    /** Droit de modifier, sans regarder la date : gestionnaires, et selon la ressource bénéficiaire ou créateur. */
+    public function mayChange(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        $room = $booking->room();
+        $level = $access->levelOn($room);
+        if ($level->atLeast($this->settings->bool('allow_gestionnaire_modify_del') ? AccessLevel::RoomManager : AccessLevel::AreaAdministrator)) {
+            return true;
+        }
+        if (!$booking->isFor($user) && !$booking->isCreatedBy($user)) {
+            return false;
+        }
+
+        return $level->atLeast(AccessLevel::RoomManager)
+            || ($room->letsUsersChangeBookings()
+                && $access->isOnBookingListOf($room)
+                && ($booking->isFor($user) || $level->atLeast($room->minimumLevelToBookForOthers())));
+    }
+
     public function canDelete(?User $user, UserAccess $access, Booking $booking): bool
     {
         $isStarted = $booking->start() < $this->now($booking->room()->area())->getTimestamp();
@@ -178,6 +196,29 @@ final readonly class BookingRules
 
         return $this->canChange($user, $access, $booking)
             && (!$isStarted || !$keepsStarted || $this->ignoresPast($access->levelOn($booking->room()), $booking->room()));
+    }
+
+    public function canSeeAttachments(UserAccess $access, Room $room): bool
+    {
+        $area = $room->area();
+
+        return $area->acceptsAttachments() && $access->levelOn($room)->atLeast($area->minimumLevelToSeeAttachments());
+    }
+
+    /** Joindre un fichier à une réservation que l'on peut enregistrer dans cette ressource. */
+    public function canAttachIn(UserAccess $access, Room $room): bool
+    {
+        return $this->canSeeAttachments($access, $room) && $access->levelOn($room)->atLeast($room->area()->minimumLevelToAttach());
+    }
+
+    public function canAttach(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        return $this->canAttachIn($access, $booking->room()) && ($booking->isCreatedBy($user) || $this->mayChange($user, $access, $booking));
+    }
+
+    public function canDeleteAttachments(?User $user, UserAccess $access, Booking $booking): bool
+    {
+        return $this->canSeeAttachments($access, $booking->room()) && $this->mayChange($user, $access, $booking);
     }
 
     /** S'inscrire comme participant, ou se désinscrire. */
@@ -205,24 +246,6 @@ final readonly class BookingRules
     public function isUpcoming(Booking $booking): bool
     {
         return $booking->start() > $this->localTime()->getTimestamp();
-    }
-
-    /** Droit de modifier, sans regarder la date : gestionnaires, et selon la ressource bénéficiaire ou créateur. */
-    private function mayChange(?User $user, UserAccess $access, Booking $booking): bool
-    {
-        $room = $booking->room();
-        $level = $access->levelOn($room);
-        if ($level->atLeast($this->settings->bool('allow_gestionnaire_modify_del') ? AccessLevel::RoomManager : AccessLevel::AreaAdministrator)) {
-            return true;
-        }
-        if (!$booking->isFor($user) && !$booking->isCreatedBy($user)) {
-            return false;
-        }
-
-        return $level->atLeast(AccessLevel::RoomManager)
-            || ($room->letsUsersChangeBookings()
-                && $access->isOnBookingListOf($room)
-                && ($booking->isFor($user) || $level->atLeast($room->minimumLevelToBookForOthers())));
     }
 
     private function isChangeTimely(UserAccess $access, Booking $booking): bool

@@ -24,6 +24,7 @@ final readonly class BookingSheet
         private PersonPresenter $people,
         private EntityManagerInterface $entityManager,
         private Participants $participants,
+        private Attachments $attachments,
         private Lending $lending,
         private Moderation $moderation,
         private ModerationDecisions $decisions,
@@ -59,6 +60,9 @@ final readonly class BookingSheet
             'isMailReceived' => $booking->isMailReceived(),
             'confirmBefore' => null !== $booking->confirmBefore() ? $this->time->day($booking->confirmBefore()) : null,
             'participants' => $booking->maxParticipants() > 0 ? $this->participants($booking, $user, $level) : null,
+            'attachments' => $this->rules->canSeeAttachments($access, $room)
+                ? array_map(static fn (Attachment $attachment): array => ['id' => $attachment->id(), 'name' => $attachment->name()], $this->attachments->of($booking))
+                : [],
             'lending' => $this->lending->canTrack($access, $booking) ? $this->lending->describe($booking, $access) : null,
             'moderation' => $this->moderation($booking, $access),
             'series' => $this->series($booking),
@@ -157,6 +161,8 @@ final readonly class BookingSheet
             'delete' => $this->rules->canDelete($user, $access, $booking),
             'participate' => $this->rules->canParticipate($user, $access, $booking),
             'registerOthers' => $this->rules->canRegisterOthers($user, $access, $booking),
+            'attach' => $this->rules->canAttach($user, $access, $booking),
+            'deleteAttachments' => $this->rules->canDeleteAttachments($user, $access, $booking),
             'moderate' => $booking->awaitsModeration() && $this->moderation->canModerate($access, $booking),
             'seeHistory' => $this->rules->canSeeHistory($access, $booking),
         ];

@@ -25,7 +25,7 @@ export function OptionFields({ form, room, values, onChange }: Props) {
             value={values.maxParticipants ?? room.defaultMaxParticipants}
             onChange={(event) => onChange({ maxParticipants: Math.round(Number(event.target.value)) })}
           />
-          <small className="form-text text-muted">{t('nb_participant_zero')}</small>
+          <small className="form-text text-muted d-block">{t('nb_participant_zero')}</small>
         </Field>
       )}
       {room.asksKey && (

@@ -71,6 +71,15 @@ class Area
     #[ORM\Column(name: 'id_type_par_defaut')]
     private int $defaultBookingType = -1;
 
+    #[ORM\Column(name: 'access_file', nullable: true)]
+    private ?int $acceptsAttachments = 0;
+
+    #[ORM\Column(name: 'user_right', nullable: true)]
+    private ?int $minimumLevelToSeeAttachments = 1;
+
+    #[ORM\Column(name: 'upload_file', nullable: true)]
+    private ?int $minimumLevelToAttach = 1;
+
     #[ORM\Column(name: 'description_breve', nullable: true)]
     private ?int $titlePolicy = 1;
 
@@ -102,6 +111,21 @@ class Area
     public function isRestricted(): bool
     {
         return 'r' === $this->access;
+    }
+
+    public function acceptsAttachments(): bool
+    {
+        return 1 === $this->acceptsAttachments;
+    }
+
+    public function minimumLevelToSeeAttachments(): int
+    {
+        return $this->minimumLevelToSeeAttachments ?? 1;
+    }
+
+    public function minimumLevelToAttach(): int
+    {
+        return $this->minimumLevelToAttach ?? 1;
     }
 
     public function site(): ?Site
