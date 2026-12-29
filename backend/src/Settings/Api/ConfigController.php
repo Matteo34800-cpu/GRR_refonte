@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Settings\Api;
 
+use App\Access\AccessLevel;
+use App\Content\ContentPages;
+use App\Content\LinkPlace;
 use App\Localization\Locales;
 use App\Settings\PublicImage;
 use App\Settings\PublicImages;
@@ -20,6 +23,7 @@ final readonly class ConfigController
         private Locales $locales,
         private PublicImages $images,
         private HtmlSanitizerInterface $htmlSanitizer,
+        private ContentPages $pages,
     ) {
     }
 
@@ -43,6 +47,7 @@ final readonly class ConfigController
             'accountRequestsEnabled' => $this->settings->bool('fct_crea_cpt'),
             'bookingRequestsEnabled' => $this->settings->bool('mail_etat_destinataire'),
             'bookingsOpenInPopup' => !$this->settings->bool('display_level_view_entry'),
+            'loginLinks' => $this->pages->links(LinkPlace::LoginPage, AccessLevel::Anonymous),
             'administratorContactUrl' => $this->administratorContactUrl(),
             'authenticationRequired' => $this->settings->bool('authentification_obli', true),
             'defaultLocale' => $this->locales->default(),

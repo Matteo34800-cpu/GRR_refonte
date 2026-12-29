@@ -10,6 +10,8 @@ use App\Authentication\SessionLog;
 use App\Booking\Moderation;
 use App\BookingRequest\BookingRequests;
 use App\BookingRequest\RequestForm;
+use App\Content\ContentPages;
+use App\Content\LinkPlace;
 use App\Settings\Settings;
 use App\User\User;
 
@@ -23,6 +25,7 @@ final readonly class CurrentUserView
         private Moderation $moderation,
         private RequestForm $requestForm,
         private BookingRequests $requests,
+        private ContentPages $pages,
     ) {
     }
 
@@ -46,9 +49,16 @@ final readonly class CurrentUserView
                 'search' => $level->atLeast($this->settings->int('allow_search_level')),
                 'requestBooking' => $this->requestForm->isOfferedTo($user, $level),
             ],
+            'headerLinks' => $this->pages->links(LinkPlace::Header, $level),
+            'hasAnnouncement' => $this->hasAnnouncement($user),
             'pendingModerations' => \count($this->moderation->pending($access)),
             'pendingRequests' => \count($this->requests->pending($access)),
             'connectedUsers' => AccessLevel::Administrator === $level ? $this->sessions->countOpenSessions() : null,
         ];
+    }
+
+    private function hasAnnouncement(?User $user): bool
+    {
+        return null !== $user && $user->hasUnreadAnnouncement() && '' !== ($this->pages->find(ContentPages::ANNOUNCEMENT)['html'] ?? '');
     }
 }
