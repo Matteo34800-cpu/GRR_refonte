@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 
 import type { CustomLink } from '../ui/CustomLinks';
 import { api } from './client';
@@ -33,6 +33,8 @@ export interface AppConfig {
   locales: { code: string; name: string }[];
 }
 
+export const configQuery = queryOptions({ queryKey: ['config'], queryFn: () => api.get<AppConfig>('/config'), staleTime: Infinity });
+
 export function useConfig(): AppConfig {
-  return useSuspenseQuery({ queryKey: ['config'], queryFn: () => api.get<AppConfig>('/config'), staleTime: Infinity }).data;
+  return useSuspenseQuery(configQuery).data;
 }
