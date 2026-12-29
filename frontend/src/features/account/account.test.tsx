@@ -1,52 +1,87 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import type { PasswordRules } from '../../shared/password/rules';
-import { renderApp } from '../../shared/test/renderApp';
+import { alice, renderApp, session } from '../../shared/test/renderApp';
 
-const passwordRules: PasswordRules = { length: 8, lowercase: 1, uppercase: 1, digits: 2, special: 0, refusesCommon: false };
-const bodyOf = (fetchMock: ReturnType<typeof renderApp>['fetchMock'], path: string) =>
-  JSON.parse((fetchMock.mock.calls.find(([url, options]) => url === `/api${path}` && options?.method === 'POST')?.[1]?.body as string) ?? 'null') as unknown;
+const preferences = { listType: 'list', site: -1, area: 1, room: -2, theme: '', locale: '' };
+const profile = { lastName: 'Martin', firstName: 'Alice', email: 'alice@example.test', mobilePhone: '', landlinePhone: '', preferences };
+const allowed = { name: true, email: true, phones: true, password: true, listType: true, places: true, theme: true, locale: true };
+const account = {
+  ...profile,
+  login: 'ALICE',
+  status: 'utilisateur',
+  can: allowed,
+  emailIsRequired: false,
+  passwordRules: { length: 4, lowercase: 0, uppercase: 0, digits: 0, special: 0, refusesCommon: false },
+  themes: [{ id: 'vert', name: 'Verdoyant' }],
+  sites: null,
+  areas: [
+    { id: 1, name: 'Salles', isRestricted: false, site: null, rooms: [{ id: 5, name: 'Salle 5' }] },
+    { id: 2, name: 'Véhicules', isRestricted: true, site: null, rooms: [{ id: 8, name: 'Kangoo' }] },
+  ],
+};
+const signedIn = (changes = {}, permissions = {}) => ({ body: session({ user: { ...alice, ...changes }, permissions: { ...session().permissions, ...permissions } }) });
+const sent = ({ fetchMock }: ReturnType<typeof renderApp>, method: string) =>
+  fetchMock.mock.calls.filter(([, init]) => init?.method === method).map(([url, init]) => [url, JSON.parse((init?.body as string | undefined) ?? 'null') as unknown]);
 
-test('le lien reçu par mail permet de choisir un mot de passe', async () => {
-  const { fetchMock } = renderApp('/reinitmdp?token=jeton', {
-    'GET /api/password-reset': { body: { findsByEmail: false, needsCaptcha: false, validityMinutes: 60, passwordRules } },
-    'POST /api/password-reset/account': { body: { login: 'ALICE' } },
-    'POST /api/password-reset/password': { body: null },
-  });
+it('enregistre le profil et les préférences', async () => {
+  const page = renderApp('/account', { 'GET /api/me': signedIn(), 'GET /api/account': { body: account }, 'PUT /api/account': { body: null } });
+  const phone = await screen.findByLabelText('telephone_mobile');
 
-  await userEvent.type(await screen.findByLabelText('reinit_mdp_nouveau'), 'Secret-1');
-  await userEvent.type(screen.getByLabelText('reinit_mdp_confirmation'), 'autre');
-  const save = screen.getByRole('button', { name: 'reinit_mdp_valider' });
-  expect(save).toBeDisabled();
-  expect(screen.getByText('2 pass_x_chs')).toContainElement(screen.getAllByLabelText('non remplie')[0]!);
+  await userEvent.type(phone, '0601020304');
+  await userEvent.selectOptions(screen.getByLabelText('default_area'), 'Véhicules (restricted)');
+  await userEvent.selectOptions(screen.getByLabelText('default_room'), 'Kangoo display_week');
+  await userEvent.click(screen.getByRole('button', { name: 'save' }));
 
-  await userEvent.type(screen.getByLabelText('reinit_mdp_nouveau'), '2');
-  await userEvent.clear(screen.getByLabelText('reinit_mdp_confirmation'));
-  await userEvent.type(screen.getByLabelText('reinit_mdp_confirmation'), 'Secret-12');
-  await userEvent.click(save);
-
-  expect(await screen.findByText('reinit_mdp_ok')).toBeVisible();
-  expect(bodyOf(fetchMock, '/password-reset/password')).toEqual({ token: 'jeton', password: 'Secret-12' });
+  expect(await screen.findByText('message_records')).toBeVisible();
+  expect(sent(page, 'PUT')).toEqual([['/api/account', { ...profile, mobilePhone: '0601020304', preferences: { ...preferences, area: 2, room: 8 } }]]);
 });
 
-test('une demande de compte n’est envoyée que complète', async () => {
-  const { fetchMock } = renderApp('/creationcompte', {
-    'GET /api/account-request-form': { body: { needsCaptcha: false, passwordRules } },
-    'POST /api/account-request-form': { body: null },
+it("n'envoie pas un nouveau mot de passe sans l'actuel", async () => {
+  const page = renderApp('/account', { 'GET /api/me': signedIn(), 'GET /api/account': { body: account } });
+
+  await userEvent.type(await screen.findByLabelText('new_pwd1'), 'nouveau');
+  await userEvent.type(screen.getByLabelText('new_pwd2'), 'nouveau');
+  await userEvent.click(screen.getByRole('button', { name: 'save' }));
+
+  expect(screen.getByText('compte_ancien_mdp_requis')).toBeVisible();
+  expect(sent(page, 'PUT')).toEqual([]);
+});
+
+it('bloque les champs que la personne ne peut pas changer', async () => {
+  renderApp('/account', { 'GET /api/me': signedIn(), 'GET /api/account': { body: { ...account, can: { ...allowed, name: false, password: false, places: false } } } });
+
+  expect(await screen.findByLabelText('last_name')).toBeDisabled();
+  expect(screen.getByText('user_change_pwd_interdit')).toBeVisible();
+  expect(screen.queryByLabelText('default_area')).toBeNull();
+});
+
+it('impose de changer un mot de passe trop faible', async () => {
+  const page = renderApp('/jour', { 'GET /api/me': signedIn({ mustChangePassword: true }), 'GET /api/account': { body: account }, 'PUT /api/account/password': { body: null } });
+
+  expect(await screen.findByText('user_change_pwd_obligatoire')).toBeVisible();
+  await userEvent.type(await screen.findByLabelText('old_pwd'), 'ancien');
+  await userEvent.type(screen.getByLabelText('new_pwd1'), 'nouveau');
+  await userEvent.type(screen.getByLabelText('new_pwd2'), 'nouveau');
+  await userEvent.click(screen.getByRole('button', { name: 'save' }));
+
+  expect(await screen.findByText('update_pwd_succeed')).toBeVisible();
+  expect(sent(page, 'PUT')).toEqual([['/api/account/password', { current: 'ancien', new: 'nouveau' }]]);
+});
+
+it('liste les réservations à venir, puis toutes', async () => {
+  const moment = { date: '2027-01-04', time: '09:00' };
+  const booking = { id: 3, start: moment, duration: [{ count: 1, unit: 'hours' }], area: 'Salles', room: 'Salle 5', roomDescription: '', title: 'Réunion', description: '', type: 'Cours', updated: moment, state: 'upcoming', isDeleted: false };
+  renderApp('/account?pc=mesreservations', {
+    'GET /api/me': signedIn({}, { myBookings: true }),
+    'GET /api/account/bookings': { body: [booking] },
+    'GET /api/account/bookings?all=1': { body: [{ ...booking, id: 2, title: 'Annulée', state: 'past', isDeleted: true }, booking] },
   });
 
-  const send = await screen.findByRole('button', { name: /Envoyer la demande/ });
-  await userEvent.click(send);
-  expect(screen.getByText('Votre nom est obligatoire')).toBeVisible();
-  expect(bodyOf(fetchMock, '/account-request-form')).toBeNull();
+  expect(await screen.findByRole('link', { name: 'Réunion' })).toHaveAttribute('href', '/vuereservation?id=3');
+  expect(screen.queryByRole('link', { name: 'Mes connexions' })).toBeNull();
+  await userEvent.click(screen.getByLabelText('resas_toutes'));
 
-  for (const [label, text] of [['Votre nom', 'Martin'], ['Votre prénom', 'Zoé'], ['Votre adresse de courriel', 'zoe@example.test'], [/^Choisissez/, 'Secret-12'], ['Re-saisir mot de passe', 'Secret-12']] as const) {
-    await userEvent.type(screen.getByLabelText(label), text);
-  }
-  await userEvent.click(send);
-
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Votre demande a bien été prise en compte'));
-  expect(bodyOf(fetchMock, '/account-request-form')).toMatchObject({ lastName: 'Martin', password: 'Secret-12', phone: '' });
-  expect(screen.getByLabelText('Votre nom')).toHaveValue('');
+  expect(within((await screen.findByText('Annulée')).closest('tr')!).getByLabelText('Supprimée')).toBeVisible();
+  expect(screen.getByText('2 entries_found')).toBeVisible();
 });

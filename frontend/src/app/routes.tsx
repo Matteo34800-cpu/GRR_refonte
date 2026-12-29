@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 
+import { AccountPage } from '../features/account/AccountPage';
 import { AccountRequestPage } from '../features/account/AccountRequestPage';
 import { PasswordResetPage } from '../features/account/PasswordResetPage';
 import { LoggedOutPage } from '../features/authentication/LoggedOutPage';
@@ -72,6 +73,7 @@ export const routes: RouteObject[] = [
           { path: 'editentree', element: <BookingFormPage /> },
           { path: 'echangeresa', element: <ExchangePage /> },
           { path: 'moderationsliste', element: <ModerationPage /> },
+          { path: 'account', element: <AccountPage /> },
           { path: 'report', element: <ReportPage /> },
           { path: 'resahistorique', element: <BookingHistoryPage /> },
           { path: '*', element: <NotPortedPage /> },

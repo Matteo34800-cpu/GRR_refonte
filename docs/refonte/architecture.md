@@ -103,3 +103,10 @@ Le découpage suit les fonctionnalités, pas les couches techniques : pour ajout
 | Photos d'une ressource | Dossier public, protégé par un nom difficile à deviner | Mêmes droits que la fiche |
 | Plannings : textes mis en forme | Balises affichées telles quelles | Mise en forme affichée |
 | Nouveau mot de passe | Conditions résumées en une ligne, longueur toujours annoncée à 8 | Conditions cochées au fil de la saisie, comme à la création de compte |
+| Demande de compte : longueur du mot de passe | « 0 caractères minimum » affiché | Longueur réglée par l'administrateur |
+| Demande de compte : mail aux gestionnaires | Aussi envoyé aux comptes inactifs | Seulement aux comptes actifs, avec réponse au demandeur |
+| Mon compte : thème et langue | Impossible de revenir au choix de l'administrateur une fois un choix fait | « Choix de l'administrateur » s'enregistre |
+| Mes réservations : filtre | Bouton « Afficher » après le choix | La liste change dès le choix |
+| Mes réservations : couleurs | Les demandes à modérer restent vertes, à cause d'une mauvaise colonne | Orange, comme prévu |
+| Mes réservations : description | Balises de mise en forme affichées telles quelles | Mise en forme appliquée |
+| Mot de passe trop faible | Renvoi vers le changement de mot de passe, contournable selon les pages | Toute l'API est fermée tant qu'il n'est pas changé |

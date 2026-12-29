@@ -10,13 +10,14 @@ export interface CurrentUser {
   firstName: string;
   lastName: string;
   mustChangePassword: boolean;
+  mustCompleteName: boolean;
   theme: string | null;
   locale: string | null;
 }
 
 export interface Session {
   user: CurrentUser | null;
-  permissions: { administrate: boolean; search: boolean; requestBooking: boolean };
+  permissions: { administrate: boolean; search: boolean; requestBooking: boolean; myConnections: boolean; myBookings: boolean };
   /** Liens ajoutés au bandeau par l'administrateur. */
   headerLinks: CustomLink[];
   hasAnnouncement: boolean;

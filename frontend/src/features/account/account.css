@@ -1,0 +1,43 @@
+#page-compte .compte-cartes,
+#page-changemdp {
+  margin-top: 1rem;
+}
+
+#page-changemdp {
+  max-width: 640px;
+}
+
+#page-compte .compte-cartes .card {
+  height: 100%;
+}
+
+#page-compte .card-header {
+  font-weight: 600;
+}
+
+#page-compte .card-header i,
+#mdp_conditions i {
+  width: 1.25em;
+}
+
+#page-compte .card .row > label,
+#page-compte .form-check-label {
+  font-weight: normal;
+}
+
+#mdp_conditions li {
+  margin: 0.15rem 0;
+}
+
+/* 1rem ne vaut que 10 px avec les thèmes de GRR */
+#page-compte .form-select {
+  height: auto;
+  font-size: inherit;
+}
+
+#page-compte .compte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 2rem;
+}
