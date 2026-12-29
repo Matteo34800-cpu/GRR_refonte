@@ -47,6 +47,7 @@ final readonly class BookingWriter
     {
         $content = $this->contents->build($submission, $room, $fields);
         $existing = $submission->existingIn($room);
+        $previousRoom = $existing?->room();
         $moderation = $this->moderation->stateAfterChange($submission->access, $room, $existing);
         $booking = match (true) {
             null !== $submission->input->repetition => $this->createSeries($submission, $submission->input->repetition, $room, $occurrences, $content, $moderation),
@@ -60,6 +61,7 @@ final readonly class BookingWriter
             null === $existing ? BookingAction::Created : BookingAction::Changed,
             $submission->user,
             !$isManager || $submission->input->notifiesBeneficiary,
+            $previousRoom,
         );
     }
 

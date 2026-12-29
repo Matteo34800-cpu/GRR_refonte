@@ -1,0 +1,89 @@
+# Modèles de mails par défaut, sans le préfixe « mails_ » de leur nom en base
+entete:
+  body: '<p><strong>%nomdusite%</strong></p><hr>'
+pied:
+  body: '<hr><p><small>%nomdusite% - %urlgrr%</small></p><p><small>%liendesinscription%</small></p>'
+creationcompte:
+  subject: '[%nomdusite%] Ditt konto har skapats'
+  body: '<p>Hej %prenom% %nom%,</p><p>Ett konto har skapats åt dig på %urlgrr%.</p><p>Användarnamn: %identifiant%<br>Lösenord: %motdepasse%</p><p>Av säkerhetsskäl rekommenderar vi att du ändrar ditt lösenord efter din första inloggning.</p><p>---</p><p>Svara inte på det här meddelandet.</p>'
+demandecompte2:
+  subject: '[Resultat] Ansökan om konto %formnom% %formprenom%'
+  body: '<p>Hej,</p><p>Din ansökan om ett konto på %urlgrr% har godkänts.<br>Du kan nu logga in med användarnamnet nedan.<br>Användarnamn: %identifiant%<br>Lösenord: Det som du angav i din ansökan.</p><p><br></p><p>---</p>Svara inte på det här meddelandet.<p></p>'
+demandecompte3:
+  subject: '[Resultat] Ansökan om konto %formnom% %formprenom%'
+  body: '<p>Hej,</p><p>Din ansökan om ett konto på %urlgrr% har avslagits.</p><p>---</p>Svara inte på det här meddelandet.<p></p>'
+demandecompte:
+  subject: 'Ansökan om konto %formnom% %formprenom%'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Ansökan om konto för: %formnom% %formprenom%<br>E-post: %formemail%<br>Telefon: %formtelephone%<br>Kommentar: %formcommentaire%</p><p><br></p><p>---</p><p>Svara inte på det här meddelandet.<br></p>'
+doubleauth:
+  subject: '[%nomdusite%] Din inloggningskod'
+  body: '<p>Hej %prenom% %nom%,</p><p>Här är din inloggningskod för %urlgrr%:</p><p style="font-size:24px;letter-spacing:4px;"><b>%code%</b></p><p>Den är giltig i %dureevalidite% minuter och kan bara användas en gång. Dela den inte med någon.</p><p>Om du inte har försökt logga in bör du byta lösenord.</p><p>---</p><p>Svara inte på det här meddelandet.</p>'
+reinitmdp:
+  subject: '[%nomdusite%] Återställning av ditt lösenord'
+  body: '<p>Hej %prenom% %nom%,</p><p>En begäran om återställning av lösenordet har gjorts för ditt konto <b>%identifiant%</b> på %urlgrr%.</p><p>Klicka på följande länk för att välja ett nytt lösenord:<br>%lienreinit%</p><p>Länken är giltig i %dureevalidite% minuter och kan bara användas en gång. Om det inte var du som gjorde begäran kan du bortse från det här meddelandet: ditt lösenord ändras inte.</p><p>---</p><p>Svara inte på det här meddelandet.</p>'
+resa_1_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Ny bokning %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har bokat %ressource% (%domaine%)</p><p><br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------</p><p>%raisonmail%<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p><p></p><p></p></p>'
+resa_1_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Ny bokning %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p>Användaren %logincompletuser% har bokat %ressource% (%domaine%) åt dig </p><p><p><br></p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p><p></p><p></p><p></p></p>'
+resa_2_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Ändring av en bokning %enattentemoderation%'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har ändrat bokningen av resursen %ressource% (%domaine%)</p><p><br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p><p>%resaconfirmation%</p><p><br></p><p>------</p><p>%raisonmail%<br></p><p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<br></p>'
+resa_2_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Ändring av en bokning %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har ändrat bokningen av resursen %ressource% (%domaine%) som du hade gjort.</p><p><br></p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p></p>'
+resa_2_3:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Bokning väntar på godkännande'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Följande bokning av %ressource% (%domaine%) väntar på godkännande</p><p>Bokad av %logincompletuser%</p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p>'
+resa_3_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Borttagning av en bokning %enattentemoderation%'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har tagit bort bokningen av %ressource% (%domaine%)</p><p><br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><br><p>------</p><p>%raisonmail%</p><p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<br></p><p></p>'
+resa_3_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Borttagning av en bokning %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p>Användaren %logincompletuser% har tagit bort bokningen av resursen %ressource% (%domaine%) som du hade gjort.</p><p><p><br></p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p></p>'
+resa_3_3:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Borttagning av en bokning'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har tagit bort bokningsförfrågan för resursen %ressource% (%domaine%)</p><p><br></p><p><u>Påminnelse om förfrågan:</u><br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p><br></p><p></p><p>------</p><p>%raisonmail%<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p>'
+resa_4_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Borttagning av en bokning %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Tidsfristen för att bekräfta bokningen har passerat.</p><p>Automatisk borttagning av bokningen av resursen %ressource% (%domaine%) </p><p><br></p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p></p>'
+resa_4_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Borttagning av en bokning %enattentemoderation%'
+  body: '<p><p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Tidsfristen för att bekräfta bokningen har passerat.</p><p>Automatisk borttagning av bokningen av resursen %ressource% (%domaine%) </p><p><br></p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%</p><p><p><br></p><p>------<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p></p>'
+resa_5_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Bokning väntar på godkännande'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Följande bokning av %ressource% (%domaine%) väntar på godkännande</p><p>Bokad av %logincompletuser%</p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p>'
+resa_5_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Bokning väntar på godkännande'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Din förfrågan väntar på godkännande.</p><p>Du meddelas så snart resursens ansvarige har fattat ett beslut.</p><p><br></p><p><u>Påminnelse om förfrågan:</u></p><p> Resurs: %ressource% (%domaine%)<br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p><br></p><p>------</p><p>%raisonmail%<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p><p></p>'
+resa_5_3:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Behandling av en bokning som väntar på godkännande'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>En bokningsförfrågan behöver godkännas:</p><p>%urldetail%<br></p><p>Följande bokning av %ressource% (%domaine%) väntar på godkännande</p><p>Bokad av %logincompletuser%</p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%'
+resa_6_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Behandling av en bokning som väntar på godkännande'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har behandlat bokningsförfrågan för resursen %ressource% (%domaine%) i användarens namn %logincompletbeneficiaire%</p><p><font style="background-color: rgb(255, 255, 0);" color="#000000">%decisionmoderation%</font></p><p>%decisionmotif%</p><p>Visa detaljer:</p><p>%urldetail%</p><p><br></p><p><u>Påminnelse om förfrågan:</u><br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><br><p>------</p><p>%raisonmail%</p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p>'
+resa_6_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Behandling av en bokning som väntar på godkännande'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Användaren %logincompletuser% har behandlat din bokningsförfrågan för resursen %ressource% (%domaine%)</p><p><font style="background-color: rgb(255, 255, 0);" color="#000000">%decisionmoderation%</font></p><p>%decisionmotif%</p><p>Visa detaljer:</p><p>%urldetail%</p><p><br></p><p><u>Påminnelse om förfrågan:</u><br></p><p>Bokning i användarens namn %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p><br></p><p></p><p>------</p><p>%raisonmail%<br></p>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%<p></p><p></p><p></p>'
+resa_7_1:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Meddelande om försening'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Resursen<b> %ressource%</b> (%domaine%) <u>har inte lämnats tillbaka</u>.<br></p>Låntagarens namn: %logincompletbeneficiaire%<p></p><p></p><p>%maildestinataire%<br></p>När resursen har lämnats tillbaka går du till följande adress för att ändra bokningens status:<p></p>%urldetail%<p></p><p></p><p><br></p>------<p></p><p>%raisonmail%<br>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%</p><p></p><p></p><p></p><p></p><p></p>'
+resa_7_2:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Meddelande om försening'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><br><p>Om vi inte misstar oss har resursen <b>%ressource%</b> (%domaine%) som du har lånat inte lämnats tillbaka. Om detta är ett misstag kan du bortse från det här meddelandet.</p><p><br></p><p>Bokning i användarens namn: %logincompletbeneficiaire%</p><p>Bokningens början: %resadatedebut%<br></p><p>Längd: %resaduree%</p><p>%resanom%<br></p><p>%resadescription%<br></p><p>%resachampsadditionnels%</p><p>Typ: %resatype%</p><p>%resaperiodique%</p>%resaconfirmation%<p><br></p><p></p>------<p></p><p>%raisonmail%<br>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%</p><p></p>'
+resa_7_3:
+  subject: 'GRR: meddelande %ressource% - %resadatedebut% - Meddelande om försening'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Resursen<b> %ressource%</b> (%domaine%) <u>har inte lämnats tillbaka</u>.<br></p>Låntagarens namn: %logincompletbeneficiaire%<p></p><p></p><p>%maildestinataire%<br></p>När resursen har lämnats tillbaka går du till följande adress för att ändra bokningens status:<p></p>%urldetail%<p></p><p></p><p><br></p>------<p></p><p>%raisonmail%<br>Om du inte längre vill få dessa automatiska meddelanden kan du skriva till GRR-administratören: %webmasteremail%</p><p></p><p></p><p></p><p></p><p></p>'
+test:
+  subject: 'Test från %urlgrr%'
+  body: '<p>Välkommen till <span style="background-color: rgb(255, 255, 0);"><font style="background-color: rgb(255, 255, 0);" color="#000000"></font>%nomdusite%</span> hos %nometablissement%<br></p>Det här meddelandet <b>bekräftar </b>konfigurationen av din e-postserver.<p></p><p></p><p><br></p><p>E-post skickad från administrationen av ditt GRR.<br><br></p><p></p><p></p>'
+demanderesa:
+  subject: 'Bokningsförfrågan %ressource%: %formprenom% %formnom%'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Ny bokningsförfrågan, väntar på godkännande av en ansvarig:</p><p>Sökande: %formprenom% %formnom%<br>E-post: %formemail%<br>Telefon: %formtelephone%</p><p>Område: %domaine%<br>Resurs: %ressource%<br>Start: %resadatedebut%<br>Slut: %resadatefin%<br>Ämne: %resadescription%</p><p>---</p><p>Svara inte på detta e-postmeddelande.</p>'
+demanderesa2:
+  subject: 'Din bokningsförfrågan har godkänts'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Hej %formprenom% %formnom%,</p><p>Din bokningsförfrågan har godkänts.</p><p>Område: %domaine%<br>Resurs: %ressource%<br>Start: %resadatedebut%<br>Slut: %resadatefin%<br>Ämne: %resadescription%</p><p>---</p><p>Svara inte på detta e-postmeddelande.</p>'
+demanderesa3:
+  subject: 'Din bokningsförfrågan har avslagits'
+  body: '<p>%nometablissement% - Automatiskt meddelande från GRR-webbplatsen: %urlgrr%</p><p>Hej %formprenom% %formnom%,</p><p>Din bokningsförfrågan har avslagits.</p><p>Område: %domaine%<br>Resurs: %ressource%<br>Start: %resadatedebut%<br>Slut: %resadatefin%<br>Ämne: %resadescription%</p><p>Skäl: %decisionmotif%</p><p>---</p><p>Svara inte på detta e-postmeddelande.</p>'

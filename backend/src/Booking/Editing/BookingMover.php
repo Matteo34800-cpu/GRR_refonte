@@ -39,6 +39,7 @@ final readonly class BookingMover
     {
         $this->lock->during(function () use ($booking, $room, $range, $user, $access): void {
             $this->verify($booking, $room, $range, $user, $access);
+            $previousRoom = $booking->room();
             $changes = new BookingChanges($booking, $this->time);
             $booking->move($room, $range->start, $range->end);
             if ('' === $changes->toHtml()) {
@@ -47,7 +48,7 @@ final readonly class BookingMover
             $booking->changeAlone();
             $booking->moderate($this->moderation->stateAfterChange($access, $room, $booking));
             $this->entityManager->wrapInTransaction(fn () => $this->history->add($booking, BookingAction::Changed, $user, $changes->toHtml()));
-            $this->events->dispatch(new BookingSaved($booking, BookingAction::Changed, $user, true));
+            $this->events->dispatch(new BookingSaved($booking, BookingAction::Changed, $user, true, $previousRoom));
         });
     }
 

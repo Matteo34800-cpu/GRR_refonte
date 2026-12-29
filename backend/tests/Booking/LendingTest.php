@@ -26,14 +26,14 @@ final class LendingTest extends PlanningTestCase
     {
         self::assertSame(['returned', null], [$this->lending($this->first)['state'], $this->lending($this->first)['current']]);
 
-        self::assertSame(204, $this->track($this->first, ['state' => 'borrowed', 'isKeyGiven' => true, 'isMailReceived' => false]));
+        self::assertSame(200, $this->track($this->first, ['state' => 'borrowed', 'isKeyGiven' => true, 'isMailReceived' => false]));
         $lending = $this->lending($this->second);
         self::assertSame([null, $this->first, 'Bob Martin'], [$lending['state'], $lending['current']['bookingId'], $lending['current']['borrower']['name']]);
         self::assertSame([1, 1], array_values((array) $this->connection->fetchAssociative('SELECT clef, courrier FROM grr_entry WHERE id = ?', [$this->first])), 'le courrier n’est pas suivi');
 
-        self::assertSame(204, $this->track($this->second, ['isKeyGiven' => true]));
+        self::assertSame(200, $this->track($this->second, ['isKeyGiven' => true]));
         self::assertSame('borrowed', $this->lending($this->first)['state']);
-        self::assertSame(204, $this->track($this->second, ['state' => 'borrowed']));
+        self::assertSame(200, $this->track($this->second, ['state' => 'borrowed']));
         self::assertNull($this->lending($this->first)['state']);
         self::assertSame('borrowed', $this->lending($this->second)['state']);
     }
@@ -45,7 +45,7 @@ final class LendingTest extends PlanningTestCase
         $this->setting('automatic_mail', '1');
         $this->connection->update('grr_utilisateurs', ['email' => 'bob@example.org'], ['login' => 'BOB']);
         self::assertTrue($this->lending($this->first)['canRemind']);
-        self::assertSame(204, $this->track($this->first, ['state' => 'borrowedWithReminder']));
+        self::assertSame(200, $this->track($this->first, ['state' => 'borrowedWithReminder']));
         self::assertTrue($this->getJson("/api/bookings/{$this->first}")['isBorrowed']);
     }
 

@@ -1,0 +1,4 @@
+framework:
+    # Le transport vient des réglages de GRR : App\Mail\ConfiguredTransport
+    mailer:
+        enabled: false

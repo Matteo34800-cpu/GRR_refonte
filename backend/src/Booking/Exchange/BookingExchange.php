@@ -85,8 +85,8 @@ final readonly class BookingExchange
                 $this->history->add($first, BookingAction::Exchanged, $user, $firstLog);
                 $this->history->add($second, BookingAction::Exchanged, $user, $secondLog);
             });
-            $this->events->dispatch(new BookingSaved($first, BookingAction::Changed, $user, true));
-            $this->events->dispatch(new BookingSaved($second, BookingAction::Changed, $user, true));
+            $this->events->dispatch(new BookingSaved($first, BookingAction::Changed, $user, true, $firstRoom));
+            $this->events->dispatch(new BookingSaved($second, BookingAction::Changed, $user, true, $secondRoom));
         });
     }
 

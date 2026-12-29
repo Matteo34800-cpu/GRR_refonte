@@ -136,6 +136,12 @@ class Room
         return StoredText::decode($this->description);
     }
 
+    /** Saisie par l'administrateur avec un éditeur : c'est du HTML. */
+    public function commentHtml(): string
+    {
+        return $this->comment;
+    }
+
     public function capacity(): int
     {
         return $this->capacity;

@@ -49,6 +49,27 @@ final class Settings implements ResetInterface
         return !\in_array($this->string('grr_mail_method'), ['', 'bloque'], true);
     }
 
+    /** Adresse publique de GRR, pour les liens envoyés par mail. */
+    public function siteUrl(string $path = ''): string
+    {
+        $url = $this->string('grr_url');
+
+        return '' === $url ? '' : rtrim($url, '/').'/'.$path;
+    }
+
+    public function write(string $name, string $value): void
+    {
+        $this->connection->executeStatement(\sprintf('REPLACE INTO %s (NAME, VALUE) VALUES (?, ?)', $this->tables->name('setting')), [$name, $value]);
+        $this->reset();
+    }
+
+    /** Garde la valeur déjà enregistrée par une autre requête au même moment. */
+    public function writeOnce(string $name, string $value): void
+    {
+        $this->connection->executeStatement(\sprintf('INSERT IGNORE INTO %s (NAME, VALUE) VALUES (?, ?)', $this->tables->name('setting')), [$name, $value]);
+        $this->reset();
+    }
+
     public function reset(): void
     {
         $this->values = null;

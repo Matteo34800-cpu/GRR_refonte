@@ -62,6 +62,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'default_language', length: 8)]
     private string $locale = '';
 
+    #[ORM\Column(name: 'desactive_mail')]
+    private bool $refusesMails = false;
+
     public function __construct(string $login)
     {
         $this->login = $login;
@@ -122,6 +125,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[\Deprecated]
     public function eraseCredentials(): void
     {
+    }
+
+    /** Compte actif, avec une adresse, qui n'a pas refusé les notifications. */
+    public function canBeNotified(): bool
+    {
+        return $this->isActive() && '' !== $this->email && !$this->refusesMails;
     }
 
     public function isActive(): bool
