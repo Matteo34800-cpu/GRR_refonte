@@ -11,6 +11,7 @@ import { useBooking, useDeleteBooking, type BookingDetails, type DeletionScope, 
 import { useBookingFormat } from './format';
 import './bookings.css';
 import { ModerationForm } from './moderation/ModerationForm';
+import { ParticipantsSection } from './participants/ParticipantsSection';
 import { SeriesSection } from './SeriesSection';
 
 interface Props {
@@ -53,6 +54,7 @@ export function BookingSheet({ id, page, onDone }: Props) {
             <Details booking={booking} />
           </tbody>
         </table>
+        {booking.participants && <ParticipantsSection booking={booking} participants={booking.participants} />}
         <Actions booking={booking} editUrl={editUrl} onDelete={() => confirmDeletion('single', 'deleteentry')} />
       </fieldset>
       {booking.series && (

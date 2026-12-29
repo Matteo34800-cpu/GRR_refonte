@@ -28,7 +28,8 @@ const booking: BookingDetails = {
   confirmBefore: null,
   moderation: null,
   series: null,
-  can: { change: true, copy: true, swap: false, delete: true, moderate: false, seeHistory: true },
+  participants: null,
+  can: { change: true, copy: true, swap: false, delete: true, participate: false, registerOthers: false, moderate: false, seeHistory: true },
 };
 
 const series: Series = {
@@ -173,4 +174,31 @@ test('refuse toute la série depuis la fiche, avec un motif', async () => {
   const call = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST');
   expect(JSON.parse(call?.[1]?.body as string)).toEqual({ bookingIds: [7], isAccepted: false, wholeSeries: true, reason: 'Travaux' });
   await waitFor(() => expect(screen.queryByText('moderate_entry')).toBeNull());
+});
+
+test('s’inscrit, puis inscrit d’autres personnes', async () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  const { fetchMock } = renderBooking(
+    {
+      participants: { max: 3, people: [{ name: 'Zoé', isUnknown: false, contactUrl: null }], includesViewer: false },
+      can: { ...booking.can, participate: true, registerOthers: true },
+    },
+    {
+      'PUT /api/bookings/7/participation': { body: {} },
+      'GET /api/bookings/7/participants': { body: { people: [{ login: 'BOB', name: 'Martin Bob' }, { login: 'ZOE', name: 'Roy Zoé' }], registered: ['ZOE'] } },
+      'PUT /api/bookings/7/participants': { body: {} },
+    },
+  );
+
+  await userEvent.click(await screen.findByRole('button', { name: 'participant_validation' }));
+  expect(fetchMock).toHaveBeenCalledWith('/api/bookings/7/participation', expect.objectContaining({ method: 'PUT' }));
+  expect(screen.getByText('1/3')).toBeVisible();
+
+  await userEvent.click(screen.getByRole('button', { name: 'participant_register_form' }));
+  await userEvent.selectOptions(await screen.findByRole('listbox', { name: 'participant_register_form' }), 'BOB');
+  await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }));
+  await userEvent.click(screen.getByRole('button', { name: 'save' }));
+
+  const call = fetchMock.mock.calls.find(([url, options]) => url === '/api/bookings/7/participants' && options?.method === 'PUT');
+  expect(JSON.parse(call?.[1]?.body as string)).toEqual({ logins: ['ZOE', 'BOB'] });
 });

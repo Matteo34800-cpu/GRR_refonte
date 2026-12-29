@@ -53,7 +53,9 @@ export interface BookingDetails {
   confirmBefore: CalendarDate | null;
   moderation: { state: 'pending' | 'accepted' | 'refused'; moderator: string | null; reason: string | null } | null;
   series: Series | null;
-  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; moderate: boolean; seeHistory: boolean };
+  /** Null si la réservation n'accepte pas de participants. */
+  participants: { max: number; people: Person[]; includesViewer: boolean } | null;
+  can: { change: boolean; copy: boolean; swap: boolean; delete: boolean; participate: boolean; registerOthers: boolean; moderate: boolean; seeHistory: boolean };
 }
 
 export interface HistoryEntry {
