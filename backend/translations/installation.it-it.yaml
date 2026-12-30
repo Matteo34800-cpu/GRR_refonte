@@ -1,4 +1,4 @@
-# Italiano : textes de l'assistant d'installation (installation/install_mysql.php).
+# Italiano : textes de l'assistant d'installation.
 # Toute clé absente ici est lue dans installation.fr-fr.yaml (langue de repli).
 titre: 'Installazione di GRR'
 marque: 'GRR - Installazione'
@@ -19,10 +19,6 @@ alerte_version: 'Versione di sviluppo, non usare in produzione!'
 alerte_version_lien: "Trova un'altra versione"
 droits_titre: 'Installazione del database %dbsys%: problema di permessi di accesso'
 droits_ecriture: 'Il file «%fichier%» non è scrivibile.'
-droits_creation: 'Impossibile creare il file «%fichier%».'
-droits_manuel: 'Puoi anche compilare manualmente il file «%fichier%».'
-droits_renommer: 'Puoi rinominare manualmente il file «%fichier%.ori» in «%fichier%» e assegnargli i permessi necessari.'
-droits_renommer_suite: 'Una volta rinominato il file «%fichier%.ori» in «%fichier%», puoi anche compilare manualmente il file «%fichier%».'
 droits_ftp: "Ad esempio, puoi usare il tuo client FTP per risolvere il problema oppure contattare l'amministratore tecnico. Una volta fatto, potrai continuare."
 continuer: Continua
 prerequis_titre: 'Prima di iniziare'
@@ -36,12 +32,8 @@ col_commentaire: Commento
 et: e
 controle_manuel: 'Da verificare manualmente'
 installer: 'Installa GRR'
-php_inferieur: 'La tua versione di PHP è inferiore a quella richiesta.'
-php_non_validee: 'La tua versione di PHP sembra corretta ma non è ancora stata convalidata.'
-php_incompatible: 'GRR non è ancora compatibile con questa versione di PHP.'
 dossier_ecriture: 'Scrittura in «%dossier%»'
 dossier_refuse: 'Il server web non può scrivere in: %dossiers%. Assegnagli i permessi di scrittura su queste cartelle.'
-verifier_nouveau: 'Verifica di nuovo'
 connexion_titre: 'Connessione al server SQL:'
 connexion_echec: 'La connessione al server SQL non è riuscita.'
 connexion_reussie: 'La connessione al server SQL è riuscita.'
@@ -58,11 +50,6 @@ selection_titre: 'Selezione del database:'
 selection_impossible: 'Impossibile selezionare o creare il database.'
 nom_invalide: 'Il nome del database e il prefisso delle tabelle possono contenere solo lettere non accentate, cifre e il carattere «_».'
 creation_echec: "L'operazione non è riuscita. Seleziona un altro database o creane uno nuovo. Verifica le informazioni fornite dal tuo provider di hosting."
-requetes_erreur: 'Query in errore:'
-sql_incomplete: 'Query incompleta alla fine di tables.my.sql: %requete%'
-sql_illisible: 'Impossibile leggere il file tables.my.sql.'
-sql_reglages: 'Impostazioni predefinite: %erreur%'
-sql_mails: 'Modelli di e-mail predefiniti: %erreur%'
 etape2_titre: 'Passaggio 2 - Scelta del database'
 choisir_base: 'Scegli il tuo database:'
 plusieurs_bases: 'Il server %dbsys% contiene diversi database. Seleziona quello in cui vuoi installare GRR:'
