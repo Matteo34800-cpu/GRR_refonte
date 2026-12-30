@@ -9,10 +9,11 @@ use App\Shared\Database\Tables;
 use App\User\User;
 use App\User\UserStatus;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
 final readonly class UserAccessLoader
 {
-    public function __construct(private Connection $connection, private Tables $tables, private Settings $settings)
+    public function __construct(private Connection $connection, private Tables $tables, private Settings $settings, private RoleHierarchyInterface $roles)
     {
     }
 
@@ -31,7 +32,7 @@ final readonly class UserAccessLoader
                 UserStatus::User, UserStatus::UserManager => AccessLevel::User,
                 UserStatus::Administrator => AccessLevel::Administrator,
             },
-            managesUsers: UserStatus::UserManager === $status,
+            managesUsers: \in_array('ROLE_USER_MANAGER', $this->roles->getReachableRoleNames($user->getRoles()), true),
             administeredSites: $multisite ? $this->ids('j_useradmin_site', 'id_site', $login) : [],
             administeredAreas: $this->ids('j_useradmin_area', 'id_area', $login),
             managedRooms: $this->ids('j_user_room', 'id_room', $login),

@@ -12,14 +12,14 @@ enum UserStatus: string
     case UserManager = 'gestionnaire_utilisateur';
     case Administrator = 'administrateur';
 
-    /** @return list<string> */
-    public function roles(): array
+    /** Rôle Symfony, qui comprend ceux des statuts inférieurs (role_hierarchy dans security.yaml). */
+    public function role(): string
     {
         return match ($this) {
-            self::Visitor => ['ROLE_VISITOR'],
-            self::User => ['ROLE_USER'],
-            self::UserManager => ['ROLE_USER', 'ROLE_USER_MANAGER'],
-            self::Administrator => ['ROLE_USER', 'ROLE_USER_MANAGER', 'ROLE_ADMIN'],
+            self::Visitor => 'ROLE_VISITOR',
+            self::User => 'ROLE_USER',
+            self::UserManager => 'ROLE_USER_MANAGER',
+            self::Administrator => 'ROLE_ADMIN',
         };
     }
 }
