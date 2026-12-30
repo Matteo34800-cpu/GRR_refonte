@@ -1,7 +1,7 @@
 import { useI18n } from '../../../shared/i18n/i18n';
 import { Checkbox } from './fields';
 
-export interface CheckboxGroup {
+interface CheckboxGroup {
   title?: string;
   options: { id: number; name: string }[];
 }

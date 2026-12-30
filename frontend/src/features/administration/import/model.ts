@@ -34,7 +34,7 @@ export interface CsvContent {
   rows: string[][];
 }
 
-export interface Problem {
+interface Problem {
   error: string;
   params: Record<string, string | number>;
 }

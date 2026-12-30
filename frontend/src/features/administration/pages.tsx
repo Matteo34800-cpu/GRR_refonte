@@ -52,7 +52,7 @@ import { AccountRequestsPage } from './users/AccountRequestsPage';
 import { UserFormPage } from './users/UserFormPage';
 import { UsersPage } from './users/UsersPage';
 
-export interface AdminPageDefinition {
+interface AdminPageDefinition {
   /** Clé de traduction du titre. */
   title: string;
   subtitle?: string;

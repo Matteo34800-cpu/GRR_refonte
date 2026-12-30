@@ -25,7 +25,7 @@ export interface BookingTypeList {
   missingLetters: string[];
 }
 
-export interface AreaBookingTypes {
+interface AreaBookingTypes {
   areaName: string;
   types: BookingTypeRow[];
   used: number[];

@@ -36,7 +36,7 @@ export interface RoomAccess extends Place {
   bookers: Person[] | null;
 }
 
-export interface AreaAccess {
+interface AreaAccess {
   name: string;
   isRestricted: boolean;
   administrators: Person[];

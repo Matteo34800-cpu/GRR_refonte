@@ -165,7 +165,7 @@ export interface MonthsPlanning {
   areas: BookingList[];
 }
 
-export interface HomeView {
+interface HomeView {
   view: string;
   area: number | null;
   room: number | null;

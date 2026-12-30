@@ -58,7 +58,7 @@ export const useDatabaseChoice = () => useMutation({ mutationFn: (choice: { conn
 
 export const useInstall = () => useMutation({ mutationFn: (request: { connection: Connection; site: NewSite }) => api.post<void>('/installation', request) });
 
-export interface Upgrade {
+interface Upgrade {
   isNeeded: boolean;
   version: string;
   newVersion: string;
