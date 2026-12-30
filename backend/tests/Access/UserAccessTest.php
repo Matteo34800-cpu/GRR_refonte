@@ -38,7 +38,7 @@ final class UserAccessTest extends DatabaseTestCase
 
         self::assertSame($level, $this->access()->highestLevel());
         self::assertSame($level, $this->access()->levelOn($this->find(Room::class, $this->room)));
-        self::assertSame('gestionnaire_utilisateur' === $status, $this->access()->managesUsers);
+        self::assertSame(\in_array($status, ['gestionnaire_utilisateur', 'administrateur'], true), $this->access()->managesUsers);
     }
 
     /** @return iterable<array{string, AccessLevel}> */
@@ -58,6 +58,7 @@ final class UserAccessTest extends DatabaseTestCase
 
         $this->connection->update('grr_utilisateurs', ['etat' => 'inactif', 'statut' => 'administrateur'], ['login' => 'ALICE']);
         self::assertSame(AccessLevel::Anonymous, $this->access()->highestLevel());
+        self::assertFalse($this->access()->managesUsers);
     }
 
     public function testRoomManager(): void

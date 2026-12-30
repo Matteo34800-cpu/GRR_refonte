@@ -89,12 +89,11 @@ final readonly class WidgetData
     private function toDo(UserAccess $access): array
     {
         $managesRooms = $access->highestLevel()->atLeast(AccessLevel::AreaAdministrator);
-        $managesUsers = $access->managesUsers || AccessLevel::Administrator === $access->highestLevel();
 
         return [
             'moderations' => $managesRooms ? \count($this->moderation->pending($access)) : null,
             'bookingRequests' => $managesRooms ? \count($this->bookingRequests->pending($access)) : null,
-            'accountRequests' => $managesUsers && $this->accountRequests->areOpen() ? $this->accountRequests->countPending($access) : null,
+            'accountRequests' => $access->managesUsers && $this->accountRequests->areOpen() ? $this->accountRequests->countPending($access) : null,
         ];
     }
 

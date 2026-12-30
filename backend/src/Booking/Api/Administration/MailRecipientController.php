@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Booking\Api\Administration;
 
 use App\Access\AccessLevel;
-use App\Access\LevelVoter;
 use App\Access\PlaceVoter;
 use App\Access\UserAccess;
 use App\Administration\AdminPage;
@@ -55,7 +54,7 @@ final readonly class MailRecipientController
     }
 
     #[Route(methods: ['PUT'])]
-    #[IsGranted(LevelVoter::ADMINISTRATOR)]
+    #[IsGranted('ROLE_ADMIN')]
     public function changeSettings(#[MapRequestPayload] AlwaysConfirms $chosen): JsonResponse
     {
         $this->settings->write('send_always_mail_to_creator', (string) (int) $chosen->alwaysConfirms);

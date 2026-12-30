@@ -68,7 +68,6 @@ enum AdminPage: string implements OpensAdminPage
     public function isOpenTo(UserAccess $access, Settings $settings): bool
     {
         $level = $access->highestLevel();
-        $managesUsers = $access->managesUsers || AccessLevel::Administrator === $level;
 
         return match ($this) {
             self::Dashboard => $access->canAdministrate(),
@@ -76,10 +75,10 @@ enum AdminPage: string implements OpensAdminPage
             self::BookingSettings, self::BulkBooking, self::BulkDeletion, self::MailRecipients => $level->atLeast(AccessLevel::AreaAdministrator),
             self::Room => $level->atLeast($settings->int('acces_config') ?: AccessLevel::RoomManager->value),
             self::StatusMapping => $level->atLeast(AccessLevel::SiteAdministrator) && $settings->bool('sso_ac_corr_profil_statut'),
-            self::Users, self::Groups, self::ConnectionLog => $managesUsers,
-            self::AccountRequests => $managesUsers && $settings->bool('fct_crea_cpt'),
+            self::Users, self::Groups, self::ConnectionLog => $access->managesUsers,
+            self::AccountRequests => $access->managesUsers && $settings->bool('fct_crea_cpt'),
             // Sans connexion externe, il n'y a rien à purger
-            self::AccountPurge => $managesUsers && ('' !== $settings->string('ldap_statut') || '' !== $settings->string('sso_statut') || !\in_array($settings->string('imap_statut'), ['', 'no_imap'], true)),
+            self::AccountPurge => $access->managesUsers && ('' !== $settings->string('ldap_statut') || '' !== $settings->string('sso_statut') || !\in_array($settings->string('imap_statut'), ['', 'no_imap'], true)),
             self::Sites, self::SiteAdministrators, self::SiteAccess => AccessLevel::Administrator === $level && $settings->bool('module_multisite'),
             self::CycleDays => AccessLevel::Administrator === $level && $settings->bool('jours_cycles_actif'),
             default => AccessLevel::Administrator === $level,

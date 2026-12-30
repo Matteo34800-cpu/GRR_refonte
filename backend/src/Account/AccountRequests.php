@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Account;
 
-use App\Access\AccessLevel;
 use App\Access\UserAccess;
 use App\Localization\Locales;
 use App\Mail\MailQueue;
@@ -127,9 +126,7 @@ final readonly class AccountRequests
 
     public function countPending(UserAccess $access): int
     {
-        $isManager = $access->managesUsers || AccessLevel::Administrator === $access->highestLevel();
-
-        return $isManager && $this->areOpen()
+        return $access->managesUsers && $this->areOpen()
             ? $this->entityManager->getRepository(AccountRequest::class)->count(['status' => AccountRequest::PENDING])
             : 0;
     }

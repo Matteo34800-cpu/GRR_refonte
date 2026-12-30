@@ -6,6 +6,7 @@ namespace App\Tests\Authentication;
 
 use App\Tests\Support\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
 
 final class LoginTest extends DatabaseTestCase
 {
@@ -27,6 +28,25 @@ final class LoginTest extends DatabaseTestCase
     public function testAnonymousVisitorHasNoUser(): void
     {
         self::assertNull($this->getJson('/api/me')['user']);
+    }
+
+    public function testADeactivatedAccountLosesItsRightsAtOnce(): void
+    {
+        $this->updateUser(['statut' => 'administrateur']);
+        $this->login('ALICE');
+        $this->getJson('/api/admin/dashboard');
+
+        $this->updateUser(['etat' => 'inactif']);
+
+        self::assertNull($this->getJson('/api/me')['user']);
+        $this->getJson('/api/admin/dashboard', 401);
+    }
+
+    public function testOneRoleIncludesThoseBelow(): void
+    {
+        $hierarchy = static::getContainer()->get(RoleHierarchyInterface::class);
+        self::assertEqualsCanonicalizing(['ROLE_ADMIN', 'ROLE_USER_MANAGER', 'ROLE_USER', 'ROLE_VISITOR'], $hierarchy->getReachableRoleNames(['ROLE_ADMIN']));
+        self::assertNotContains('ROLE_ADMIN', $hierarchy->getReachableRoleNames(['ROLE_USER_MANAGER']));
     }
 
     /** @param callable(string): string $hash */

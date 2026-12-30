@@ -211,9 +211,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return array_values(array_filter(UserStatus::cases(), $this->canGive(...)));
     }
 
+    /** Un compte désactivé perd ses droits aussitôt, même si sa session est encore ouverte. */
     public function getRoles(): array
     {
-        return $this->status()->roles();
+        return $this->isActive() ? [$this->status()->role()] : [];
     }
 
     public function getPassword(): string

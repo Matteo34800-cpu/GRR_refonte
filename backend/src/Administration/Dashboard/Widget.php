@@ -42,7 +42,7 @@ enum Widget: string
         return match ($this) {
             self::Moderation, self::Activity, self::TopRooms, self::NextBookings => $level->atLeast(AccessLevel::AreaAdministrator),
             self::Mails => AccessLevel::Administrator === $level,
-            self::Connections => $access->managesUsers || AccessLevel::Administrator === $level,
+            self::Connections => $access->managesUsers,
             default => $access->canAdministrate(),
         };
     }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Administration\Api;
 
 use App\Access\AccessLevel;
-use App\Access\LevelVoter;
 use App\Access\UserAccess;
 use App\Administration\AdminPage;
 use App\Administration\Dashboard\Layout;
@@ -74,7 +73,7 @@ final readonly class DashboardController
 
     /** Pour toutes les personnes qui n'ont pas choisi leur disposition. */
     #[Route('/default', methods: ['PUT'])]
-    #[IsGranted(LevelVoter::ADMINISTRATOR)]
+    #[IsGranted('ROLE_ADMIN')]
     public function saveDefault(#[MapRequestPayload] Layout $layout): JsonResponse
     {
         $this->layouts->saveDefault($layout->widths());
