@@ -6,7 +6,7 @@ import { Field } from './Field';
 
 export const NO_PASSWORD = { current: '', new: '', confirmation: '' };
 
-export type PasswordInput = typeof NO_PASSWORD;
+type PasswordInput = typeof NO_PASSWORD;
 
 export function isValid(input: PasswordInput, rules: PasswordRules): boolean {
   return input.current !== '' && input.new === input.confirmation && meetsAllRules(rules, input.new);

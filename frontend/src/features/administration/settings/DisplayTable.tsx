@@ -1,7 +1,7 @@
 import { useI18n } from '../../../shared/i18n/i18n';
 import type { Binding } from '../form/useForm';
 
-export interface DisplayChoice extends Binding<boolean> {
+interface DisplayChoice extends Binding<boolean> {
   id: string;
   label: string;
   /** Le réglage enregistre « cacher » et non « afficher ». */

@@ -40,7 +40,7 @@ export interface Account extends Profile {
   areas: (Option & { isRestricted: boolean; site: number | null; rooms: Option[] })[];
 }
 
-export interface PasswordChange {
+interface PasswordChange {
   current: string;
   new: string;
 }

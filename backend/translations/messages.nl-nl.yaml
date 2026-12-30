@@ -6,11 +6,9 @@ accepter_resa: 'Reservering accepteren'
 accepter_resa_serie: 'De reservering accepteren, evenals alle terugkerende reserveringen die eraan gekoppeld zijn en nog niet gemodereerd zijn.'
 acces_config_msg: 'Wie heeft toegang tot de bewerkingspagina van een middel?'
 acces_fiche_reservation_msg: 'Wie heeft toegang tot de gedetailleerde reserveringsfiche van een middel?'
-accesAnonyme: 'Anonieme toegang.'
 accesLdapNonConfigure: 'De toegang tot de LDAP-directory is niet geconfigureerd.'
 access: 'Beperkte toegang'
 accessdenied: 'Toegang geweigerd'
-csrf_refus: 'Verzoek geweigerd: het beveiligingstoken ontbreekt of is verlopen. Laad de pagina opnieuw en probeer het nog eens.'
 compte_bloque_echecs: 'Te veel mislukte aanmeldingen: deze gebruikersnaam is vanaf uw adres %duree% minuten geblokkeerd. Probeer het later opnieuw of vraag een beheerder uw wachtwoord opnieuw in te stellen.'
 accessdeniedtoomanybooking: 'Toegang geweigerd: uw reserveringsaanvraag is afgewezen omdat het maximaal toegestane aantal reserveringen zou worden overschreden!'
 action: Actie
@@ -18,20 +16,14 @@ activ_no_activ: Status
 activ_user: Actief
 activation: Activering
 active_btn_primary_: 'Primaire knoppen actief'
-active_lcs: 'De SSO-dienst van LCS inschakelen'
-Activer: Inschakelen
-Activer_export_plus_xml: 'De functie "XML-export +" inschakelen'
-Activer_export_xml: 'De functie "XML-export" inschakelen'
 activer_fonctionalite_gestion_cle: 'De functie "sleutelbeheer" inschakelen'
 activer_fonctionalite_participant: 'Wie mag de functie "deelnemer" gebruiken bij het aanmaken van een reservering'
 activer_fonctionalite_ressource_empruntee_restituee: 'De functie "middel uitgeleend/teruggebracht" inschakelen'
 Activer_log_email: 'Logboek van e-mails inschakelen'
 Activer_module_jours_cycles: Cyclusdagen
 Activer_module_multisite: Multisite
-adapter_fichiers_langue: 'Taalbestanden aanpassen'
 adapter_fichiers_langue_explain: 'GRR gebruikt taalbestanden voor de weergave. U kunt de officiële teksten vervangen door uw eigen teksten. Raadpleeg de help voor meer informatie.'
 add: Toevoegen
-add_multi_user_succeed: 'De gebruikers zijn aan de lijst toegevoegd.'
 add_multiple_user_to_list: 'Meerdere gebruikers aan de lijst toevoegen'
 add_user_succeed: 'Er is een gebruiker aan de lijst toegevoegd.'
 add_user_to_list: 'Een gebruiker aan de lijst toevoegen:'
@@ -39,21 +31,6 @@ addarea: 'Een domein toevoegen'
 addentry: 'Een reservering toevoegen'
 addroom: 'Een middel toevoegen'
 addsite: 'Een site toevoegen'
-adm_cfg5_err1: 'Fout 1 - De module kon niet worden geïmporteerd: de enige toegestane extensie is zip.'
-adm_cfg5_err2: 'Fout 2 - De module kon niet worden geïmporteerd: de enige toegestane extensie is zip.'
-adm_cfg5_err3d: 'Fout 3 - De module kon niet worden geïmporteerd: overdrachtsprobleem. Het bestand '
-adm_cfg5_err3f: |4
-     kon niet naar de map "temp" worden overgebracht. Meld dit probleem aan de serverbeheerder.
-adm_cfg5_err5: |
-    Fout 5 - De module kon niet worden opgeslagen: schrijfprobleem in de map "temp". Meld dit probleem aan de serverbeheerder.
-adm_cfg5_err6: |
-    Fout 6 - De module kon niet worden opgeslagen: het geselecteerde bestand is ongeldig!
-adm_cfg5_err7: |
-    Fout 7 - De module kon niet worden opgeslagen!
-adm_cfg5_err8: |
-    Fout 8 - De module kon niet worden geïnstalleerd
-adm_cfg5_err9: |
-    Fout 9 - Installatie geslaagd, maar het archief is niet verwijderd. Deze fout kan worden genegeerd.
 adm_cfg5_msg0: 'Het installatie- of infobestand is niet gevonden!'
 admin: Beheer
 admin_access_area: 'Toegang tot afgeschermde domeinen'
@@ -72,16 +49,10 @@ admin_alerte_dates_lien: 'Data configureren'
 admin_alerte_demo: 'Dit is een demonstratieversie! Sommige opties zijn uitgeschakeld.'
 admin_alerte_https: 'De verbinding is niet beveiligd!'
 admin_alerte_https_lien: 'HTTPS configureren'
-admin_alerte_ldap_pwd_illisible: 'Het wachtwoord van de LDAP-directory kan niet worden ontsleuteld (geheime sleutel gewijzigd of verwijderd): voer het opnieuw in.'
-admin_alerte_ldap_pwd_illisible_lien: 'LDAP configureren'
-admin_alerte_cle_secrete_absente: 'Geheime sleutel niet gedefinieerd: configuratiewachtwoorden (SMTP-server...) worden onversleuteld in de database opgeslagen.'
 admin_alerte_cle_secrete_courte: 'Geheime sleutel te kort (minimaal 32 tekens): configuratiewachtwoorden (SMTP-server...) worden onversleuteld in de database opgeslagen.'
-admin_alerte_cle_secrete_exemple: 'Voeg bijvoorbeeld toe aan personnalisation/connect.inc.php:'
-admin_alerte_cle_secrete_openssl: 'OpenSSL-extensie (AES-256-GCM) niet beschikbaar: configuratiewachtwoorden (SMTP-server...) worden onversleuteld in de database opgeslagen.'
 admin_alerte_smtp_pwd_illisible: 'Het wachtwoord van de SMTP-server kan niet worden ontsleuteld (geheime sleutel gewijzigd of verwijderd): voer het opnieuw in.'
 admin_alerte_smtp_pwd_illisible_lien: 'SMTP-server configureren'
 admin_pwd_enregistre_supprimer: 'Opgeslagen wachtwoord verwijderen'
-admin_alerte_installation: 'De installatiemap moet worden verwijderd voor een veilige installatie!'
 admin_alerte_sauvegarde: 'De laatste back-up van de database is meer dan een maand oud!'
 admin_alerte_sauvegarde_lien: 'Een back-up maken'
 admin_alerte_version_dev: 'Ontwikkelversie, niet gebruiken in productie!'
@@ -115,7 +86,6 @@ admin_reservation_bloc_valider_resa: Reserveren
 admin_reservation_bloc_valider_suppression: Verwijderen
 admin_reservation_bloc_confirmer: 'Conflicterende bestaande reserveringen worden definitief verwijderd. Doorgaan?'
 admin_reservation_bloc_resultat_creees: 'Aangemaakte reserveringen'
-admin_reservation_bloc_resultat_non_creees: 'Niet-aangemaakte reserveringen (blijvend conflict)'
 admin_reservation_bloc_resultat_supprimees: 'Verwijderde reserveringen'
 admin_reservation_bloc_nouvelle: 'Nieuwe bewerking'
 admin_reservation_bloc_aucun_domaine: 'Selecteer ten minste één domein'
@@ -133,7 +103,6 @@ admin_delete_entry_debut: 'Beginnend vanaf'
 admin_delete_entry_fin: 'Uiterlijk beëindigd op'
 admin_delete_entry_periode_entre: 'Van %debut% tot %fin%'
 admin_delete_entry_domaines: 'Betrokken domeinen'
-admin_delete_entry_tout_cocher: 'Alles aanvinken'
 admin_delete_entry_verifier: 'Controleren vóór verwijdering'
 admin_delete_entry_confirmer: 'Reserveringen die zullen worden verwijderd'
 admin_delete_entry_domaine: Domein
@@ -144,33 +113,16 @@ admin_delete_entry_resultat: '%nb% reservering(en) verwijderd'
 admin_delete_entry_date_invalide: 'Ongeldige datum'
 admin_delete_entry_plage_invalide: 'De einddatum moet na of gelijk aan de begindatum liggen'
 admin_delete_entry_aucun_domaine: 'Selecteer ten minste één domein'
-admin_delete_entry_erreur: 'Fout bij het verwijderen van de reserveringen'
 admin_calend_feries: 'Kalender van de feestdagen'
 admin_calend_feries_activer: 'Klik hier om de weergave van de feestdagen in te schakelen'
 admin_calend_feries_inactif: 'De weergave van de feestdagen moet zijn ingeschakeld om door te gaan.'
 admin_calend_ignore: 'Kalender zonder reserveringen'
-admin_calend_ignore_feries: 'Alle feestdagen aanvinken '
-admin_calend_ignore_vacances: 'Alle vakantiedagen aanvinken '
 admin_calend_jour_cycle1: 'Kalender van de "cyclusdagen"'
 admin_calend_vacances: Vakantiekalender
-admin_calend_vacances_feries: 'Vakanties en feestdagen'
 admin_cgu: Gebruiksvoorwaarden
-admin_cgu_accueil: 'De startpagina'
-admin_cgu_accueil_explain: 'Als u een startpagina instelt, worden gebruikers bij het inloggen of bij een omleiding naar deze pagina doorgestuurd.'
-admin_cgu_cgu: 'De pagina met gebruiksvoorwaarden'
-admin_cgu_choix: 'Kies de pagina die u wilt bewerken'
-admin_cgu_h2: "Beheer van de pagina's gebruiksvoorwaarden en startpagina"
-admin_cgu_h3_accueil: 'Startpagina bewerken'
-admin_cgu_record_error: 'Fout bij het opslaan van de pagina'
 admin_clean_accounts_desc: 'Met de onderstaande actie worden alle koppeltabellen van de gebruikersaccounts opgeschoond. Dit is een onderhoudsbewerking, normaal gesproken overbodig en zonder gevolgen voor de werking van GRR. Maak voor de zekerheid vooraf een back-up van de database'
 admin_config: 'Algemene configuratie'
-admin_config1: Inhoud
-admin_config11.php: Startpagina
-admin_config12.php: Weergave
 admin_config2: 'Toegang en rechten'
-admin_config3: Interactiviteit
-admin_config4: 'Beveiliging / Verbindingen'
-admin_config5: Modules
 admin_config6: Uiterlijk
 admin_config7: Functies
 admin_calend_jour_cycle_debut_invalide: 'Het nummer van de eerste dag moet tussen 1 en het aantal dagen van de cyclus liggen.'
@@ -178,15 +130,12 @@ admin_calend_jour_cycle_regeneration: 'De huidige kalender van de cyclusdagen wo
 admin_calend_jour_cycle_titre_invalide: 'De titel moet met een letter beginnen en mag maximaal 20 tekens bevatten (letters, cijfers, spaties, . _ -).'
 admin_calend_jour_cycle_tout_cocher: 'Alles aanvinken'
 admin_calend_jour_cycle_titre: 'Kalender van de "cyclusdagen"'
-admin_calend_vacances_activer: 'Klik hier om de weergave van de vakanties in te schakelen'
-admin_calend_vacances_inactif: 'De weergave van de vakanties moet zijn ingeschakeld om door te gaan.'
 admin_champ_titre: Titel
 admin_config_calend1: Kalenderinstellingen
 admin_config_calend2: 'Aanmaken/opnieuw genereren van de kalender "cyclusdagen"'
 admin_config_calend3: 'Wijzigen/bekijken van de kalender "cyclusdagen"'
 admin_config_imap: IMAP-configuratie
 admin_config_imap_pop: 'Configuratie van de IMAP/POP-authenticatie'
-admin_config_imap_alerte: Waarschuwing
 admin_config_imap_cert: Certificaat
 admin_config_imap_chaine_testee: 'Geteste verbindingsreeks:'
 admin_config_imap_connexion_echouee: 'De verbinding is mislukt.'
@@ -195,7 +144,6 @@ admin_config_imap_erreur: Fout
 admin_config_imap_novalidate_cert_explain: 'De certificaten van de TLS/SSL-server niet valideren. Nodig als de server zelfondertekende certificaten gebruikt.'
 admin_config_imap_pop3s_port: 'Beveiligde POP3, standaardpoort: 995'
 admin_config_imap_port: Poortnummer
-admin_config_imap_port_invalide: 'Het poortnummer moet tussen 1 en 65535 liggen.'
 admin_config_imap_remarques: Opmerkingen
 admin_config_imap_ssl_explain: 'Gebruikt Secure Socket Layer om de sessie te versleutelen.'
 admin_config_imap_ssl_non: 'Geen SSL gebruiken'
@@ -215,7 +163,6 @@ admin_config_ldap_chemin_filtre_vide: 'Het pad en het extra filter lijken geldig
 admin_config_ldap_chemin_invalide: 'Het pad lijkt niet geldig.'
 admin_config_ldap_chemin_vide: 'Het pad lijkt geldig, maar de zoekopdracht levert geen resultaten op.'
 admin_config_ldap_choix_chemin: 'Selecteer het toegangspad in de directory:'
-admin_config_ldap_cliquer_enregistrer: 'Klik op « Configuratie opslaan » om het bestand weg te schrijven.'
 admin_config_ldap_config_actuelle: 'Toegang tot de directory '
 admin_config_ldap_diagnostic: 'Modus « diagnose »: bij een verbindingsfout zijn de berichten van GRR uitgebreider, om de oorzaak van het probleem te helpen vinden.'
 admin_config_ldap_enregistrement: 'Configuratie opslaan'
@@ -224,22 +171,17 @@ admin_config_ldap_erreur_connexion: 'Kan geen verbinding maken.'
 admin_config_ldap_erreur_identification: 'Verbinding gemaakt, maar de identificatie bij de server is mislukt.'
 admin_config_ldap_erreur_tls: 'Kan TLS niet gebruiken.'
 admin_config_ldap_etape: Stap
-admin_config_ldap_fichier_creation: 'Kan het bestand %s niet aanmaken. Controleer de rechten op de map personnalisation.'
-admin_config_ldap_fichier_ecriture: 'Kan het bestand %s niet opslaan.'
-admin_config_ldap_fichier_suppression: 'Kan het bestaande bestand %s niet vervangen. Wijzig de rechten op dit bestand en probeer het opnieuw.'
 admin_config_ldap_non: Nee
 admin_config_ldap_oui: Ja
 admin_config_ldap_port: Poortnummer
 admin_config_ldap_pwd_inchange: 'Leeg laten om het huidige wachtwoord te behouden'
 admin_config_ldap_se3: 'Toegestane SE3-groepen'
-admin_config_ldap_session_expiree: 'De verbindingsgegevens zijn verlopen. Begin opnieuw met de configuratie.'
 admin_config_ldap_terminer: Voltooien
 admin_config_ldap_test_chemin: 'Zoeken met het opgegeven pad'
 admin_config_ldap_test_connexion: 'Verbinding met de directory'
 admin_config_ldap_tls: 'TLS gebruiken'
 admin_config_ldap_utf8: 'De gegevens (namen, voornamen...) zijn in UTF-8 opgeslagen in de directory (standaardconfiguratie)'
 admin_config_ldap_verifier: 'Ga terug naar de vorige stap en controleer de ingevoerde gegevens.'
-admin_config_lemon.php: 'Lemonldap-configuratie (SSO)'
 admin_config_sso: SSO-configuratie
 admin_change_date_bookings_nb: 'reservering(en) zullen definitief worden verwijderd.'
 admin_configurer: Configureren
@@ -269,14 +211,12 @@ admin_domaine_droit_consulter_fichiers: 'Recht om de bestanden te bekijken'
 admin_domaine_droit_televerser_fichiers: 'Recht om bestanden te uploaden'
 admin_domaine_fonctionnalites_avancees: 'Geavanceerde functies'
 admin_domaine_restrictions: Beperkingen
-admin_dual_ajouter_selection: 'Selectie toevoegen'
 admin_dual_filtre: Gefilterd
 admin_dual_filtrer: Filteren
 admin_dual_groupes_dispo: 'Beschikbare groepen'
 admin_dual_groupes_select: 'Geselecteerde groepen'
 admin_dual_info: '{0} element(en)'
 admin_dual_info_filtre: '{0} van {1}'
-admin_dual_retirer_selection: 'Selectie verwijderen'
 admin_dual_tout_afficher: 'alles weergeven'
 admin_dual_tout_ajouter: 'Alles toevoegen'
 admin_dual_tout_retirer: 'Alles verwijderen'
@@ -303,7 +243,6 @@ admin_email_manager: 'Automatische e-mails'
 admin_email_manager_mail_hebdo: 'Wekelijkse e-mail'
 admin_email_manager_mail_resa: 'E-mail bij elke reservering'
 admin_email_manager_utilisateur_invalide: 'Deze gebruiker kan niet aan de lijst worden toegevoegd (inactief account, zonder e-mail of zonder toegang tot het domein)'
-admin_fermer: Sluiten
 admin_generale_https_avertissement: 'Let op: voordat u de HTTPS-omleiding inschakelt, moet uw server geconfigureerd zijn om deze te accepteren.'
 admin_generale_langues_dispo: 'Beschikbare talen'
 admin_groupe: Groepen
@@ -333,7 +272,6 @@ admin_import_colonne: 'Kolom %n%'
 admin_import_ignorer_colonne: 'Deze kolom negeren'
 admin_import_continuer: Doorgaan
 admin_import_titre_etape3: 'Controle vóór import'
-admin_import_aucune_ligne: 'Geen regels om te controleren.'
 admin_import_aucune_colonne: 'Er is geen kolom aan een veld gekoppeld. Ga terug naar de vorige stap om de kolommen te koppelen.'
 admin_import_periode_rappel: 'Importperiode: %periode%. Elke geldige regel wordt een wekelijkse reservering; opeenvolgende tijdsloten van dezelfde les worden samengevoegd en conflicterende bestaande reserveringen worden verwijderd.'
 admin_import_total: 'Totaal: %n% regel(s) te importeren.'
@@ -352,7 +290,6 @@ admin_import_resultat_importees: '%n% regel(s) geïmporteerd of bijgewerkt van d
 admin_import_resultat_ignorees: '%n% ongeldige regel(s) genegeerd.'
 admin_import_resultat_echecs: '%n% regel(s) konden niet worden opgeslagen.'
 admin_import_ligne_n: 'Regel %n%'
-admin_import_erreur_sql: 'Onbekende SQL-fout'
 admin_import_champs_disponibles: 'Beschikbare velden'
 admin_import_colonnes_attendues: 'Verwachte kolommen'
 admin_import_udt_colonnes_ignorees: 'De volgende kolommen van de UnDeuxTemps-export worden genegeerd'
@@ -404,13 +341,10 @@ admin_import_periode_plage: 'De importperiode moet tussen %debut% en %fin% ligge
 admin_import_periode_absente: 'Importperiode ontbreekt: begin opnieuw met importeren.'
 admin_import_err_obligatoire: 'Verplichte waarde'
 admin_import_err_max: 'Maximaal %n% tekens'
-admin_import_err_trop_long: 'Tekst te lang'
 admin_import_err_valeur_attendue: 'Verwachte waarde: %valeurs%'
 admin_import_err_identifiant: 'Ongeldige login (maximaal 40 tekens, zonder spaties)'
-admin_import_err_statut: 'Status niet herkend'
 admin_import_err_email: 'Ongeldig of te lang e-mailadres'
 admin_import_err_mot_de_passe: 'Het wachtwoord voldoet niet aan de complexiteitseisen'
-admin_import_err_groupe: 'Groep bestaat niet'
 admin_import_err_identifiant_type: 'Ongeldige type-identificatie'
 admin_import_err_entier: 'Geheel getal verwacht'
 admin_import_err_couleur: 'Kleur verwacht in het formaat #RRGGBB'
@@ -420,72 +354,17 @@ admin_import_err_ressource: 'Middel bestaat niet'
 admin_import_err_type_reservation: 'Reserveringstype bestaat niet'
 admin_import_err_jour: 'Ongeldige dag (verwacht: lundi, mardi...)'
 admin_import_err_horaire: 'Ongeldige tijd (verwacht: 8h00 of 8h00-9h30)'
-admin_import_err_salle_absente: 'Lokaal ontbreekt'
 admin_import_err_repas: 'Maaltijd: regel genegeerd'
 admin_import_err_plage: 'Ongeldig tijdsbereik'
 admin_import_err_occupe: 'Het tijdslot is al bezet'
 admin_import_err_groupe_introuvable: 'Groep niet gevonden: %nom%'
 admin_import_err_aucune_date: 'Geen datum in de periode'
-admin_import_err_serie: 'Fout bij het aanmaken van de reeks'
-admin_import_entries_csv_direct.php: 'Een reserveringsbestand in CSV-formaat importeren'
-admin_import_users_csv0: 'Te importeren CSV-bestand: '
-admin_import_users_csv1: 'Het te importeren bestand bevat een eerste kopregel die moet worden genegeerd'
-admin_import_users_csv10: 'Het importeren is mislukt!'
 admin_import_users_csv11: 'Er is geen bestand geselecteerd!'
-admin_import_users_csv12: 'De gebruiker is aangemaakt!'
-admin_import_users_csv2: |
-
-    Het importbestand moet in csv-formaat zijn (scheidingsteken: puntkomma, codering: UTF-8)<br>
-    Het bestand moet de volgende velden bevatten:<br>
-    --> Login: de login van de gebruiker<br>
-    --> Naam<br>
-    --> Voornaam<br>
-    --> Wachtwoord<br>
-    --> E-mailadres<br>
-    --> Gebruikerstype: drie toegestane waarden: "visiteur", "utilisateur", "administrateur"<br>
-    --> Status: twee toegestane waarden: "actif" of "inactif"<br>
-    --> Authenticatietype: twee toegestane waarden: "local" of "ext"<br>
-    --> Wachtwoord wijzigen bij de volgende aanmelding: twee toegestane waarden: "0" = nee of "1" = ja<br>
-admin_import_users_csv3: |+
-
-    ENKELE TOELICHTINGEN:<br>
-    <br>
-    Login<br>
-    Maximaal 40 tekens. Het kan elke reeks letters en/of cijfers zonder spaties zijn. Het teken _ is ook toegestaan. Als dit formaat niet wordt gevolgd, verschijnt de tekenreeks ??? in plaats van de login. De logins die in het rood verschijnen, komen overeen met gebruikersnamen die al in de GRR-database bestaan. De bestaande gegevens worden dan overschreven door de gegevens uit het geïmporteerde bestand!<br>
-    <br>
-    Naam<br>
-    Naam van de gebruiker. Maximaal 30 tekens. Het kan elke reeks letters en/of cijfers zijn, eventueel met spaties en apostroffen.<br>
-    <br>
-    Voornaam<br>
-    Voornaam van de gebruiker. Zelfde opmerking als voor de naam. De namen en voornamen die in het blauw verschijnen, komen overeen met gebruikers die in de GRR-database bestaan en dezelfde naam en voornaam hebben.<br>
-    <br>
-    Wachtwoord<br>
-    Leeg laten als het authenticatietype "ext" is. Anders minimaal %pass_leng% en maximaal 30 tekens.<br>
-    <br>
-    E-mailadres<br>
-    Maximaal 100 tekens. Gebruik het symbool "-" als er geen e-mailadres is<br>
-    <br>
-    Authenticatietype<br>
-    Gebruik "local" in het algemeen en "ext" voor een gebruiker die zich aanmeldt via een LDAP-directory of een authenticatiesysteem (CAS, LemonLdap, ...)
-
-admin_import_users_csv4: 'Kan het CSV-bestand niet openen'
-admin_import_users_csv5: 'Eerste fase van het importeren: '
-admin_import_users_csv6: 'items gevonden!'
-admin_import_users_csv7: 'Logins die in het oranje worden weergegeven, bestaan al in de GRR-database. De bestaande gegevens worden dus overschreven door de gegevens in het te importeren bestand!'
-admin_import_users_csv8: |+
-
-    LET OP: namen en voornamen die in het blauw worden weergegeven, komen overeen met gebruikers die al in de GRR-database bestaan met dezelfde naam en voornaam.
-
-admin_import_users_csv9: 'De tekens ??? betekenen dat het betreffende veld ongeldig is. Het importeren van de gegevens kan niet normaal worden voortgezet. Corrigeer het te importeren bestand.'
-admin_import_users_fichier: 'Een gebruikersbestand importeren'
 admin_infos: 'Informatie over GRR en de server'
 admin_infos_copier: 'Informatie voor de ondersteuning kopiëren'
 admin_infos_date_heure_php: 'PHP-datum en -tijd (dag-maand-jaar)'
 admin_infos_date_heure_sql: 'Datum en tijd van de SQL-server'
 admin_infos_dossiers: 'Mappen:'
-admin_infos_dossier_absent: Afwezig
-admin_infos_dossier_installation: 'Aanwezigheid van de map "installation"'
-admin_infos_dossier_present: 'Aanwezig - wij raden aan deze te verwijderen'
 admin_infos_droits_dossier: 'Rechten van de map'
 admin_infos_ecriture: Schrijven
 admin_infos_fuseau: 'Tijdzone (date_default_timezone_set)'
@@ -501,8 +380,6 @@ admin_infos_version_bdd: 'Versie van de database'
 admin_infos_version_php: PHP-versie
 admin_layout_connexions_desactivees: 'Aanmelden is uitgeschakeld'
 admin_layout_grr_nom: 'Beheer en reservering van middelen'
-admin_layout_journaux: Logboeken
-admin_layout_raccourcis: Snelkoppelingen
 admin_logo: Logo
 admin_log_resa_cle: Sleutel
 admin_log_resa_cle_empruntee: Uitgeleend
@@ -516,10 +393,7 @@ admin_log_resa_numero: 'Reservering nr.'
 admin_log_resa_restituee: 'Het middel is teruggebracht'
 admin_mail_serveur: Mailservers
 admin_mails: 'E-mails aanpassen'
-admin_maj: 'Versie en update'
 admin_menu_apparence: Uiterlijk
-admin_menu_arearoom: 'Domeinen en middelen'
-admin_menu_auth: 'Authenticatie en LDAP'
 admin_menu_book_room: 'Beperkte middelen'
 admin_menu_calendriers: Kalenders
 admin_menu_calend_feries: Feestdagen
@@ -528,9 +402,7 @@ admin_menu_calend_jour_cycle1: Cyclusdagen
 admin_menu_calend_vacances: Vakanties
 admin_menu_connexion_externe: Authenticatie
 admin_menu_droits: Toegangsrechten
-admin_menu_general: Algemeen
 admin_menu_mail: Meldingen
-admin_menu_page: Instellingen
 admin_menu_page_compte: Accountinstellingen
 admin_menu_page_connexion: Instellingen
 admin_menu_page_generale: 'Algemene instellingen'
@@ -540,39 +412,18 @@ admin_menu_resa: Reserveringen
 admin_menu_resa_bloc: 'In blokken'
 admin_menu_resa_suppr: 'Verwijderen op datum'
 admin_menu_right: Middelenbeheerders
-admin_menu_site_area_room: 'Sites, domeinen en middelen'
 admin_menu_structure: Structuur
 admin_menu_systeme: Systeem
 admin_menu_user: Gebruikers
-admin_menu_various: Diversen
 admin_module: Modules
-admin_msg_creneau_libre: 'Vrij tijdslot'
-admin_msg_creneau_occupe: 'Bezet tijdslot'
 admin_msg_css_interdit: 'De CSS-inhoud bevat niet-toegestane code (JavaScript, PHP, SQL of andere scripts)'
 admin_msg_demande_introuvable: 'Aanvraag niet gevonden!'
-admin_msg_erreur_chargement_pages: "Fout bij het laden van de pagina's"
-admin_msg_erreur_chargement_settings: 'Fout bij het laden van de instellingen'
-admin_msg_exception: 'Uitzondering ontvangen:'
 admin_msg_groupe_synchro: 'Synchronisatie van de groep voltooid'
-admin_msg_image_import_erreur: 'De afbeelding kon niet worden geïmporteerd:'
-admin_msg_image_suppr_erreur: 'De afbeelding kon niet worden verwijderd: schrijfprobleem in de map. Meld dit probleem aan de serverbeheerder.'
 admin_msg_ip_autorise_format: 'Toegestane IP-adressen: onjuist formaat!'
-admin_msg_logo_import_erreur: 'Het logo kon niet worden geïmporteerd:'
-admin_msg_mail_modele_sans_defaut: 'Geen standaardwaarde voor het sjabloon'
-admin_msg_mail_reinit_erreur: 'Fout bij het herstellen van'
 admin_msg_mail_test_erreur: 'Fout bij het verzenden van de test-e-mail:'
 admin_msg_mail_test_ok: 'Test-e-mail succesvol verzonden'
 admin_msg_maj_bdd_aucune: Geen
-admin_msg_maj_bdd_lien: 'Klik hier om deze bij te werken.'
-admin_msg_module_illisible: 'Kan het bestand niet lezen'
-admin_msg_sites_erreur_comptage: 'Er is een fout opgetreden bij het tellen van de sites.'
-admin_msg_sites_erreur_requete_comptage: 'Er is een fout opgetreden bij het voorbereiden van de query voor het tellen van de sites.'
-admin_msg_sites_erreur_requete_lecture: 'Er is een fout opgetreden bij het voorbereiden van de query voor het lezen van de sites.'
-admin_msg_suppr_ok: 'Verwijdering succesvol uitgevoerd.'
-admin_msg_types_fusionnes: 'Types succesvol samengevoegd.'
-admin_msg_types_fusion_erreur: 'Fout bij het samenvoegen van de types.'
 admin_msg_types_fusion_identiques: 'Fout: u moet twee verschillende types kiezen.'
-admin_msg_types_tries: 'Types succesvol gesorteerd.'
 admin_msg_type_defaut_invalide: 'De standaardwaarde moet een geldig type voor het domein zijn!'
 admin_msg_type_lettre_existe: 'Opslaan onmogelijk: er bestaat al een type met dezelfde letter.'
 admin_msg_type_suppr_impossible: 'Verwijderen onmogelijk: er zijn reserveringen met dit type opgeslagen.'
@@ -582,7 +433,6 @@ admin_nettoyage_bdd: 'Database opschonen'
 admin_nettoyage_bdd_bloc: Databasebeheer
 admin_nettoyage_date_invalide: 'Ongeldige datum: voer een datum in het formaat dd/mm/jjjj in'
 admin_nettoyage_resa: Reserveringen
-admin_open_mysql_aucune_attente: 'Geen herstel in behandeling: stuur het back-upbestand opnieuw.'
 admin_open_mysql_avec_erreurs: '%nb% fout(en):'
 admin_open_mysql_bdd: Database
 admin_open_mysql_desactive: 'Het herstellen van de database is uitgeschakeld ($restaureBBD in include/config.inc.php).'
@@ -655,9 +505,6 @@ admin_room_capacite_max: max.
 admin_room_deplier_tout: 'Alles uitvouwen'
 admin_room_replier_tout: 'Alles samenvouwen'
 admin_site: Sites
-admin_site_err1: 'Er is een fout opgetreden bij het tellen van de sites.'
-admin_site_err2: 'Er is een fout opgetreden bij het voorbereiden van de query om de sites te tellen.'
-admin_site_err3: 'Er is een fout opgetreden bij het voorbereiden van de query om de sites te lezen.'
 admin_site_explications: 'Een site komt overeen met de geografische locatie van een domein;'
 admin_synchronisation: Synchronisatie
 admin_titre_config_imap: IMAP-server
@@ -673,18 +520,7 @@ admin_type_fusion_avec: 'met de identificatie'
 admin_type_fusion_de: 'De identificatie samenvoegen'
 admin_type_fusion_explain: 'De eerste wordt verwijderd en al zijn reserveringen worden aan de tweede gekoppeld.'
 admin_type_fusion_titre: 'Types samenvoegen:'
-admin_type_modify_create: 'Een nieuw reserveringstype toevoegen'
-admin_type_modify_modify: 'Een reserveringstype wijzigen'
-admin_type_msg1: 'Verwijderen onmogelijk: er zijn reserveringen met dit type geregistreerd.'
-admin_type_msg2: 'LET OP: uw tabel met reserveringstypes is niet up-to-date!'
-admin_type_msg3: 'Een of meer types worden momenteel in reserveringen gebruikt, maar staan niet in de tabel met types. Dit kan foutmeldingen veroorzaken. '
-admin_type_msg4: 'Het gaat om het volgende type of de volgende types: '
-admin_type_msg5: 'U moet dus hierboven het ontbrekende type of de ontbrekende types definiëren.'
-admin_type_msg6: 'Ten minste één reservering heeft geen type.'
-admin_type_msg7: 'U zou uw reserveringstabel moeten controleren en corrigeren.'
-admin_type_msg8: 'Reservering nr. corrigeren'
 admin_user: Gebruikers
-admin_user1: 'Algemene rechten van de gebruikers'
 admin_user_action_groupee: Groepsactie...
 admin_user_commentaire: 'Opmerking (alleen zichtbaar voor gebruikersbeheerders en beheerders):'
 admin_user_demandes: Aanvragen
@@ -697,16 +533,11 @@ admin_user_demandes_refuser: 'Aanvraag weigeren'
 admin_user_demandes_refuser_confirm: 'Deze accountaanvraag weigeren? Er wordt een e-mail naar de aanvrager gestuurd.'
 admin_user_envoi_mail_creation: 'De gebruiker een e-mail over het aanmaken van het account sturen'
 admin_user_mail_creation_envoye: 'E-mail over het aanmaken van het account verzonden naar'
-admin_user_mail_creation_erreur: 'De e-mail over het aanmaken van het account kon niet worden verzonden'
 admin_user_mail_creation_sans_email: 'Geen e-mailadres: de e-mail over het aanmaken van het account is niet verzonden.'
 admin_user_mdp_caracteres: 'tekens minimaal'
 admin_user_mdp_conditions: Wachtwoordvereisten
 admin_user_mdp_courant: 'Niet tot de meest gebruikte wachtwoorden behoren (gecontroleerd bij het opslaan)'
-admin_user_mdp_facile: 'Gebruikers met een eenvoudig wachtwoord'
-admin_user_mdp_facile_description: 'Wij beschouwen als eenvoudig wachtwoord: login als wachtwoord, azerty, leeg, 123456, 12345678, 000000, 00000000... . Er zijn echter nog andere eenvoudige wachtwoorden: het is aan u om de gebruikers bewust te maken.'
 admin_user_mdp_identiques: 'De twee wachtwoorden zijn identiek'
-admin_user_modify_create: 'Een nieuwe gebruiker toevoegen'
-admin_user_modify_modify: 'Een bestaande gebruiker wijzigen'
 admin_user_parametres_affichage: Weergave-instellingen
 admin_user_parametres_base: Basisinstellingen
 admin_user_rendre_actif: Activeren
@@ -717,21 +548,12 @@ admin_view_emails: 'Opvolging van e-mails'
 administrateur_du_domaine: 'Beheerder van het domein'
 administrateur_du_site: 'Beheerder van de site'
 administrateur_general: 'Algemene beheerder'
-administration1: 'Beheer van het middel:'
-administration2: 'Beheer van de volgende middelen:'
-administration_domaine: 'Beheer van het domein:'
-administration_site: 'Beheer van de site'
 administrator_contact: 'Contact opnemen met de beheerder'
 adresseServeurImap: 'Adres IMAP/POP-server'
-advanced_search: 'Uitgebreid zoeken'
-affichage_calendriers: 'Weergave van de kalenders'
 affichage_calendriers_msg: 'Aantal kalenders dat op elke planning wordt weergegeven'
 affichage_pdf: 'Weergave van de knop "Pdf genereren"'
 affichage_reservation_date_heure: 'de einddatum/-tijd van de reservering'
 affichage_reservation_duree: ' de duur van de reservering'
-affichage_type: 'Weergave van het reserveringstype in de dag-, week- en maandweergaven.'
-affichages_divers: 'Diverse weergaven'
-affichages_divers_explain: 'Aanvinken om de opties in te schakelen'
 affiche_dans_les_mails: 'De inhoud in de automatische e-mails weergeven'
 affiche_dans_les_vues: 'De inhoud in de dag-, week- en maandweergaven weergeven'
 Afficher_description_complete_dans_titre_plannings: 'De volledige beschrijving in de titel van de planningen weergeven.'
@@ -750,7 +572,6 @@ all_day: 'Hele dag'
 all_day2: '=========='
 all_entries_in_conflict: 'Alle aanvragen conflicteren: geen enkele reservering is mogelijk'
 all_rooms: 'Alle middelen'
-all_rooms_of_area: 'Voor alle middelen van het domein'
 allday: Dag
 allow_action_in_past: 'Reserveringen in het verleden toestaan, evenals het wijzigen/verwijderen van reserveringen uit het verleden.'
 allow_action_in_past_explain: 'Als het vakje niet is aangevinkt, kan een gebruiker (zelfs geen beheerder of beperkte beheerder) geen reservering in het verleden maken, noch een reservering uit het verleden wijzigen of verwijderen. Alleen de algemene beheerder heeft die mogelijkheid.'
@@ -765,13 +586,9 @@ allow_user_delete_after_beginning0: 'Een gebruiker kan een lopende reservering n
 allow_user_delete_after_beginning1: 'Een gebruiker kan onder bepaalde voorwaarden een lopende reservering (waarvan hij de begunstigde is) verwijderen of wijzigen en een reservering maken op een "begonnen" tijdslot'
 allow_user_delete_after_beginning2: 'Een gebruiker kan onder bepaalde voorwaarden een lopende reservering (waarvan hij de begunstigde is) wijzigen, maar kan geen reservering op een "begonnen" tijdslot maken of verwijderen'
 allow_user_delete_after_beginning_msg: 'Verwijderen/wijzigen van reserveringen'
-Alphanumericeric: 'Alfanumerieke waarde'
 alterseries: 'Het wijzigen van een reeks reserveringen waarvoor deelnemers zijn ingeschreven, annuleert de inschrijvingen!'
 annee: 'Jaar:'
 any_area: 'Alle domeinen'
-any_day: ' willekeurige dagen'
-archive_not_deleted: |
-    Installatie geslaagd, maar het archief is niet verwijderd. Deze fout kan worden genegeerd.
 archiver: Archiveren
 areas: 'Domeinen:'
 attention: 'Let op'
@@ -780,29 +597,20 @@ attention_mail_desactive: 'LET OP: de server voor het verzenden van e-mails is m
 aucun_utilisateur: 'Geen enkele gebruiker heeft rechten'
 aucun_utilisateur_reservant: 'Geen enkele gebruiker zonder rechten kan reserveren.'
 aucune_correspondance: 'Momenteel is er geen koppeling profiel / GRR-status geregistreerd'
-aucune_periodicite_associe: 'Aan deze reservering is geen herhaling gekoppeld.'
 auteur: Auteur
 authentification: Authenticatie
 authentification_base_externe: 'Extern (SSO, LDAP, ...)'
 authentification_base_locale: 'Lokaal (GRR-database)'
 authentification_CAS: 'Aanmelden via CAS SSO'
 authentification_http: 'Aanmelden via HTTP bij de server'
-authentification_lcs: 'Rechtstreeks aanmelden bij uw persoonlijke LCS-ruimte'
 authentification_lemon: 'Aanmelden bij de authenticatiedienst LemonLdap'
-authentification_locale: 'Of meld u hieronder aan bij GRR met een lokaal account'
 authentification_obli0: 'Ook als aanmelden niet nodig is om de reserveringen te bekijken, blijft aanmelden verplicht om te reserveren of te wijzigen.'
 authentification_obli1: 'Aanmelden is verplicht om toegang te krijgen tot de site'
-authentification_obli_msg: 'Toegang tot GRR'
-automatic_mail_save_err: 'Fout bij het opslaan van automatic_mail!'
-autor_contact: 'Contact opnemen met de auteur'
 autres_parametres_sso: 'Diverse instellingen'
 avertissement_actions_irreverssibles: 'LET OP: de acties op deze pagina zijn onomkeerbaar!'
 avertissement_change_type: 'LET OP: de twee configuratietypes voor tijdsloten zijn onderling onverenigbaar: een wijziging van het type tijdslot leidt dus na bevestiging tot het verwijderen van alle reserveringen van dit domein.'
-avertissement_effacement: 'Weet u zeker dat u de kalender wilt aanmaken of opnieuw genereren? Alle handmatige wijzigingen die u eventueel hebt aangebracht, worden gewist.'
 avertissement_reservation_a_confirmer: '(niet-bevestigde reserveringen worden automatisch verwijderd)'
-avertissement_suppression_champ_additionnel: 'Het verwijderen van een extra veld is definitief en leidt tot het verwijderen van de bijbehorende gegevens in reeds gemaakte reserveringen.'
 back: Terug
-backup_pwd_save_err: 'Fout bij het opslaan van motdepasse_backup!'
 bdd_informations: 'Informatie over de database'
 bdd_nom_table: Tabelnaam
 bdd_nombre_enregistrement: 'Aantal records'
@@ -812,18 +620,11 @@ begining_of_session: 'Begin van de sessie'
 bgcolor: Achtergrond
 booking_in_past: 'Reservering vóór de huidige datum'
 booking_in_past_explain: 'De begindatum van de nieuwe reservering ligt in het verleden. Kies een begindatum na de huidige datum:'
-booking_in_past_explain_with_periodicity: |-
-    Een of meer reserveringen vormen een probleem omdat ze in het verleden liggen.
-    Kies einddata voor de reserveringen na de huidige datum:
 booking_range: 'Bereik (in dagen) van de beperking op het max. aantal reserveringen per gebruiker'
 booking_room_out: 'Reserveren onmogelijk'
-bookingsfor: 'Reservering voor'
 bordcolor: Rand
 brief_description: 'de korte beschrijving.'
 btn_primary_: 'Primaire knoppen'
-cacher_page_login: |-
-    Hieronder kunt u een link (http://...) opgeven om de toegang tot de aanmeldpagina te blokkeren door niet-aangemelde gebruikers naar het hieronder opgegeven adres te sturen.
-    Opmerking: de aanmeldpagina blijft altijd bereikbaar via een adres zoals http://.../grr/login.php?local :
 cal_cell: 'Cel (kalender)'
 cal_cellhover: 'Cel (aanwijzen)'
 cal_current_day_: 'Huidige dag (kalender)'
@@ -834,16 +635,8 @@ cal_titre: 'Titel kalender'
 cal_week: 'Geselecteerde week (kalender)'
 calendrier_des_jours_hors_reservation: 'Kalender van de dagen zonder reserveringen'
 calendrier_feries: 'Kalender feestdagen'
-calendrier_jours/cycles: 'Kalender "cyclusdagen"'
 calendrier_vacances: Vakantiekalender
-calendriers: Kalenders
 cancel: Annuleren
-cant_create: 'Kan het bestand niet aanmaken'
-cant_record: 'Kan het bestand niet opslaan'
-cantDeleteFile: 'Kan het bestaande bestand niet verwijderen'
-cantDeleteFileComm: |-
-    .
-    U moet de rechten op dit bestand wijzigen en daarna deze pagina opnieuw laden.
 capacity: 'Maximaal toegestaan aantal personen in de zaal (0 als het geen zaal is)'
 capacity_2: 'Capaciteit: '
 captcha_incorrect: 'Captcha onjuist!'
@@ -852,8 +645,6 @@ cas_code_fonction: Functiecode
 cas_fonctionnalite_mail_actif: 'Indien de functie mail/smtp is ingeschakeld.'
 cas_language: Taal
 cas_libelle_fonction: Functienaam
-cas_logout: 'Als u de CAS-dienst hebt ingeschakeld en hieronder een omleidingsadres opgeeft, wordt u bij het afmelden bij GRR ook afgemeld bij het CAS-portaal (Single-Sign-Out).'
-cas_logout2: 'Omleidingsadres na afmelden via Single-Sign-Out:'
 cas_port: Poort
 cas_proxy_explain: 'Als de server waarop GRR draait achter een proxy staat, kan het nodig zijn de volgende waarden in te vullen: '
 cas_proxy_port: Poort
@@ -862,7 +653,6 @@ cas_racine: Hoofdmap
 cas_serveur: CAS-server
 CAS_SSO_explain: 'Als u over een CAS-omgeving (Central Authentification Service) beschikt, kunt u hieronder het gebruik van deze dienst door GRR inschakelen. Raadpleeg de documentatie van GRR voor meer informatie.'
 cas_version: 'Versie van het CAS-protocol'
-causes_possibles: 'Mogelijke oorzaken:'
 Cette_journee_ne_correspond_pas_a_un_jour_cycle: 'Deze dag komt niet overeen met een cyclusdag'
 cgu: Gebruiksvoorwaarden
 cgu_grr: 'U kunt de pagina met gebruiksvoorwaarden wijzigen. U bent verantwoordelijk voor de inhoud. Juridische informatie over GRR: noch GRR, noch de ontwikkelaars zijn verantwoordelijk voor de inhoud. GRR is Open Source-software onder de GPL-licentie. De uitgever haalt geen gegevens op uit uw GRR. De wachtwoorden van de gebruikers zijn versleuteld. De persoonsgegevens van de gebruikers zijn beperkt tot naam, voornaam en e-mailadres, te raadplegen op de pagina "Mijn account beheren"'
@@ -870,24 +660,13 @@ cgu_titre: 'Gebruiksvoorwaarden: Algemene gebruiksvoorwaarden'
 champ_confidentiel: 'Vertrouwelijk veld'
 champ_obligatoire: 'Verplicht veld'
 champ_vide_mot_de_passe_inchange: 'Als u de onderstaande velden leeg laat, wordt het wachtwoord niet gewijzigd.'
-champNonVide: 'Het onderstaande veld mag niet leeg zijn.'
 champs_non_remplis: 'Niet alle velden zijn ingevuld.'
 change: Wijzigen
-change_pwd: 'Wachtwoord wijzigen'
-change_view: 'Weergavemodus wijzigen'
-changer_statut_lorsque_ressource_restituee: 'Wanneer het middel is teruggebracht, ga dan naar het volgende adres om de status van de reservering te wijzigen'
 check_all_the: 'Alle aanvinken: '
-check_right: 'U wilt de rechten controleren voor de login:'
-cheminFiltreOKetResultatKO: 'Probleem: het gekozen pad en het extra filter lijken geldig, maar de zoekopdracht op dit pad levert geen resultaten op.'
-cheminNonValide: 'Probleem: het gekozen pad lijkt niet geldig'
-cheminOKetResultatKO: 'Probleem: het gekozen pad lijkt geldig, maar de zoekopdracht op dit pad levert geen resultaten op.'
-cheminOuFiltreNonValide: 'Probleem: het gekozen pad en/of het extra filter lijken niet geldig'
 choisir_image_login: 'Kies een afbeelding die op de aanmeldpagina wordt weergegeven (alleen sjabloon 2)'
-choisir_image_logo: 'Kies een logo dat in de linkerhoek van de bovenste balk wordt weergegeven (alleen png, jpg en gif).'
 choisir_image_ressource: 'Een of meer afbeeldingen van het middel toevoegen voor de presentatiefiche (alleen png, jpg, gif en webp).'
 choix_statut_CAS_SSO: 'Schakel de CAS-dienst in door hieronder de status te kiezen die wordt toegekend aan personen die zich voor het eerst via de CAS-dienst bij GRR aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
 choix_statut_http_SSO: 'Schakel de HTTP-authenticatiedienst in door de status te kiezen die wordt toegekend aan personen die zich voor het eerst via deze dienst bij GRR aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
-choix_statut_lcs_SSO: 'Schakel de SSO-dienst van LCS in en kies hieronder de status die wordt toegekend aan personen die zich voor het eerst via de CAS-dienst bij GRR aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
 choix_statut_lemon_SSO: 'Schakel de Lemonldap-dienst in door de status te kiezen die wordt toegekend aan personen die zich voor het eerst via de lemonldap-dienst bij GRR aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
 choixStatutDefaut: 'Kies de status die wordt toegekend aan personen uit de LDAP-directory wanneer zij zich voor het eerst aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
 choose: (kies)
@@ -897,18 +676,10 @@ choose_a_room: 'U moet ten minste één middel kiezen.'
 choose_a_site: '(Kies een site)'
 choose_a_type: 'U moet een reserveringstype kiezen.'
 choose_an_area: '(Kies een domein)'
-choose_css: 'Kies uit de lijst hiernaast: '
-choose_date: 'Datum kiezen'
 choose_language: 'Keuze van de standaardtaal'
-choose_room: 'Selecteer een middel of klik op deze '
-cleaning_log: 'Logboek opschonen'
 clef: 'Sleutel uitgeleend'
 click_here_for_series_close: 'Klik hier om de herhalingsopties te sluiten'
 click_here_for_series_open: 'Klik hier om de herhalingsopties te openen'
-click_here_to_hide_connexions: 'Klik hier om de aanmeldgeschiedenis te verbergen'
-click_here_to_modify_pwd: '>>>Klik hier om uw wachtwoord te wijzigen<<<'
-click_here_to_see_connexions: 'Klik hier om uw aanmeldgeschiedenis te bekijken'
-clickToSave: 'Klik op de knop om de gegevens op te slaan'
 cliquez_pour_effectuer_une_reservation: 'Klik om een reservering te maken'
 cocher_jours_a_afficher: |-
     Vink de dagen aan die op de verschillende planningen worden weergegeven.
@@ -925,48 +696,31 @@ compte_theme: Thema
 config_cas_attributs: 'Op te halen CAS-attributen die aan de velden van de GRR-database worden gekoppeld (om de CAS-dienst te laten werken, moet u ook uw CAS-server configureren):'
 config_cas_title: 'Ondersteuning van een CAS-omgeving (SSO)'
 config_http_title: 'Ondersteuning van een HTTP-authenticatie'
-config_lcs_title: 'Ondersteuning van een SSO-omgeving van een LCS-server'
 config_lemon_title: 'Ondersteuning van een Lemonldap-omgeving (SSO)'
 configuration_liens_adresses: 'Configuratie van de e-maillinks'
 configuration_plages_horaires: 'Configuratie van de weergave van de planningen van de middelen van dit domein'
 configuration_ressource: 'Configuratie van de functies'
-configurationActuelle: 'Huidige configuratie'
-configureImap: 'IMAP/POP configureren'
 configureLdap: 'LDAP configureren'
-'Configurer la ressource': 'Het middel configureren'
-configurerLdap: 'Configuratie van de toegang tot LDAP'
 confirm_del: 'Bevestig het verwijderen'
 confirm_pwd: 'Wachtwoord (bevestigen)'
 confirmdel: 'Weet u zeker dat u de volgende actie wilt uitvoeren?'
 confirmer: Bevestigen
 confirmer_reservation: 'Vink het vakje aan om de reservering te bevestigen'
 conflict: 'De nieuwe reservering conflicteert met de volgende reservering(en):'
-conn: 'Mijn aanmeldingen'
 connect: Aanmelden
 connect_local: 'Lokaal aanmelden'
-connexion_a_grr_ip: 'IP-adres niet toegestaan.'
 connexion_a_grr_non_autorisee: 'U hebt geen toegang tot deze applicatie.'
-connexionTest: 'Verbindingstest:'
-connKO: 'Kan geen verbinding maken'
-connOK_idKO: 'Verbinding gemaakt, maar de identificatie bij de server is mislukt'
 contient: bevat
 copie_cachee: 'De ontvangers in bcc zetten wanneer een bericht aan meerdere personen wordt gestuurd.'
-copy_clipboard: 'Naar het klembord kopiëren'
 copyentry: 'Deze reservering kopiëren'
 courrier: Post
 courrier_msg: 'Het beheer van de zalen per post weergeven'
 crea_compte_inscrivez: 'Registreer u'
 created_by: 'Reservering gemaakt door '
-created_by_you: ' die u had gemaakt.'
 createdby: 'Aangemaakt door:'
-creation_booking: ' heeft gereserveerd: '
-creation_booking_for_you: ' heeft voor u gereserveerd: '
-Creneau_initial: 'Oorspronkelijk tijdslot'
 creneaux_de_reservation_pre_definis: 'De reserveringstijdsloten zijn gebaseerd op vooraf gedefinieerde benamingen.'
 creneaux_de_reservation_temps: 'De reserveringstijdsloten zijn gebaseerd op tijd.'
 ctrl_click: 'CTRL + muisklik om meer dan één middel te selecteren'
-ctrl_click_area: 'CTRL + muisklik om meer dan één domein te selecteren'
-cycle_cplt: 'Alle dagen van de cyclus selecteren'
 'dans les champs suivants :': 'In de volgende velden: '
 database: 'Database: '
 date: 'Begin van de reservering'
@@ -979,20 +733,17 @@ daybefore: ' Vorige dag bekijken'
 days: dag(en)
 debut_Jours_Cycles: 'Nummer van de dag waarmee de eerste dagcyclus begint'
 declarer_ressource_indisponible: 'Dit middel tijdelijk als niet beschikbaar markeren. Reserveringen zijn dan onmogelijk.'
-deconnect_changing_pwd: 'Afmelden bij wijziging van het wachtwoord'
 def_type_non_valide: 'U moet ten minste één geldig type definiëren!'
 default: Standaardwaarden
 default_area: 'Standaarddomein: '
 default_parameter_values_title: 'Keuze van de standaardweergave-instellingen'
 default_report_days_explain: 'Standaardwaarde van het tijdsinterval tussen de begindatum en de einddatum van de zoekopdracht (in aantal dagen)'
-default_report_days_msg: 'Instellingen van de functie "Zoeken & Statistieken"'
 default_room: 'Weergegeven middel(en): '
 default_room_all: "Alle middelen (weergave 'dag')"
 default_room_month_all: "Alle middelen (weergave 'maand')"
 default_room_month_all_bis: "Alle middelen (weergave 'maand' bis)"
 default_room_week_all: "Alle middelen (weergave 'week')"
 default_site: Standaardsite
-Definir: Definiëren
 definir_par_defaut: 'Als standaard instellen'
 del: Wissen
 del_entry_in_conflict: 'De bovenstaande reservering(en) verwijderen om de nieuwe reservering te bevestigen.'
@@ -1007,12 +758,9 @@ delais_resa_room_exception: 'Deze beperking geldt niet voor de beheerders van he
 delais_min_resa_room_2: 'Tijd in minuten waarbinnen de gebruiker geen reservering kan maken of wijzigen:'
 delarea: 'U moet alle middelen van dit domein verwijderen voordat u het kunt verwijderen.'
 delete: Verwijderen
-delete_booking: ' heeft de reservering verwijderd van '
-delete_up_to: 'Wissen tot'
 deleteentry: 'Deze reservering wissen'
 deletefollowing: 'U gaat de volgende reserveringen verwijderen'
 deleteseries: 'De herhaling wissen (en alle bijbehorende reserveringen)'
-deleteseriesafter: 'De herhaling wissen na '
 deleteseriesposterieure: 'Alle bijbehorende reserveringen na deze datum wissen'
 demande_resa_titre: 'te valideren reserveringsaanvra(a)g(en)'
 demande_compte_titre: 'accountaanvra(a)g(en) te behandelen'
@@ -1033,53 +781,32 @@ demande_resa_confirmer_refus_bouton: 'Weigering bevestigen'
 demande_resa_validee: 'De aanvraag is gevalideerd: de reservering is aangemaakt.'
 demande_resa_refusee: 'De aanvraag is geweigerd.'
 demande_resa_introuvable: 'Aanvraag niet gevonden, al behandeld of buiten uw rechten.'
-demande_resa_conflit: 'Het tijdslot is niet meer vrij:'
 demande_resa_aucun_type: 'Er is geen reserveringstype beschikbaar in dit domein.'
 demande_resa_enregistree: 'Uw aanvraag is opgeslagen. Ze wordt door een beheerder bekeken; u wordt per e-mail verwittigd.'
 demande_resa_ressource_invalide: 'Ongeldige of ontoegankelijke bron.'
 demande_resa_creneau_invalide: 'Ongeldige datum, tijd of duur.'
 demo_info_cache: '**DEMO**'
-depot_grr_officiel: 'Officiële GRR-repository op Github'
-derniere_version_publiee: 'Laatst gepubliceerde versie'
 desactiverLDAPauth: 'LDAP-authenticatie uitschakelen'
 description: Beschrijving
 description_complete: 'Volledige beschrijving (zichtbaar op de presentatiefiche)'
-description_complete2: ' U kunt HTML-tags gebruiken'
 deux_points: ': '
-dirURI: 'URI van de directory'
 dirURIexpl: |-
     Laat «ldap://localhost» staan als de directory op dezelfde machine als GRR is geïnstalleerd. Geef anders het adres van de server op.
     Gebruik het protocol ldaps:// als dat bij u van toepassing is.
-dirURIPort: 'Poortnummer van de directory'
 dirURIPortExpl: |-
     Laat bij twijfel de standaardwaarde staan: 389
     (3268 voor een AD global catalog-server, 636 voor ldaps (LDAP over SSH)
-disable_login_off: 'Aanmeldingen inschakelen'
 disable_login_on: 'Aanmeldingen uitschakelen'
-disable_login_save_err: 'Fout bij het opslaan van disable_login!'
 disconnect: Afmelden
 disconnect2: Afmelden
-Display: Weergeven
 display_add_site: 'Een site toevoegen'
 display_add_type: 'Een reserveringstype toevoegen'
 display_add_user: 'Een gebruiker toevoegen'
-display_add_user_list_csv: 'Een gebruikersbestand in GRR importeren (CSV-formaat)'
-display_all_user.php: 'alle gebruikers'
-display_file: 'Het verzenden van bestanden toestaan '
-display_file1: 'Toestaan dat bestanden aan reserveringen worden gekoppeld '
-display_file2: 'Het verzenden van bestanden is toegestaan '
-display_file3: 'Het verzenden van bestanden is niet toegestaan '
-display_full_description0: 'de volledige beschrijving wordt niet weergegeven'
-display_full_description1: 'de volledige beschrijving wordt weergegeven'
-display_full_description_msg: 'Weergave van de volledige beschrijving van de reservering in de dag-, week- en maandweergaven.'
-display_info_bulle_msg: 'Weergave en inhoud van de "tooltips" bij het aanwijzen van de cellen van de planningen'
 display_level_email_msg1: 'Weergave van de e-maillinks op de gedetailleerde reserveringsfiches'
 display_level_email_msg2: |-
     Op de gedetailleerde reserveringsfiches kunt u via "e-maillinks" per e-mail contact opnemen met de auteurs van de reservering.
     Geef hieronder aan wie gebruik kan maken van deze functie.
 display_level_view_entry: 'Weergave van de reserveringsinformatie in een pop-up.'
-display_level_view_entry_0: 'Weergave als pop-up.'
-display_level_view_entry_1: 'Weergave als pagina.'
 display_mail_destinataire: 'E-mailadres van de ontvanger:'
 display_mail_etat_destinataire: 'Contactformulier voor reservering'
 display_mail_etat_destinataire_1: 'Kies of het contactformulier voor reserveringsaanvragen beschikbaar is voor bezoekers.'
@@ -1087,37 +814,19 @@ display_mail_etat_destinataire_2: 'Het contactformulier voor reservering is uitg
 display_mail_etat_destinataire_3: 'Het contactformulier voor reservering is ingeschakeld voor niet-aangemelde personen en voor de status bezoeker'
 display_mail_etat_destinataire_4: 'Het contactformulier voor reservering is ingeschakeld voor de status bezoeker (aangemeld)'
 display_mail_etat_destinataire_5: 'Het contactformulier voor reservering is ingeschakeld en bereikbaar vanaf de aanmeldpagina'
-display_menu: 'Weergave van het menu'
 display_menu_1: 'Weergave van het menu (kalender, domeinen en middelen)'
 display_menu_2: 'Het menu wordt niet weergegeven'
 display_menu_3: 'Het menu wordt links weergegeven '
 display_menu_4: 'Het menu wordt bovenaan weergegeven'
 display_planning_resa: 'Weergave van de reserveringsgegevens in de dag-, week- en maandweergaven'
-display_planning_resa_msg: 'Als er geen gegevens zijn gekozen, wordt het reserveringsnummer weergegeven.'
-display_short_description0: 'de korte beschrijving wordt niet weergegeven'
-display_short_description1: 'de korte beschrijving wordt weergegeven'
-display_short_description_msg: 'Weergave van de korte beschrijving van de reservering in de dag-, week- en maandweergaven.'
-display_type_order_identifiant: 'Sorteren op identificatie'
-display_type_order_nom: 'Sorteren op naam'
-display_user_off.php: 'de inactieve gebruikers'
-display_user_on.php: 'de actieve gebruikers'
 display_week: "(weergave 'week')"
 disponible_pour: 'Beschikbaar voor'
-dlcsv2: CSV2-bestand
-dlcsv2_explain: 'Het CSV2-bestandsformaat komt overeen met het importformaat voor reserveringen.'
-dlrapportcsv: 'CSV-bestand van de reserveringen'
-dlresumecsv: 'CSV-bestand van het overzicht'
-donner_droits: 'en hem voldoende rechten geven.'
 dont_allow_modify: 'Gebruikers (behalve beheerders) niet toestaan hun eigen reserveringen te wijzigen of te verwijderen.'
-dontDisplay: 'Niet weergeven'
 drag_drop: 'Reserveringen slepen en neerzetten'
 droits_insuffisants_pour_voir_ressources: 'U hebt onvoldoende rechten om de middelen van dit domein te openen.'
-duplicate_field: 'Er bestaat al een extra veld met dezelfde naam in het domein'
-duplicate_sitecode_name: 'Code en naam van de site moeten uniek zijn'
 duplique_domaine: 'Het domein dupliceren'
 duplique_ressource: 'Het middel dupliceren'
 duration: Duur
-duree_heures: 'Duur in uren'
 duree_max_periodicite: 'Maximale duur van een herhaling, in dagen (-1 als er geen beperking is)'
 duree_max_periodicite_2: 'Maximale duur van een herhaling in dit domein:'
 duree_max_periodicite_exemple: 'Een waarde van 90 betekent dat een terugkerende reservering niet meer dan 90 dagen tussen de eerste en de laatste keer mag beslaan, voor alle middelen van het domein. 0 = geen herhaling.'
@@ -1126,8 +835,6 @@ duree_max_resa_area: 'Maximale duur in minuten (één dag = 1440 minuten) voor e
 duree_max_resa_area2: 'Maximale duur in dagen voor een reservering (-1 als er geen beperking is).'
 duree_par_defaut_reservation_area: 'Standaardduur van een reservering, in seconden (moet een veelvoud van de vorige waarde zijn)'
 Désactiver: Uitschakelen
-'E-mail pour la reponse': 'E-mail voor het antwoord'
-Echec: Mislukt
 echec_authentification_cas: 'CAS-authenticatie mislukt.'
 echec_authentification_horaire: 'Aanmelden is toegestaan tussen'
 echec_authentification_imap: 'IMAP-authenticatie mislukt'
@@ -1139,7 +846,6 @@ editarea: 'Het domein wijzigen'
 editentry: 'Deze reservering wijzigen'
 editroom: 'Het middel wijzigen'
 editseries: 'De herhaling wijzigen (en alle bijbehorende reserveringen)'
-edittype: Reserveringstypes
 email: 'E-mail van de gebruiker'
 email_beneficiaire: 'E-mail van de begunstigde'
 Email_expediteur_messages_automatiques: 'Afzenderadres van de automatische e-mails'
@@ -1147,11 +853,9 @@ Email_pour_la_reponse: 'Uw e-mailadres'
 en: in
 en_attente_moderation: 'In afwachting van goedkeuring'
 end_bookings: 'Einddatum van de reserveringen: '
-end_bookings_explain: 'Na deze datum is reserveren niet mogelijk. Bovendien worden reeds gemaakte reserveringen na deze datum uit de database verwijderd.'
 end_date: 'Einddatum:'
 end_of_session: 'Einde van de sessie'
 end_time: Eindtijd
-enregistrerConfig: 'Configuratie opslaan.'
 entres_supprimees: ' item(s) verwijderd'
 entries_found: 'reserveringen gevonden'
 entry: Reservering
@@ -1161,48 +865,28 @@ Envoi_d_un_courriel: 'Een e-mail verzenden'
 envoie_mail_spec_exp: 'Als het veld is ingevuld of niet nul is, wordt een e-mail naar de opgegeven ontvanger gestuurd.'
 envoie_mail_specifique: 'Stuurt een specifieke e-mail'
 'envoyer maintenant mail retard': 'Onmiddellijk een e-mail met een melding van vertraging versturen (niet tijdig teruggebracht)'
-Envoyer_demande: 'De reserveringsaanvraag versturen'
 envoyer_email_avec_formulaire_non: '"mailto"-tags gebruiken: in dit geval opent een klik op een "e-maillink" het standaard e-mailprogramma op de computer van de gebruiker en wordt een nieuw bericht voorbereid waarin het ontvangersveld automatisch is ingevuld (hoewel de e-mailadressen leesbaar in GRR staan, voorkomt een coderingsmechanisme dat ze door spamrobots worden verzameld).'
 envoyer_email_avec_formulaire_oui: 'Het formulier voor het verzenden van e-mails gebruiken: in dit geval toont een klik op een "e-maillink" een formulier waarmee een e-mail naar de ontvanger(s) kan worden gestuurd zonder hun e-mailadres bekend te maken.'
-envoyer_email_avec_formulaire_save_err: 'Fout bij het opslaan van envoyer_email_avec_formulaire!'
 envoyer_maintenant_mail_retard: 'Onmiddellijk een e-mail met een melding van vertraging versturen (niet tijdig teruggebracht)'
-erase_log: 'De logboekitems van vóór de onderstaande datum worden gewist.'
-errCorruptedFile: 'De afbeelding kon niet worden opgeslagen: beschadigd bestand.'
 erreur_caract_login: 'De login mag alleen de volgende tekens bevatten: A-Z a-z 0-9 _ @ . - (spatie niet toegestaan)'
 erreur_choix_statut: 'U hebt onvoldoende rechten om een gebruiker met de status beheerder of gebruikersbeheerder te wijzigen of aan te maken.'
-Erreur_lecture: Leesfout
-errImgTransfer: 'De afbeelding kon niet worden opgeslagen: overdrachtsprobleem. Het bestand kon niet naar de map IMAGES worden overgebracht. Meld dit probleem aan de serverbeheerder.'
-errInvalidFile: 'De afbeelding kon niet worden opgeslagen: het geselecteerde afbeeldingsbestand is ongeldig!'
 error: Fout
-error_area: 'Fout: domein '
 error_begin_end_date: 'Fout in de begin- of einddatum van de reservering'
 error_chevauchement: 'Let op, reserveren onmogelijk: door de reserveringstijdsloten en de herhaling overlappen sommige tijdsloten elkaar.'
 error_date_confirm_reservation: 'U moet een bevestigingsdatum kiezen die vóór de begindatum van de reservering ligt.'
 error_delais_max_resa_room: 'U mag dit middel niet zo lang van tevoren reserveren.'
 error_delais_min_resa_room: 'U mag dit middel niet reserveren of deze wijziging niet uitvoeren: de minimale reserveringstermijn voor dit middel is overschreden.'
 error_duree_max_periodicite: 'De herhaling overschrijdt de maximaal toegestane duur voor dit middel.'
-error_duree_max_resa_area: |-
-    U mag dit middel niet zo lang reserveren, verkort de duur van de reservering of neem contact op met de beheerder.
-
-    Maximale duur van de reservering: 
 error_end_date: 'Fout in de einddatum van de reservering'
 error_exist_login: 'Er bestaat al een gebruiker met dezelfde login. Opslaan onmogelijk!'
 error_heure_debut_fin: 'Let op, reserveren onmogelijk: het begin- of eindtijdstip van de reservering valt buiten de toegestane tijdsloten.'
 error_qui_peut_reserver_pour: 'Let op, reserveren onmogelijk: u probeert een middel op naam van iemand anders te reserveren, terwijl u daarvoor onvoldoende rechten hebt.'
-error_room: 'Fout: middel '
-error_settings_load: 'Fout bij het laden van de instellingen'
-errRecLogo: 'Fout bij het opslaan van het logo!'
-errRecMimeLogo: 'De afbeelding kon niet worden opgeslagen: niet-compatibel MIME-type.'
-errSuppLogo: 'De afbeelding kon niet worden verwijderd: schrijfprobleem in de map. Meld dit probleem aan de serverbeheerder.'
-errTempLogo: 'Fout bij het opslaan van het logo! (verwijderen van het tijdelijke bestand)'
-errTypeLogo: 'De afbeelding kon niet worden opgeslagen: de enige toegestane extensies zijn gif, png en jpg.'
 est_prevenu_par_mail: 'Deze gebruiker wordt automatisch per e-mail op de hoogte gebracht voor het volgende middel / de volgende middelen.'
 et: en
 etape_n: 'Stap nr. '
 eveningends_area: 'Eindtijd van de dag (later dan de begintijd van de dag)'
 eveningends_minutes_area: 'Aantal minuten dat bij de eindtijd van de dag wordt opgeteld om het werkelijke einde van een dag te verkrijgen.'
 every_week: 'elke week'
-exclude_type_in_views_all: 'Hier kunt u een bestaand reserveringstype kiezen dat wordt uitgesloten van de weergaven per domein (week_all, month_all, month_all2, year en year_all).'
 execution_automatique_backup: 'Automatische uitvoering van de back-up'
 execution_automatique_backup_explications: |-
     Een automatische back-up kan worden gestart door het script « admin_save_mysql.php » uit te voeren, bijvoorbeeld door de uitvoering ervan in te plannen met een « cron »-taak.
@@ -1227,33 +911,23 @@ explain_default_parameter: 'Kies in deze rubriek de standaardweergave van de sta
 explain_disable_login: 'Door de aanmeldingen uit te schakelen, kunnen gebruikers, behalve beheerders, zich niet meer bij de site aanmelden. Bovendien worden de momenteel aangemelde gebruikers automatisch afgemeld. Als aanmelden niet verplicht is om de site te bekijken, blijft die toegang echter mogelijk.'
 explain_horaire_autorise: 'U kunt de aanmelding bij GRR beperken tot bepaalde tijden. Laat leeg om de aanmelding niet tot tijden te beperken of voer het toegestane tijdsbereik in (formaat UU:MM). Beheerders vallen niet onder deze beperking.'
 explain_ip_autorise: "Beperkt het aanmelden van gebruikers tot bepaalde IP-adressen (behalve beheerders). Als GRR extern gehost wordt, geef dan een openbaar IP-adres op, anders de interne IP-adressen. Scheid de verschillende IP-adressen met puntkomma's."
-explain_max_booking: 'De beperking geldt niet voor de beheerders van het middel.'
 explain_multisite: 'Maakt het mogelijk een extra niveau te beheren. De domeinen zijn aan sites gekoppeld.'
 explain_restore: 'Bij gegevensverlies of een probleem met de GRR-database kunt u met deze functie de vorige toestand van een back-up herstellen. U moet een bestand selecteren dat is aangemaakt met de functie "Een back-up starten".'
 explain_session_max_length: 'Deze duur geeft de maximale inactieve tijd aan waarna een gebruiker automatisch wordt afgemeld.'
 explication_champs_additionnels: 'Op deze pagina kunt u per domein extra velden naar keuze definiëren, die als extra velden in de invoerformulieren voor reserveringen verschijnen.'
-explication_debut_Jours_Cycles: 'Bij het aanmaken van de kalender "cyclusdagen": nummer van de eerste dag van de eerste geldige datum.'
 explication_Jours_Cycles1: 'De volgende instellingen worden gebruikt bij het aanmaken of opnieuw genereren van de kalender "cyclusdagen". Als u op deze pagina instellingen wijzigt, worden ze dus pas toegepast wanneer u de kalender "cyclusdagen" aanmaakt of opnieuw genereert.'
 explication_Jours_Cycles2: 'Nadat de kalender is gegenereerd, kunt u de toewijzing van de cyclusdagen voor elke datum van de kalender handmatig wijzigen'
 explication_Jours_Cycles3: 'In de onderstaande kalender staat onder elke datum het nummer van de bijbehorende "cyclusdag". Door op de link te klikken, kunt u de toewijzing van een "cyclusdag" verwijderen of wijzigen. U kunt ook een tekst toewijzen in plaats van een nummer.'
 explication_Jours_Cycles4: 'In het vorige tabblad kunt u ook snel een kalender "cyclusdagen" aanmaken of opnieuw genereren en daarna de gegenereerde "cyclusdagen" handmatig wijzigen.'
 explications_active_type: 'Opmerking: wanneer een type niet is aangevinkt, wordt het niet meer aangeboden aan de gebruiker die een reservering maakt of wijzigt, maar reeds gemaakte reserveringen blijven met dit type op de planningen verschijnen, ook al is het uitgeschakeld.'
-Explications_des_Parametres_configuration_envoi_automatique_mails: |-
-    GRR gebruikt PHPMailer om e-mails te verzenden. Met PHPMailer zijn er twee methoden om e-mails te verzenden:
-    1) De methode "smtp" waarmee verbinding wordt gemaakt met een externe mailserver;
-    2) De methode "mail" wanneer de mailserver lokaal is.
-    De methode "smtp" kan ook met een lokale server worden gebruikt, maar bij een lokale server is de methode "mail" te verkiezen omdat die sneller is.
 Explications_methode_mail_1: Mailserver
 Explications_methode_smtp_1: SMTP-server
-Explications_methode_smtp_2: 'Als de methode "smtp" is gekozen en de server authenticatie vereist, geef dan de gebruikersnaam en het wachtwoord op.'
 explications_signaler_reservation_en_cours: 'Het is mogelijk aan te geven dat een middel is uitgeleend. Door de 2e of 3e optie aan te vinken, geeft de beheerder aan dat het middel is uitgeleend en dus niet is teruggebracht.'
 Explications_suppression_automatique_des_reservations: |-
     Voor het inschakelen van bepaalde functies van GRR moeten taken automatisch kunnen worden uitgevoerd.
     Bijvoorbeeld het automatisch verwijderen van bepaalde reserveringen bij « voorlopige reserveringen », of het versturen van een melding van vertraging wanneer een middel niet wordt teruggebracht.
     Voor het uitvoeren van deze automatische verwijdertaken zijn er twee mogelijke configuraties, elk met hun voor- en nadelen. Raadpleeg de help voor meer details.
-failed_connect_db: 'Ernstige fout: verbinding met de database mislukt'
 failed_to_acquire: 'Fout, kan geen exclusieve toegang tot de database krijgen'
-familyName: 'Achternaam: '
 fermer: Sluiten
 fiche_ressource: 'Presentatiefiche van het middel'
 fichier_joint: Bijlage
@@ -1273,17 +947,14 @@ format_identifiant_incorrect: 'De login bevat niet-toegestane tekens.'
 formulaire_reservation: Reserveringsformulier
 fouthofmonth: 4e
 from: vanaf
-From_: 'Van '
 fulldescription: 'Volledige beschrijving'
 fuseau_horaire: Tijdzone
 fuseau_horaire_aide: 'Huidige tijd van GRR:'
 fuseau_horaire_config: 'Die van config.inc.php'
 fuseau_horaire_invalide: 'Ongeldige tijdzone'
 Generer_pdf: 'Een pdf genereren'
-'Gestion lien aide bandeau superieur': 'Beheer van de helplink in de bovenste balk'
 gestionnaire_des_ressources_suivantes: 'Beheerder van de volgende middel(en):'
 gestionnaires_et_administrateurs: 'De beheerders en administrators'
-goBackVerify: 'Ga terug naar de vorige pagina en controleer de verstrekte gegevens.'
 goto: ' Weergeven'
 gototoday: Vandaag
 groupe_add: 'Een groep toevoegen'
@@ -1291,18 +962,8 @@ groupe_exist: 'Er bestaat al een groep met deze naam!'
 groupe_membre_inactif: inactief
 groupe_membres: Groepsleden
 groupe_membres_explain: 'Selecteer de gebruikers die lid zijn van deze groep. Bij het opslaan worden de rechten van de groep (sites, domeinen, middelen) voor de leden bijgewerkt.'
-groupe_modifier: 'Een groep wijzigen'
 groupe_utilisateurs_disponibles: 'Beschikbare gebruikers'
 groupes: Groepen
-grr_mail_Bcc_save_err: 'Fout bij het opslaan van grr_mail_Bcc!'
-grr_mail_from_save_err: 'Fout bij het opslaan van grr_mail_from!'
-grr_mail_fromname_save_err: 'Fout bij het opslaan van grr_mail_fromname!'
-grr_mail_method_save_err: 'Fout bij het opslaan van grr_mail_method!'
-grr_mail_Password_save_err: 'Fout bij het opslaan van grr_mail_Password!'
-grr_mail_sender: 'E-mails altijd verzenden vanaf het SMTP-account'
-grr_mail_sender_explain: 'Sommige mailservers weigeren berichten door te sturen waarvan de afzender onbekend is. Vink in dat geval het onderstaande vakje aan, zodat de e-mail wordt verzonden vanaf het hierboven opgegeven SMTP-account.'
-grr_mail_smtp_save_err: 'Fout bij het opslaan van grr_mail_smtp!'
-grr_mail_Username_save_err: 'Fout bij het opslaan van grr_mail_Username!'
 grr_url: 'Exact adres (URL) van GRR'
 grr_url_explain: 'Het bovenstaande adres gebruiken voor bepaalde links, met name de links "afdrukbare versie". Als u het vakje niet aanvinkt of het bovenstaande veld leeg is, probeert GRR zelf het adres van de site te bepalen.'
 grr_version: 'Versie '
@@ -1311,9 +972,7 @@ heure_invalide: 'De tijd moet tussen 00:00 en 23:59 liggen.'
 hide_left_menu: 'Het menu links verbergen'
 hide_header: 'Banner verbergen'
 holidays: ' feestdagen'
-Holidays: Feestdagen
 holidays_msg: 'Vakanties weergeven'
-holidays_zone_msg: 'Keuze van de schoolvakantiezone (Frankrijk)'
 horaires: Tijden
 hours: uur
 hover_text: Aanwijzen
@@ -1323,13 +982,8 @@ http_SSO_explain: 'Als u uw gebruikers via HTTP authenticeert, kunt u hieronder 
 icons_color: 'Kleur van de pictogrammen'
 identification: Identificatie
 Image_de_la_ressource: 'Afbeelding van het middel '
-imap_record_success: 'De gegevens voor de toegang tot de IMAP/POP-directory zijn nu opgeslagen in het bestand '
-imapActive: 'De IMAP/POP-authenticatie is ingeschakeld.'
 imapActiverExplain: 'Schakel de IMAP/POP-authenticatie in door de status te kiezen die wordt toegekend aan personen uit de IMAP/POP-directory wanneer zij zich voor het eerst aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
 imapDesactiver: 'IMAP/POP-authenticatie uitschakelen'
-imapImpossible: 'De IMAP/POP-configuratie is momenteel dus onmogelijk.'
-imapInactive: 'De IMAP/POP-authenticatie is niet ingeschakeld.'
-imapNonConfigure: 'De toegang tot de IMAP/POP-directory is niet geconfigureerd.'
 imapPort: 'IMAP, standaardpoort: 143'
 imapSPort: 'Beveiligde IMAP, standaardpoort 993'
 importation_impossible: 'Identificatie correct, maar het profiel kan niet worden geïmporteerd. Meld dit probleem aan de GRR-beheerder'
@@ -1339,28 +993,11 @@ in: 'van:'
 include: 'Presentatie van de resultaten'
 incomplete_date: 'Onvolledige datum'
 incomplete_end_date: 'Onvolledige einddatum'
-index_msg1: 'De verbinding met de server %dbsys% is tot stand gebracht, maar sommige tabellen ontbreken in de database %dbDb%.'
-index_msg2: 'De verbinding met de server %dbsys% is tot stand gebracht, maar de database met de GRR-tabellen kan niet worden geselecteerd.'
-index_msg3: 'Fout bij de verbinding met de server %dbsys%. Het bestand "connect.inc.php" bevat misschien niet de juiste verbindingsgegevens.'
-index_msg4: 'Het bestand "connect.inc.php" met de verbindingsgegevens is niet gevonden.'
-index_msg5: 'Ofwel voert u een update uit naar een nieuwe versie van GRR. In dat geval moet u de MySql-database bijwerken.'
-index_msg6: 'De Mysql-database bijwerken'
-index_msg7: 'Ofwel is de installatie van GRR misschien niet voltooid. U kunt de database installeren/opnieuw installeren.'
-index_msg8: 'De database %dbsys% installeren'
-index_msg9: 'Onbekende oorzaak.'
-info_bulle0: 'Geen tooltip'
-info_bulle1: 'Weergave van de naam en voornaam van de begunstigde van de reservering'
-info_bulle2: 'Weergave van de volledige beschrijving van de reservering'
-infosinFile: 'Informatie in het bestand'
 Installer: Installeren
 intitule_creneau: 'Benaming van tijdslot nr. '
 invalid_entry_id: 'Ongeldig reserveringsnummer: misschien gaat het om een reservering die is verwijderd.'
-invalid_file: |
-    Het geselecteerde bestand is ongeldig!
 invalid_owner_email_address: 'Onjuist e-mailadres van de begunstigde'
 invalid_parameters: 'Onjuiste gegevens'
-invalid_search: 'Ongeldige zoekopdracht.'
-invalid_test_mail_address: 'Het test-e-mailadres is ongeldig'
 ip_adr: 'Standaarddomein voor het volgende client-IP-adres'
 ip_adr_explain: |-
     Opmerkingen over het client-IP-adres:
@@ -1370,17 +1007,9 @@ ip_adr_explain: |-
     - de beheerder geen standaarddomein heeft ingesteld op de pagina algemene configuratie,
     - de gebruiker geen eigen standaarddomein heeft ingesteld op de beheerpagina van zijn account.
 ip_adress: IP-adres
-ip_autorise_save_err: 'Fout bij het opslaan van ip_autorise!'
 is_not_numeric: 'u moet een getal opgeven.'
 item_area_list_format: 'Weergave als knoppen'
-javascript_info_admin_disabled0: ' JavaScript-berichten inschakelen'
-javascript_info_admin_disabled1: ' JavaScript-berichten uitschakelen'
-javascript_info_admin_disabled_msg: 'Weergave van bevestigings-"pop-ups" in de beheermenu''s'
-javascript_info_admin_disabled_save_err: 'Fout bij het opslaan van javascript_info_admin_disabled!'
-javascript_info_disabled0: 'JavaScript-berichten inschakelen'
-javascript_info_disabled1: 'JavaScript-berichten uitschakelen'
 javascript_info_disabled_msg: 'Weergave van bevestigings-"pop-ups" na het aanmaken/wijzigen/verwijderen van een reservering.'
-javascript_info_disabled_save_err: 'Fout bij het opslaan van javascript_info_disabled!'
 jour_cycle: cyclusdag
 Journee_du: 'Dag van '
 justifier_decision_moderation: 'Geef hiernaast de reden van de beslissing op (optioneel)'
@@ -1403,20 +1032,15 @@ langue_sv-se: Zweeds
 last_name: Naam
 lastofmonth: laatste
 lastupdate: 'Laatste update'
-lcs_SSO_explain: 'Als u GRR op een LCS-server installeert, kunt u hieronder het gebruik van dit authenticatiesysteem door GRR inschakelen. Raadpleeg de documentatie van GRR voor meer informatie.'
-lcs_SSO_explain_2: 'Opmerking: de bovenstaande instellingen gelden alleen bij de eerste aanmelding en dus alleen voor gebruikers van wie het profiel nog niet in de GRR-database is geïmporteerd.'
-lcs_SSO_explain_3: 'In het onderstaande veld kunt u de lijst opgeven van de LCS-groepen die toegang hebben tot GRR. Als het veld leeg blijft, is er geen beperking. Anders hebben alleen gebruikers die tot ten minste één van de vermelde groepen behoren toegang tot GRR. (Scheid de groepen met een puntkomma: "groep1;groep2;groep3").'
 ldap_chemin_invalide: 'De zoekopdracht in de directory is mislukt (probleem met filter of toegangspad). Neem contact op met de beheerder om het probleem te melden.'
 ldap_doublon_identifiant: 'De zoekopdracht in de directory met de door u gebruikte login leverde meerdere resultaten op. Neem contact op met de beheerder om het probleem te melden.'
 ldap_recherche_identifiant_aucun_resultats: 'De zoekopdracht in de directory met de door u gebruikte login leverde geen resultaten op. Neem contact op met de beheerder om het probleem te melden.'
-ldap_record_success: 'De gegevens voor de toegang tot de LDAP-directory zijn nu opgeslagen in het bestand'
 ldapAddFilter: 'Extra LDAP-filter (optioneel):'
 LDAPadresse: 'Adres van de LDAP-directory '
 LDAPauthActive: 'De LDAP-authenticatie is ingeschakeld.'
 ldapAuthImpossible: 'De LDAP-authenticatie is op dit moment dus onmogelijk.'
 ldapAuthInactive: 'De LDAP-authenticatie is niet ingeschakeld.'
 ldapConnectSuccess: 'De LDAP-verbinding is geslaagd.'
-ldapConnexion: 'Verbinding met de LDAP-directory.'
 ldapConnFailed: 'De verbinding met de LDAP-server is mislukt.'
 ldapConnInfo: 'Verbindingsgegevens voor de LDAP-directory.'
 ldapFieldExpl: |-
@@ -1431,8 +1055,6 @@ ldapPath: 'Toegangspad in de directory'
 LDAPpossible: 'Als u toegang hebt tot een LDAP-directory, kunt u GRR zo configureren dat deze directory wordt gebruikt om automatisch gebruikers te importeren.'
 ldapPwdWarning: 'Opmerking: er zijn al problemen vastgesteld met wachtwoorden die een of meer tekens met accenten bevatten.'
 ldapSE3Expl: 'Bijzonder geval van SE3-servers: in het onderstaande veld kunt u de lijst opgeven van de SE3-groepen die toegang hebben tot GRR. Als het veld leeg blijft, is er geen beperking. Anders hebben alleen gebruikers die tot ten minste één van de vermelde groepen behoren toegang tot GRR. Scheid de groepen met een puntkomma, bijvoorbeeld: "Docenten;Administratie". Alleen groepen van het type "posixGroup" worden ondersteund (groepen van het type "groupOfNames" worden niet ondersteund).'
-LDAPstatutExpl: ' Schakel de LDAP-authenticatie in door de status te kiezen die wordt toegekend aan personen uit de LDAP-directory wanneer zij zich voor het eerst aanmelden. U kunt deze waarde later per gebruiker wijzigen.'
-LDAPV3impossible: 'Kan de LDAP V3-standaard niet gebruiken'
 le: ' op '
 legend_msg: 'Weergave van de legenda'
 legend_icones_msg: 'Weergave van de legenda van de pictogrammen'
@@ -1452,34 +1074,24 @@ les_gestionnaires_de_la_ressource: 'de beheerders van het middel'
 les_journees_cochees_sont_ignorees: 'De aangevinkte dagen zijn dagen waarop niet kan worden gereserveerd. Bij terugkerende reserveringen worden deze dagen genegeerd bij het bevestigen van de reservering.'
 les_journees_cochees_sont_ignorees_warning: 'Als er al reserveringen op de aangevinkte dagen zijn opgeslagen, worden deze automatisch en onherroepelijk verwijderd. Bovendien worden de betrokkenen niet per e-mail op de hoogte gebracht.'
 les_journees_cochees_sont_valides: 'De aangevinkte dagen zijn de dagen waarvoor we een kalender "cyclusdagen" willen aanmaken volgens de volgende instellingen (te wijzigen in het eerste tabblad van deze pagina)'
-les_jours_feries: ' de feestdagen'
-les_vacances: ' de vakanties'
 liaisonsGrrLdap: 'Koppelingen GRR/LDAP'
 libelle_fonction: 'Naam van het LDAP-profiel'
 licence: Licentie
 'lien aide pointe vers adresse perso': 'De link "help" in de bovenste balk verwijst naar het adres hiernaast'
-'lien aide pointe vers documentation officielle site GRR': 'De link "help" in de bovenste balk verwijst naar de officiële documentatie op de GRR-site'
 link: Link
 liste_area_list_format: 'Weergave als boomstructuur'
 Liste_des_champs: 'Lijst van mogelijke keuzes gescheiden door het teken |, met de standaardkeuze voorafgegaan door het teken & (voorbeeld: keuze1|&keuze2|keuze3)'
-liste_nouveaux_utilisateurs: 'Lijst van nieuwe gebruikers die in de lokale database zijn toegevoegd: '
-liste_pb_insertion: 'Probleem: de volgende gebruikers konden niet in de lokale database worden toegevoegd: '
-liste_pb_update: 'Probleem: de volgende gebruikers konden niet in de lokale database worden bijgewerkt: '
 liste_privileges: 'Lijst van de rechten van de gebruiker '
-liste_utilisateurs_modifie: 'Lijst van gebruikers die in de lokale database zijn bijgewerkt: '
 log: 'Logboek van de aanmeldingen sinds '
 log_mail: 'Logboek van de verzonden e-mails sinds '
 login: Login
 login_name: Loginnaam
 logo_msg: 'Keuze van een logo'
-logs_number: 'Aantal items dat momenteel in het aanmeldlogboek staat: '
 longueur_liste_ressources: 'Maximale hoogte van de vervolgkeuzelijst met middelen'
 mail_a: Aan
 mail_admin_off: 'Het automatisch verzenden van e-mails niet inschakelen'
-mail_admin_on: 'Het automatisch verzenden van e-mails inschakelen'
 mail_compte_mdp_externe: 'dat van uw gebruikelijke account (externe authenticatie)'
 mail_de: Van
-mail_demandeur: 'E-mail van de aanvrager'
 mail_desc_admin_test: 'Test-e-mail verzonden vanuit het GRR-beheer.'
 mail_desc_compte_creation_admin: 'E-mail die naar de gebruiker wordt gestuurd wanneer een beheerder zijn account aanmaakt en de verzendoptie aanvinkt. Beschikbare codes: %identifiant%, %nom%, %prenom%, %email%, %motdepasse% (ingevoerd wachtwoord, onversleuteld verzonden), %nomdusite%, %nometablissement%, %urlgrr%, %webmasteremail%.'
 mail_modele_vide_repli: 'Leeg sjabloon: de e-mail wordt verzonden met het sjabloon van de hoofdtaal (bijv. fr-fr voor fr-ca), of anders met dat van de standaardtaal van de site.'
@@ -1492,17 +1104,13 @@ mail_desc_compte_decision2: 'E-mail aan de begunstigde bij een negatief antwoord
 mail_desc_dest_adm: 'E-mail voor personen die via het beheer en/of een extra veld op de hoogte worden gebracht.'
 mail_desc_dest_beneficiaire: 'E-mail aan de begunstigde van de reservering.'
 mail_desc_dest_gestionnaire: 'E-mail aan de beheerder van het middel'
-mail_desc_dest_supauto: 'E-mail over automatische verwijdering voor de begunstigde en de personen die via het beheer en/of een extra veld op de hoogte worden gebracht.'
 mail_message: Bericht
-mail_not_sent: 'Uw bericht kon niet worden verzonden!'
 mail_raison_1: 'U ontvangt deze e-mail omdat u de beheerder van het middel bent.'
 mail_raison_2: 'U ontvangt deze e-mail omdat u beheerder van het domein bent en er geen middelenbeheerder met een e-mailadres is ingesteld.'
 mail_raison_3: 'U ontvangt deze e-mail omdat u beheerder van de site bent en er geen middelen- of domeinbeheerder met een e-mailadres is ingesteld.'
 mail_raison_4: 'U ontvangt deze e-mail omdat u beheerder bent en er geen beheerder met een e-mailadres is ingesteld.'
 mail_raison_5: 'U ontvangt deze e-mail omdat uw adres is opgegeven in een extra veld of door de beheerder.'
 mail_raison_6: 'U ontvangt deze e-mail omdat u de begunstigde van de reservering bent.'
-mail_sending_impossible: 'Berichten kunnen niet worden verzonden omdat het e-mailadres van de ontvanger niet is ingevuld.'
-mail_sent: 'Uw bericht is verzonden!'
 mail_sujet: Onderwerp
 mail_test: Test-e-mail
 mail_type_adm_test: Test
@@ -1516,7 +1124,6 @@ mail_type_resa_creation: 'Reservering aanmaken'
 mail_type_resa_moderation: 'Reservering & moderatie'
 mail_type_resa_moderation_decision: Moderatiebesluit
 mail_type_resa_modif: 'Reservering wijzigen'
-mail_type_resa_resultat: Resultaat
 mail_type_resa_retard: Vertraging
 mail_type_resa_sup: 'Reservering verwijderen'
 mail_type_resa_sup_auto: 'Automatische verwijdering van reservering'
@@ -1527,14 +1134,11 @@ mail_user_obligatoire: 'Het e-mailadres is verplicht in het gebruikersaccount'
 mail_user_unique: 'Het e-mailadres moet uniek zijn'
 mail_user_unique_error: 'Het e-mailadres is al in gebruik'
 mail_user_unique_error_admin: 'Een of meer e-mailadressen komen dubbel voor, corrigeer ze.'
-maj_base_locale: 'Opschonen van de lokale database'
 maj_bdd: 'Bijwerken van de database'
 maj_bdd_not_update: 'LET OP: uw database lijkt niet up-to-date te zijn.'
 maj_dispo: 'Er is een update beschikbaar.'
 maj_dispo_aucune: 'Er is geen update beschikbaar.'
 maj_do_update: 'Klik op de volgende knop om bij te werken naar versie '
-maj_go_www: 'Ga naar de website van GRR voor de nieuwste versie: '
-maj_good: 'Update uitgevoerd (lees het resultaat van de update onderaan de pagina aandachtig).'
 maj_impossible_rechercher: 'Kan niet naar een update zoeken.'
 maj_no_update_to_do: 'U hoeft de database niet bij te werken.'
 maj_recherche_desactive: 'Het zoeken naar updates is uitgeschakeld.'
@@ -1544,24 +1148,14 @@ maj_version_bdd: 'Versienummer van de database: '
 manage_my_account: 'Mijn account beheren'
 match_area: Domein
 match_descr: 'Volledige beschrijving '
-match_entry: ''
 match_login: 'Begunstigde (login)'
-match_room: ''
 match_site: Site
 max_booking: 'Max. aantal reserveringen per gebruiker (-1 als er geen beperking is)'
-max_booking_on_range: 'Max. aantal reserveringen per gebruiker binnen het hieronder ingestelde aantal dagen (-1 als er geen beperking is)'
 max_resa_affiche: 'Max. aantal weer te geven reserveringen'
 max_resa_affiche_explain: 'Daarboven wordt in sommige weergaven van de planning "..." getoond '
-mdp_taille: 'De lengte van het wachtwoord moet gelijk zijn aan of groter zijn dan '
 mentions_legal_connexion: 'Door u aan te melden, accepteert u de gebruiksvoorwaarden en het aanmaken van een cookie voor de identificatie.'
 menuG: 'Linkermenu (planningpagina)'
-mess2_maj_base_locale: 'De volgende gebruikers zijn uit de lokale database verwijderd omdat ze niet meer in de LCS-database aanwezig waren:'
-mess3_maj_base_locale: 'Er zijn geen gebruikers om uit de lokale database te verwijderen.'
-mess_avertissement_config: 'Opmerking: naast de onderstaande instellingen zijn er nog andere configuratie-instellingen van GRR beschikbaar in het bestand « config.inc.php » (zie de documentatie van GRR).'
-mess_maj_base_locale: 'Zoeken naar en verwijderen uit de lokale GRR-database van LCS-gebruikers die niet meer in de LCS-database aanwezig zijn. Klik op OK om door te gaan.'
-mess_synchro_base_locale: 'Bijwerken van de gebruikers in de lokale GRR-database op basis van de gegevens uit de LCS-database en toevoegen aan de lokale GRR-database van LCS-gebruikers die lokaal ontbreken. Klik op OK om door te gaan (deze bewerking kan lang duren!).'
 message_home_page: 'Waarschuwingsbericht op de aanmeldpagina'
-message_mail_retard: 'Het volgende middel is niet teruggebracht'
 message_perso: 'Eigen bericht'
 message_perso_explain: 'Het onderstaande bericht wordt direct onder de bovenste banner weergegeven.'
 Message_poste_par: 'Bericht geplaatst door'
@@ -1575,7 +1169,6 @@ minutes: minuut/minuten
 miscellaneous: 'Diverse gegevens'
 missing_end_period: 'parameter eindtijdslot ontbreekt'
 missing_period: 'parameter tijdslot ontbreekt'
-modeDiagnostic: 'De modus "diagnose" inschakelen: bij een verbindingsfout zijn de berichten van GRR duidelijker. Zo is de oorzaak van het probleem gemakkelijker te achterhalen.'
 moderate_entry: 'Een reservering modereren'
 moderation: Moderatie
 moderation_acceptee: 'De aanvraag is geaccepteerd.'
@@ -1589,20 +1182,8 @@ modification_parametre_telephone: 'Gebruikers die hun telefoon (mobiel en vast) 
 modification_parametre_langue: 'Gebruikers die hun taal mogen wijzigen'
 modification_parametre_theme: 'Gebruikers die hun thema mogen wijzigen'
 modification_parametres_personnels: 'Gebruikers die hun naam en voornaam mogen wijzigen'
-modifier_droits: 'U moet de rechten op de map include wijzigen.'
 modifier_site: 'Een site wijzigen'
-modify_booking: ' heeft de reservering gewijzigd van '
-modify_succeed: 'De wijzigingen zijn succesvol opgeslagen.'
 Module_Ext_Gestion: 'Beheer van externe modules'
-Module_Ext_Import: 'Een externe module importeren'
-Module_Ext_Import_Description: 'U kunt een module importeren, maar wij kunnen niet instaan voor de compatibiliteit met GRR of de gevolgen van de installatie (traagheid, hacking, bugs...), wees voorzichtig. Selecteer een bestand:'
-module_info_missing: |
-    Kan het installatie- of infobestand niet vinden!
-Module_Int_Gestion: 'Beheer van interne modules'
-module_not_installed: |
-    De module kon niet worden geïnstalleerd
-module_not_recorded: 'De module kon niet worden opgeslagen!'
-module_transfer_err: 'De module kon niet worden geïmporteerd: overdrachtsprobleem.'
 moi: 'Mijn contactgegevens'
 month: Maand
 monthafter: 'Volgende maand bekijken'
@@ -1610,8 +1191,6 @@ monthbefore: 'Vorige maand bekijken'
 montrer_fiche_presentation_ressource: 'De presentatiefiche van het middel zichtbaar maken in de openbare interface.'
 morningstarts_area: 'Begintijd van de dag'
 motif: Reden
-mrbs: 'GRR (Beheer en reservering van middelen)'
-msg_booking_range: 'Het maximale aantal reserveringen van dit middel per gebruiker is beperkt over een periode van '
 msg_clef: 'Aanvinken als de sleutel is uitgeleend'
 msg_courrier: 'Aanvinken als er een bevestigingsbrief is'
 msg_del_bookings: 'Let op: de wijzigingen die u in de begin- en einddata van de reserveringen hebt aangebracht, leiden tot de definitieve verwijdering van de reserveringen die al buiten de nieuwe toegestane data zijn gemaakt! Weet u zeker dat u wilt doorgaan?'
@@ -1620,25 +1199,16 @@ msg_login1: |-
     GRR valt onder de GPL-licentie en is afgeleid van MRBS.
     Voor alle informatie over GRR: 
 msg_login3: 'De site is tijdelijk niet bereikbaar. Excuses voor het ongemak!'
-msg_login_created: 'U hebt een nieuwe gebruiker aangemaakt. Standaard wordt deze gebruiker als actief beschouwd.'
-msg_login_created_error: 'Er is een probleem opgetreden bij het aanmaken van een nieuwe gebruiker! Neem contact op met de technische ondersteuning.'
 msg_logout1: 'U hebt uw GRR-sessie afgesloten.'
-msg_logout2: 'Uw GRR-sessie is verlopen, u bent afgemeld of u was niet aangemeld.'
 msg_logout3: Aanmelden
 msg_max_booking: 'Maximaal aantal reserveringen van dit middel per gebruiker'
-msg_max_booking_all: 'Het maximale aantal reserveringen per gebruiker, voor alle middelen en domeinen samen, is vastgesteld op'
 msg_max_booking_area: 'Het maximale aantal reserveringen in dit domein per gebruiker is vastgesteld op'
 msg_moderation_reservation: 'De reserveringen van dit middel modereren: een reservering is pas geldig na goedkeuring door een beheerder van het domein of een beheerder van het middel.'
-msg_no_email: 'Als u deze automatische berichten niet meer wilt ontvangen, laat dit dan weten aan de beheerder van GRR: '
 msg_option_de_reservation: 'Reserveringen "onder voorbehoud" plaatsen: geef een waarde anders dan 0 op om deze functie in te schakelen. De waarde hiernaast is het maximale aantal dagen dat de reserveerder heeft om een reservering te bevestigen.'
-msg_ressource_empruntee: 'Aanvinken als het middel is uitgeleend'
-msg_type_created: 'U hebt een nieuw reserveringstype aangemaakt.'
-my_data: 'Mijn gegevens'
 name: Naam
 namebooker: 'Korte beschrijving'
 names: 'Naam en voornaam'
 navigator: Browser
-nb_max_resa_form: 'Maximaal aantal reserveringen per formulier in afwachting (-1 als er geen beperking is):'
 nb_participant_max: 'Max. aantal deelnemers'
 nb_participant_zero: '(0 = optie niet inschakelen)'
 ne_contient_pas: 'bevat niet'
@@ -1646,59 +1216,32 @@ Ne_pas_activer_Service_sso: 'Ondersteuning voor SSO niet inschakelen.'
 necessite_fonction_mail_automatique: 'vereist dat de functie voor automatisch verzenden van e-mails is ingeschakeld en dat het veld "email" van de lener is ingevuld.'
 new_pwd1: 'Nieuw wachtwoord'
 new_pwd2: 'Nieuw wachtwoord (bevestigen)'
-newImapConfig: 'U kunt een nieuwe IMAP/POP-configuratie uitvoeren.'
 newLdapConfig: 'U kunt een nieuwe LDAP-configuratie uitvoeren.'
 next: Volgende
 'NO': NEE
 no_activ_user: 'Niet actief'
-no_admin: 'Momenteel mag niemand behalve de beheerders het middel hiernaast beheren!'
-no_admin_all: 'Momenteel mag niemand behalve de beheerders alle middelen hiernaast beheren!'
-no_admin_this_area: 'Momenteel mag niemand behalve de beheerders het domein hiernaast beheren!'
-no_admin_this_site: 'Momenteel mag niemand behalve de algemene beheerders de site hiernaast beheren!'
 no_area: 'Er is geen domein geselecteerd.'
-no_compatibility_n-weekly_value: 'U kunt geen weekinterval instellen als u dit type herhaling kiest.'
-no_compatibility_with_repeat_type: 'Het gekozen type herhaling is niet compatibel met de keuze: dag (voor n-weken).'
-no_entry_deleted: 'Er is geen reservering verwijderd.'
 no_mail_user_list: 'Er staat momenteel geen gebruiker in de lijst!'
-no_restricted_area: 'Er is geen domein met beperkte toegang ingesteld.'
 no_restricted_room: 'Er is geen beperkt middel ingesteld'
 no_room: 'Er is geen middel geselecteerd in dit domein.'
-no_room_selected: 'Er is geen middel geselecteerd'
 no_rooms_for_area: 'Er zijn geen middelen ingesteld voor dit domein.'
-no_site: 'Er is geen site geselecteerd.'
-no_user_area: 'Momenteel heeft niemand behalve de beheerders toegang tot dit domein!'
-no_userbook_room: 'Geen enkele gebruiker kan dit middel reserveren'
-no_validate_cert_explain: ': de certificaten van de TLS/SSL-server niet valideren, nodig als de server zelfondertekende certificaten gebruikt'
 noAdminRestrict: 'De beperkingen gelden niet voor de beheerders en de middelenbeheerders van het domein.'
 noareas: 'Geen domein'
 nobody: (niemand)
 nobookings: 'Geen reservering mogelijk voor de datum:'
 nobookings_admin_explain: 'Als beheerder kunt u de reserveringsperiode wijzigen.'
 nobookings_admin_ouvrir: 'Reserveringsdata openen'
-noImapOnPhp: 'Let op: de functies voor IMAP/POP-authenticatie zijn niet ingeschakeld op uw PHP-server.'
 nom_beneficiaire: 'Naam van de begunstigde'
-nom_complet_demandeur: 'Naam en voornaam van de aanvrager'
 nom_emprunteur: 'Naam van de lener'
 Nom_expediteur_messages_automatiques: 'Naam van de afzender van automatische e-mails'
 nom_prenom_valides: 'Het veld "naam" of het veld "voornaam" is niet ingevuld. Deze velden zijn verplicht.'
 nombre_de_creneaux: 'Aantal tijdsloten'
 nombre_jours_Jours_Cycles: 'Aantal dagen in een cyclus'
 nomDomaineImap: IMAP/POP-domeinnaam
-nomDomaineImapComm: '(Wordt gebruikt om het e-mailadres aan te vullen)'
 Nommer_journee_par_le_titre_suivant: 'De dag de volgende titel geven (moet met een letter beginnen)'
 non_precise: 'niet opgegeven'
-nonActive: 'Niet inschakelen'
-noreservation: 'De gevraagde reservering bestaat niet. Waarschijnlijk is ze verwijderd.'
 norights: 'U hebt onvoldoende rechten om deze bewerking uit te voeren.'
-norooms: 'Er zijn geen middelen aangemaakt voor dit domein.'
-noSSL: 'Geen SSL gebruiken'
 not_found: ' niet gevonden'
-not_php: |
-
-    LET OP: Deze applicatie werkt mogelijk niet correct met een versie ouder dan PHP 8.3
-not_writable_and_reload: |4-
-     is niet schrijfbaar.
-    U moet de rechten op dit bestand wijzigen en daarna deze pagina opnieuw laden.
 nothing_found: 'Er is geen reservering gevonden.'
 nouveau_jour_cycle: '"cyclusdag" nr. '
 num_version: 'Versienummer van de GRR-bestanden: '
@@ -1711,17 +1254,10 @@ of: ' van '
 ofmonth: 'van de maand.'
 OK: Bevestigen
 old_pwd: 'Oud wachtwoord'
-older_date_log: 'Het logboek bevat momenteel de geschiedenis sinds '
 one_connected: ' aangemeld'
 only_administrators: 'Alleen beheerders'
-only_letters_and_numbers: 'De login van de gebruiker mag alleen uit letters en cijfers bestaan!'
-optionsConnexion: 'Verbindingsopties:'
 order_display: Weergavevolgorde
-OU: OF
-Ou_bien: Of
 page_header: Paginakop
-page_header_hover: 'Paginakop (aanwijzen)'
-pagePrecedente: 'Vorige pagina'
 param: 'Mijn instellingen'
 Parametres_configuration_envoi_automatique_mails: 'Instellingen van de mailserver'
 participant_annulation: 'Ik annuleer mijn deelname'
@@ -1740,7 +1276,6 @@ pass_change_conditions: 'Als een van de regels niet wordt nageleefd, moet de geb
 pass_faciles: 'Eenvoudige wachtwoorden verbieden.'
 pass_leng_error: 'Minimale wachtwoordlengte te klein volgens de criteria!'
 pass_leng_explain: 'Minimale lengte van het wachtwoord'
-pass_leng_save_err: 'Fout bij het opslaan van pass_leng!'
 pass_nb_ch: 'Minimaal aantal cijfers'
 pass_nb_maj: 'Minimaal aantal hoofdletters'
 pass_nb_min: 'Minimaal aantal kleine letters'
@@ -1757,7 +1292,6 @@ passwd_error: 'Fout bij het invoeren van het wachtwoord, probeer het opnieuw!'
 period: Tijdslot
 periodicite_associe: 'Deze reservering is gekoppeld aan een herhaling'
 periodicite_msg: 'Herhaling in reserveringen toestaan'
-periodicite_msg1: 'Aanvinken om de herhaling in te schakelen'
 periodicite_option_feries: 'Optie « Behalve feestdagen »'
 periodicite_option_vacances: 'Optie « Behalve schoolvakanties »'
 periodicite_titre: Herhaling
@@ -1767,52 +1301,26 @@ personne_exterieure: '(externe persoon)'
 pl2_cell: Planningscel
 pl2_entete: Planningkop
 pl2_titre: Planningtitel
-please_contact: 'Neem contact op met '
 please_enter_name: 'Voer een naam en voornaam voor de gebruiker in!'
-please_go_to_admin_maj: 'Het wordt sterk aangeraden uw database bij te werken via het onderdeel BEHEER.'
 plusieurs_adresses_separees_points_virgules: "U kunt meerdere adressen opgeven, gescheiden door puntkomma's"
 pop3Port: 'POP3, standaardpoort 110'
-pop3SPort: 'Beveiligde POP3, standaardpoort'
 Portail_accueil: Startportaal
-portNo: Poortnummer
-portUtilise: 'Gebruikte poort'
 ppreview: Afdrukversie
-preciserChemin: 'Geef het pad op: '
 prefixe: Voorvoegsel
 previous: Vorige
 previous_year: 'Vorig jaar'
 previsualisation: Voorbeeld
 privileges: Rechten
-pview_new_windows0: "Pagina's niet in een nieuw browservenster openen"
-pview_new_windows1: "Pagina's in een nieuw browservenster openen"
 pview_new_windows_msg: "Afdrukversies van pagina's in een nieuw browservenster openen."
 pwd: Wachtwoord
 pwd_change: 'Wachtwoord wijzigen'
-pwd_msg_warning: 'Let op: het wachtwoord moet minimaal %pass_leng% tekens bevatten (letters, cijfers, ...). Het wordt sterk aangeraden geen te eenvoudig wachtwoord te kiezen.'
-pwd_msg_warning2: 'Gebruik om veiligheidsredenen de module "Mijn account beheren", bereikbaar vanaf de startpagina, om uw wachtwoord te wijzigen!'
-pwd_strength: 'Sterkte van uw wachtwoord'
-pwd_too_short: 'Wachtwoord (minimaal %pass_leng% tekens)'
-pwd_toot_short: 'Minimaal: 8 tekens '
 qui_peut_reserver_pour_autre_utilisateur: 'Geef hiernaast aan welke typen gebruikers, naast de beheerders, reserveringen mogen maken op naam van andere gebruikers.'
 qui_peut_voir_ressource: 'Wie kan dit middel zien (en eventueel reserveren volgens de toegekende rechten)?'
-rappel_de_la_demande: 'Herinnering aan de aanvraag'
-recherche_choix_r: 'Een vrij middel zoeken'
-recherche_choix_s: 'Zoeken in de reserveringen'
-recherche_res1: 'Van '
-recherche_res2: ' tot '
-recherche_res3: ' beschikbare middelen van '
-recherche_res4: 'bezet tot '
-recherche_res5: 'laatste reservering'
-recherche_titre: 'Zoeken naar beschikbare middelen'
 records: 'Records '
-Redigez_votre_message_ci_dessous: 'Schrijf hieronder uw bericht'
 redirection_https: 'Gebruikers omleiden naar https'
-refer_to_admin: |4
-     Meld dit probleem aan de serverbeheerder.
 referer: Herkomst
 refuser_resa: 'Reservering weigeren en verwijderen'
 refuser_resa_serie: 'De reservering weigeren en verwijderen, evenals alle via herhaling gekoppelde reserveringen die nog niet zijn gemodereerd.'
-Remarques: Opmerkingen
 remplissage_description_breve0: 'Het invullen van het veld "korte beschrijving" is optioneel'
 remplissage_description_breve1: 'Het invullen van het veld "korte beschrijving" is verplicht'
 remplissage_description_breve2: 'Het veld "korte beschrijving" bevat standaard de naam van de gebruiker'
@@ -1825,7 +1333,6 @@ renommer: 'U kunt het bestand handmatig hernoemen'
 rep_end_date: 'Einddatum van de herhaling:'
 rep_hors_feries: 'Behalve feestdagen'
 rep_hors_vacances: 'Behalve schoolvakanties'
-rep_freq: 'Frequentie:'
 rep_rep_day: 'Dag voor de herhaling:'
 rep_rep_days: 'Dagen voor de herhaling:'
 rep_type: 'Type herhaling:'
@@ -1850,22 +1357,18 @@ resas_a_venir: 'komende reserveringen.'
 resas_toutes: 'alle reserveringen, '
 resasToModerate: ' reserveringen te modereren'
 resaToModerate: ' reservering te modereren'
-'Reservation confirmee': 'Reservering bevestigd'
 reservation_a_confirmer_au_plus_tard_le: 'Reservering uiterlijk te bevestigen op:'
 reservation_au_nom_de: 'Reservering op naam van '
 reservation_confirmee: 'Reservering bevestigd'
-reservation_en_attente_de_moderation: 'De volgende reservering wacht op moderatie voor '
 reservation_en_cours: 'Middel uitgeleend.'
 reservation_impossible: 'Reservering onmogelijk'
 reservations_et_logs: 'Reserveringen & reserveringslogboeken'
 reservations_moderees: 'Gemodereerde reserveringen'
 reservations_supprimes: 'Verwijderde reserveringen'
-reservee_au_nom_de: 'Reservering op naam van '
 reserver: Reserveren
 reset: Standaardwaarden
 resolution_area: 'Kleinste reserveerbare blok, in seconden (1800 seconden = 1/2 uur)'
 ressource_actuellement_empruntee: 'Het middel is momenteel uitgeleend.'
-ressource_empruntee_non_restituee: 'Tenzij wij ons vergissen, is het volgende middel dat u hebt geleend niet teruggebracht. Als dit een vergissing is, kunt u dit bericht negeren.'
 ressource_ou_domaine_non_defini: 'Middel of domein niet ingesteld'
 ressource_temporairement_indisponible: 'Tijdelijk niet beschikbaar'
 Restauration_de_la_base_GRR: 'Herstel van de GRR-database'
@@ -1877,18 +1380,10 @@ room: Middel
 rooms: Middelen
 save: Opslaan
 save_and_back: 'Opslaan en terug'
-save_err: 'Fout bij het opslaan van '
-saveInfos: 'De gegevens opslaan'
-saveInfosLDAPWarning: 'Opmerking: voorlopig is er niets gewijzigd in het configuratiebestand "config_ldap.inc.php".'
 saveInfosLDAPWarning2: 'De gegevens worden pas aan het einde van de configuratieprocedure opgeslagen.'
 sched_conflict: 'Conflict tussen reserveringen '
-School_holidays: Schoolvakanties
 school_holidays: ' vakantiedagen'
-search_button: Zoeken
-search_for: Zoeken
 search_report_stats: 'Zoeken - Rapporten - Statistieken'
-search_results: 'Zoekresultaten voor:'
-searchAttr: 'Attribuut dat wordt gebruikt om in de directory te zoeken'
 secondofmonth: 2e
 seconds: seconde(n)
 see_all_the_rooms_for_several_months: 'Reserveringen over meerdere maanden bekijken voor alle middelen van het domein'
@@ -1901,19 +1396,13 @@ see_week_for_this_area: 'Reserveringen van de week bekijken voor alle middelen'
 see_week_for_this_room: 'Reserveringen van de week bekijken voor dit middel'
 select: (Selecteer)
 select_all: (alle)
-SELECT_AREA: 'SELECTEER EEN DOMEIN'
 select_area_list_format: 'Weergave als vervolgkeuzelijst'
 select_date_directe: 'Directe datumselectie'
 select_fichier: 'Een bestand selecteren'
-SELECT_ROOM: 'SELECTEER EEN MIDDEL'
-select_specific_days: 'Specifieke dagen selecteren'
-selectLdapPath: 'Selecteer hieronder het toegangspad in de directory:'
 semaine: Wk
 send_a_mail: 'Een e-mail sturen'
 session_max_length: 'Maximale duur van inactiviteit (in minuten):'
-sessionMaxLength_save_err: 'Fout bij het opslaan van sessionMaxLength!'
 several_connected: ' aangemeld'
-show_all_rooms: 'Alle middelen van alle domeinen bekijken'
 show_color_key: 'Legenda van de reserveringen'
 show_left_menu: 'Het menu links weergeven'
 show_header: 'Banner weergeven'
@@ -1938,21 +1427,14 @@ site_tel: Tel.
 site_ville: Plaats
 sites: Sites
 skip_entry_in_conflict: 'De nieuwe reserveringen plaatsen behalve de conflicterende'
-skip_holidays: ' werkdagen'
-skip_school_holidays: ' dagen buiten de vakanties'
 smtp_allow_self_signed: 'Zelfondertekende certificaten toestaan (standaard false)'
-smtp_auth: 'SMTP-authenticatie (SMTP-AUTH)'
 smtp_param_sup: 'Hieronder volgen extra instellingen die bedoeld zijn voor ervaren gebruikers.'
 smtp_port: 'Poort van de SMTP-server'
-smtp_port_save_err: 'Fout bij het opslaan van smtp_port!'
 smtp_secure: 'Versleutelde verbinding (leeg, ssl, tls)'
-smtp_secure_save_err: 'Fout bij het opslaan van smtp_secure!'
 smtp_verify_depth: 'Diepte van de keten (standaard 3)'
 smtp_verify_peer: 'Controle van de peernaam (standaard true)'
 smtp_verify_peer_name: 'Controle van het gebruikte SSL-certificaat (standaard true)'
 SSL: 'SSL gebruiken'
-SSLexplain: 'SSL: gebruikt Secure Socket Layer om de sessie te versleutelen'
-ssmenuadm_actif: 'Actief submenu-item'
 sso_actif_cacher_lien_deconnecter: 'U hebt ondersteuning voor SSO ingeschakeld. Vink het vakje hiernaast aan als de link "Afmelden" in de bovenste banner niet moet verschijnen voor personen die via SSO bij GRR zijn aangemeld.'
 sso_active_correspondance_profil_statut: 'De interface voor de koppeling ldap <--> status in GRR weergeven.'
 sso_active_correspondance_profil_statut_text: 'U kunt hieronder ook de weergave in het linkermenu inschakelen van een optie waarmee een gebruikersprofiel dat door een LDAP-attribuut (de functie) is gedefinieerd, aan de status in GRR kan worden gekoppeld. U moet dan ook uw CAS-server en het bestand config_CAS.inc.php van GRR configureren (zie de documentatie).'
@@ -1961,33 +1443,21 @@ sso_IsNotAllowedModify: 'Externe gebruikers kunnen hun naam, voornaam en e-mail 
 sso_redirection_accueil_grr_text1: 'Als u de ondersteuning van de CAS-dienst hebt ingeschakeld, kunt u door het onderstaande vakje aan te vinken een niet-geauthenticeerde gebruiker omleiden naar de startpagina van GRR in plaats van naar het CAS-authenticatieportaal.'
 sso_redirection_accueil_grr_text2: 'Een niet via CAS geauthenticeerde gebruiker omleiden naar de startpagina van GRR.'
 start_date: Begindatum
-start_history: 'Begin van de geschiedenis'
-start_of_the_booking: 'Begin van de reservering: '
 start_time: Begintijd
 status_clef: 'Status van de sleutel'
 status_courrier: Bevestigingsbrief
 statut: Status
 statut_administrator: Beheerder
-statut_eleve: 'Status van de leerlingen'
 statut_grr: GRR-status
 statut_grr_modif: 'Status wijzigen'
 statut_non_connecte: 'Niet aangemeld'
-statut_non_eleve: 'Status van de andere gebruikers (geen leerling)'
 Statut_par_defaut_utilisateurs_importes: 'Activering en standaardstatus van de geïmporteerde gebruikers'
 Statut_pour_domaine_particulier: 'Een status toekennen aan een domeinnaam'
 statut_user: Gebruiker
 statut_user_administrator: Gebruikersbeheerder
 statut_user_gestionnaire: Beheerder
 statut_visitor: Bezoeker
-statutDefaut: 'Standaardstatus van de geïmporteerde gebruikers: '
-subject_a_moderer: 'Een reserveringsaanvraag moet worden gemodereerd:'
 subject_mail1: 'GRR: melding '
-subject_mail_creation: ' - Nieuwe reservering'
-subject_mail_decision_moderation: ' - Behandeling van een reservering in afwachting van moderatie'
-subject_mail_delete: ' - Verwijdering van een reservering'
-subject_mail_moderation: ' - Reservering in afwachting van moderatie'
-subject_mail_modify: ' - Wijziging van een reservering'
-subject_mail_retard: ' - Melding van vertraging'
 submit: Verzenden
 submit_backup: 'Een back-up starten'
 Sujet: Onderwerp
@@ -1997,14 +1467,10 @@ summarize_by: 'Samenvatting per '
 summarize_by_precisions: '(geldt alleen voor de samenvattingen)'
 summary_header: 'Telling van de gereserveerde uren'
 summary_header_per: 'Telling van de gereserveerde tijdsloten'
-summary_header_resa: 'Telling van de reserveringen'
 summary_only: 'Statistische samenvatting'
-suppression_automatique: 'De termijn voor het bevestigen van de reservering is verstreken. Automatische verwijdering van de reservering van '
 suppression_automatique_des_reservations: 'Methode voor het automatisch uitvoeren van taken'
 supprimer_avant_date: 'Verwijderen vóór een datum'
 supprimer_image_ressource: 'Deze afbeelding verwijderen'
-supprimer_logo: 'Het huidige logo verwijderen'
-supprimer_site: 'Een site verwijderen'
 supprimer_tout: 'Alles verwijderen'
 sure: 'Weet u het zeker?'
 swap_entry: 'Twee reserveringen omwisselen'
@@ -2014,14 +1480,11 @@ swap_entry_choose: |-
 swap_entry_confirm: ' Weet u zeker dat u de reservering wilt omwisselen '
 swap_entry_confirm1: ' met de reservering '
 swap_entry_apres: 'Na de omwisseling'
-swap_entry_avant: 'Vóór de omwisseling'
 swap_entry_explain: 'Elke reservering neemt de ruimte en de begintijd van de andere over en behoudt haar eigen duur.'
 swap_entry_impossible: 'Deze omwisseling is niet mogelijk: ze zou een conflict veroorzaken met een andere reservering, of u hebt niet de vereiste rechten op een van de ruimtes.'
-swap_entry_log: 'Omgewisseld met reservering nr. '
 swap_entry_none: 'Geen enkele reservering kan met deze worden omgewisseld: elke omwisseling zou een conflict veroorzaken, de reserveringsregels niet naleven of betreft een ruimte die u niet kunt reserveren.'
 swap_entry_passe: 'Deze reservering is al begonnen of voorbij: ze kan niet meer worden omgewisseld.'
 swapentry: 'Twee reserveringen omwisselen'
-synchro_base_locale: 'Bijwerken van de lokale database'
 system: 'Besturingssysteem: '
 table_utilisateurs: Gebruikerstabel
 tables_liaison: Koppeltabellen
@@ -2037,7 +1500,6 @@ tdb_defaut_confirm: 'Deze indeling als standaard gebruiken voor alle beheerders 
 tdb_deplacer: 'Verplaatsen'
 tdb_enregistre: 'Indeling opgeslagen'
 tdb_largeur: 'Breedte'
-tdb_mails_log_inactif: 'Het e-maillogboek is uitgeschakeld: alleen eerdere verzendingen worden getoond.'
 tdb_masquer: 'Verbergen'
 tdb_personnaliser: 'Aanpassen'
 tdb_reinitialiser: 'Herstellen'
@@ -2052,45 +1514,23 @@ tdb_w_mails: 'Laatst verzonden e-mails'
 tdb_w_prochaines: 'Komende reserveringen'
 tdb_w_raccourcis: 'Snelkoppelingen'
 tdb_w_top_ressources: 'Meest gereserveerde middelen'
-technical_contact: 'Contact opnemen met de technische ondersteuning'
 technical_support_email: 'E-mailadres van de technische ondersteuning'
 telephone_fixe: 'Vaste telefoon'
 telephone_mobile: 'Mobiele telefoon'
-temp_access: ' Schrijfprobleem in de map "temp".'
-tentative_reservation_ressource_indisponible: 'PROBLEEM: u hebt geprobeerd een niet-toegestaan of tijdelijk niet-beschikbaar middel te reserveren!'
-Terminer: Voltooien
 Test: Test
 testConnAnnuaire: 'Test van de verbinding met de directory'
-testConnChemAnnErr1: 'Probleem: het gekozen pad lijkt niet geldig.'
-testConnChemAnnErr1bis: 'Probleem: het gekozen pad en/of het extra filter lijken niet geldig.'
-testConnChemAnnErr2: 'Probleem: het gekozen pad lijkt geldig, maar de zoekopdracht op dit pad levert geen resultaten op.'
-testConnChemAnnErr2bis: 'Probleem: het gekozen pad en het extra filter lijken geldig, maar de zoekopdracht op dit pad levert geen resultaten op.'
-testRechChemAnn: 'Test van een zoekopdracht in de directory met het opgegeven pad'
 text: Tekst
-texte_en_attente_de_moderation: 'Uw aanvraag wacht op moderatie. U ontvangt bericht zodra de beheerder van het middel een besluit heeft genomen.'
-the_file: 'Het bestand '
-the_room: 'het middel: '
-the_user: 'De gebruiker '
-theme_perso: 'Eigen kleuren'
 thirdofmonth: 3e
 through: ' tot '
 time: Tijd
 title_automatic_mail: 'Verzenden van automatische e-mails'
 title_backup: 'Back-up van de GRR-database'
 title_begin_end_bookings: 'Begin en einde van de reserveringen'
-title_disable_login: 'Aanmelden in-/uitschakelen'
 title_home_page: 'Hoofdtitel van de aanmeldpagina'
 title_horaire_autorise: 'Aanmeldtijden van'
 title_ip_autorise: 'Beperking van het aanmelden via IP'
-title_mail: 'Automatisch bericht verzonden door de GRR-site: '
-title_mail_creation: 'Er is een reservering in GRR opgeslagen: '
-title_mail_delete: 'Er is een reservering in GRR verwijderd: '
-title_mail_modify: 'Er is een reservering in GRR gewijzigd: '
-title_session_max_length: 'Duur van een sessie'
 titre_config_Jours_Cycles: 'Configuratie van de "cyclusdagen"'
 titreLdap: 'Configuratie van de LDAP-authenticatie'
-TLSexplain: 'TLS: dwingt het gebruik van start-TLS af om de sessie te versleutelen en weigert verbindingen met servers die het niet ondersteunen.'
-TLSimpossible: 'Kan TLS niet gebruiken'
 to: ' tot '
 too_may_entrys: |-
     De gekozen opties maken te veel reserveringen aan.
@@ -2098,23 +1538,17 @@ too_may_entrys: |-
 top_of_page: '^ Bovenaan de pagina'
 total: Totaal
 tous_les_utilisateurs: 'alle gebruikers'
-traite_moderation: ' heeft de reserveringsaanvraag behandeld van '
-transfer_err: ' kon niet naar de map "temp" worden overgebracht.'
-trier_par: 'Sorteren op'
 twentyfourhour_format_12: 12-uursweergave
 twentyfourhour_format_24: 24-uursweergave
 twentyfourhour_format_area: 'Weergaveformaat van de tijd'
 type: Type
 type_affichage_reservation: 'Bij een nieuwe reservering of een wijziging van een reservering geeft de gebruiker de begindatum/-tijd van de reservering op en'
-type_apercu: Voorbeeld
 type_area: 'Meerdere regels (tekst)'
 type_checkbox: Selectievakjes
 type_color: Kleur
 type_color_actuel: 'Huidige kleur'
 type_color_fond: 'Keuze van de achtergrondkleur in hexadecimaal'
 type_color_icone: 'Keuze van de kleur voor de pictogrammen in hexadecimaal'
-type_color_predefinie: 'Keuze van de achtergrondkleur uit de vooraf gedefinieerde kleuren'
-type_color_text: 'Hexadecimale kleur van de tekst'
 type_color_texte: 'Keuze van de tekstkleur in hexadecimaal'
 type_de_creneaux: 'Configuratie van het type tijdsloten'
 type_list: Lijst
@@ -2128,69 +1562,34 @@ type_resa_manquant_titre: 'LET OP: uw tabel met reserveringstypen is niet up-to-
 type_resa_vide_msg: 'Ten minste één reservering heeft geen type. U zou uw reserveringstabel moeten controleren en corrigeren.'
 type_text: 'Eén regel (tekst)'
 type_valide_domaine: 'Geldig type voor het domein'
-typeAcces: Toegangstype
 typeAccesExpl: 'Als de LDAP-server geen anonieme toegang accepteert, geef dan een identificatie op (bijvoorbeeld « cn=jean, o=lycée, c=fr »). Laat bij twijfel de volgende velden leeg voor anonieme toegang.'
 un_email_envoye: 'Er is een e-mail over de vertraging verzonden naar het adres '
 uncheck_all_: 'Alles uitvinken'
 uncheck_all_the: 'Alle uitvinken: '
-unknown_area: 'Onbekend domein'
-unknown_room: 'Onbekend middel'
-update_area_failed: 'Het bijwerken van het domein is mislukt: '
-update_pwd_failed: 'Fout bij het bijwerken van het wachtwoord!'
 update_pwd_succeed: 'Het wachtwoord is gewijzigd!'
-update_room_failed: 'Het bijwerken van het middel is mislukt: '
-update_type_failed: 'Het bijwerken van het reserveringstype is mislukt: '
 Url_de_deconnexion: Afmeld-URL
 Url_de_deconnexion_explain: 'Wanneer een gebruiker zich afmeldt, wordt de browser na het sluiten van de sessie doorgestuurd naar de pagina waarvan de URL hieronder is opgegeven.'
 Url_de_deconnexion_explain2: 'Als het veld leeg is, wordt de gebruiker afhankelijk van de toegangsinstellingen van GRR naar de startpagina of naar de afmeldpagina gestuurd.'
-url_disconnect_save_err: 'Fout bij het opslaan van url_disconnect!'
 Url_portail_sso_explain: 'U kunt hieronder een link (http://...) opgeven om in de bovenste banner een link "Startportaal" naar dit adres weer te geven.'
-use_fckeditor0: 'De opmaakmodule "wysiwyg" niet gebruiken'
-use_fckeditor1: 'De opmaakmodule "wysiwyg" gebruiken'
-use_fckeditor_explain: 'De module "ckEditor" maakt "wysiwyg"-opmaak mogelijk (zoals een tekstverwerker). Als de module is ingeschakeld, hebt u in het beheer toegang tot dit hulpmiddel bij het invullen van bepaalde velden, zoals de beschrijvingsfiche van een middel.'
-use_fckeditor_msg: 'Module "ckEditor"'
-useCert: 'Certificaat gebruiken'
-useful_n-weekly_value: 'een geldig weekinterval.'
-user_admin_area_list: 'Lijst van personen die het domein hiernaast mogen beheren (behalve de beheerders):'
-user_admin_site_list: 'Lijst van personen die de site hiernaast mogen beheren (behalve de algemene beheerders)'
-user_area_list: 'Lijst van personen met toegang tot dit domein (behalve de beheerders):'
-user_book_room_list: 'Gebruikers die dit middel mogen reserveren'
 user_can_book: 'kan de beperkte middelen reserveren:'
 user_change_pwd_connexion: 'De gebruiker moet zijn wachtwoord bij de volgende aanmelding wijzigen'
 user_change_pwd_interdit: 'U mag uw wachtwoord niet wijzigen!'
 user_change_pwd_obligatoire: 'U moet uw wachtwoord wijzigen'
-user_list: 'Lijst van personen die het middel/de middelen hiernaast mogen beheren (behalve de beheerders):'
-user_name: 'Naam en voornaam van de gebruiker:'
-user_site_list: 'Lijst van personen met toegang tot deze site (behalve de beheerders):'
 userName: 'Gebruikersnaam: '
-userPwd: 'Wachtwoord van de gebruiker: '
 users_connected: 'Momenteel aangemelde gebruikers'
-useTLS: 'TLS gebruiken'
-UTF8storage: 'De gegevens (namen, voornamen...) zijn in UTF-8 opgeslagen in de directory (standaardconfiguratie)'
-utilisateur_doublon: 'Meerdere gebruikers hebben dezelfde login als de bovenstaande gebruiker. Meld dit probleem aan de beheerder.'
 utilisateur_inconnu: 'Onbekende gebruiker (login: '
-utilisateur_inconnu_droits_insuffisants: 'Onbekende gebruiker of onvoldoende rechten'
-utilisateur_rendu_inactif: 'Let op: de hierboven geselecteerde gebruiker is door de beheerder gedeactiveerd.'
-utilisateur_simple_visiteur: 'Let op: de hierboven geselecteerde gebruiker heeft de status "bezoeker".'
 utilisateur_smtp: SMTP-gebruiker
-utilisateur_supprime: 'Let op: de momenteel opgeslagen begunstigde is een gebruiker die uit de gebruikersdatabase is verwijderd. '
 utilisateurs_acces_restreint: 'De volgende gebruikers hebben toegang tot dit middel:'
 utilisateurs_acces_restreint_domaine: 'De volgende gebruikers hebben toegang tot dit domein:'
-utilisateurs_administrateurs: 'De volgende gebruikers zijn beheerder van het domein dat dit middel bevat:'
 utilisateurs_administrateurs_domaine: 'De volgende gebruikers zijn beheerder van het domein:'
-utilisateurs_administrateurs_site: 'De volgende gebruikers zijn beheerder van de site:'
 utilisateurs_ayant_privileges: 'Lijst van gebruikers met rechten op dit middel (behalve de algemene beheerders):'
 utilisateurs_ayant_privileges_sur_domaine: 'Lijst van gebruikers met rechten op dit domein (behalve de algemene beheerders):'
-utilisateurs_ayant_privileges_sur_site: 'Lijst van gebruikers met rechten op deze site (behalve de algemene beheerders):'
 utilisateurs_gestionnaires_ressource: 'De volgende gebruikers zijn beheerder van dit middel:'
 utilisateurs_mail_automatique: 'De volgende gebruikers worden per e-mail op de hoogte gebracht:'
 utilisateurs_reservant: 'Het middel is beperkt. De volgende gebruikers kunnen dit middel reserveren:'
 vacances_feries_description: 'De aangevinkte dagen worden in de planning gemarkeerd als de optie "Schoolvakanties weergeven" op JA staat.'
 vacances_feries_description2: 'De aangevinkte dagen worden in de planning gemarkeerd als de optie "Feestdagen weergeven" op JA staat.'
 vacances_feries_FR: 'De Franse feestdagen aanvinken'
-vacances_FR: 'De schoolvakantiedagen aanvinken van zone '
-valid_time_of_day: 'een geldige tijd.'
-validate_cert_explain: ': valideert de certificaten van de TLS/SSL-server (standaardgedrag)'
 valide_au_moins_une_des_conditions_suivantes: 'Voldoet aan ten minste één van de volgende voorwaarden'
 valide_toutes_les_conditions_suivantes: 'Voldoet aan alle volgende voorwaarden'
 valide_toutes_moderation: 'Alle reserveringen in afwachting van moderatie goedkeuren (zonder melding)'
@@ -2202,14 +1601,11 @@ verif_reservation_auto1: 'De automatische taak wordt gestart door het script « 
 verif_reservation_auto2: 'Wachtwoord voor het uitvoeren van het script verif_auto_grr.php (alleen als u de 2e optie hebt gekozen)'
 verif_reservation_auto3: 'Volledig pad van de installatiemap van GRR (alleen als u de 2e optie hebt gekozen en het script verif_auto_grr.php als cron-taak gebruikt)'
 verif_reservation_auto_mdp_requis: 'Het automatisch verwijderen van reserveringen vereist een wachtwoord: instellingen niet opgeslagen.'
-verif_reservation_auto_save_err: 'Fout bij het opslaan van verif_reservation_auto!'
 version: Versie
-via_fichier: 'Via een bestand'
 view: Bekijken
 viewday: 'Dag bekijken'
 viewmonth: 'Maand bekijken'
 viewweek: 'Week bekijken'
-viewyear: 'Meerdere maanden'
 visu_fiche_description0: 'Iedereen die de site bezoekt, ook zonder aanmelding'
 visu_fiche_description1: 'Aanmelden is verplicht, ook als gewone bezoeker.'
 visu_fiche_description2: 'Aanmelden is verplicht en de status "gebruiker" is vereist '
@@ -2218,15 +1614,6 @@ visu_fiche_description4: 'Aanmelden is verplicht en men moet ten minste beheerde
 visu_fiche_description5: 'Aanmelden is verplicht en men moet sitebeheerder zijn'
 visu_fiche_description6: 'Aanmelden is verplicht en men moet algemeen beheerder zijn'
 visu_fiche_description_msg: 'Wie heeft toegang tot de beschrijvingsfiche van een middel?'
-voir_details: 'Details bekijken'
-voir_resa: 'Reservering bekijken'
-Vos_coordonnees: 'Uw contactgegevens'
-Votre_message: 'Uw bericht'
-Votre_nom: 'Uw naam'
-Votre_prenom: 'Uw voornaam'
-Vous_avez_modifie: 'U hebt gewijzigd: '
-Vous_avez_reserve: 'U hebt gereserveerd: '
-Vous_avez_supprime: 'U hebt verwijderd: '
 warning_exist: 'De gebruiker die u probeerde toe te voegen, staat al in de lijst!'
 warning_message_backup: 'Als er enkele ogenblikken na het starten van de back-up een bericht als "Maximum execution time exceeded" verschijnt, betekent dit dat de back-up is mislukt!'
 warning_message_mail: 'Sommige hostingproviders schakelen het automatisch verzenden van e-mails vanaf hun servers uit. In dat geval werkt de volgende functie niet.'
@@ -2243,7 +1630,6 @@ weekbefore: ' Vorige week bekijken'
 weeks: week/weken
 weekstarts_area: 'Begin van de week'
 welcome: Start
-welcome_to: 'Welkom '
 who_can_book_explain: 'Als het vakje is aangevinkt, kunnen alleen geautoriseerde gebruikers dit middel reserveren.'
 wrong_old_pwd: 'Het oude wachtwoord is onjuist!'
 wrong_pwd: 'Onjuiste login of wachtwoord'
@@ -2252,10 +1638,6 @@ wrong_pwd3: 'U moet een ander wachtwoord opgeven dan het huidige!'
 years: jaren
 'YES': JA
 you_have_not_entered: 'U hebt niet ingevoerd: '
-Your_email: 'Uw e-mailadres'
-YourPhoneNr: 'Uw telefoonnummer'
-zip_import_err: |
-    De module kon niet worden geïmporteerd: de enige toegestane extensie is zip.
 pwa_install_title: 'Installeer GRR op uw apparaat'
 pwa_install_description: 'Voeg GRR toe aan uw startscherm of bureaublad voor snellere toegang.'
 pwa_install_button: Installeren
@@ -2266,8 +1648,6 @@ pwa_install_windows_steps: 'Open in Edge het menu ⋯ en kies « Apps > Deze sit
 pwa_install_android_title: 'Android (Chrome)'
 pwa_install_android_steps: 'Open het menu ⋮ van Chrome en kies « App installeren » of « Toevoegen aan startscherm ».'
 pwa_install_close: Sluiten
-proposition_connexion_locale: 'De centrale authenticatiedienst (CAS) is niet beschikbaar of heeft een fout teruggegeven. U kunt zich aanmelden met een lokaal GRR-account.'
-se_connecter_localement: 'Lokaal aanmelden'
 reinit_mdp_lien: 'Wachtwoord vergeten?'
 reinit_mdp_titre: 'Wachtwoord opnieuw instellen'
 reinit_mdp_explain_login: 'Voer uw login in. Er wordt een herstellink verzonden naar het e-mailadres van uw account.'

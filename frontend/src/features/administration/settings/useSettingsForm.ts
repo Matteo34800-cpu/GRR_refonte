@@ -18,7 +18,7 @@ interface Notice {
 }
 
 /** Intitulé de chaque réglage de la page : une clé de traduction, ou un texte. */
-export type Labels<Values> = Partial<Record<keyof Values & string, string>>;
+type Labels<Values> = Partial<Record<keyof Values & string, string>>;
 
 export interface SettingsForm<Values, Context> extends Form<Values> {
   context: Context;

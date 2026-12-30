@@ -1,4 +1,4 @@
-# Français : textes de l'assistant d'installation (installation/install_mysql.php).
+# Français : textes de l'assistant d'installation.
 # Toute clé absente ici est lue dans installation.fr-fr.yaml (langue de repli).
 titre: 'Installation de GRR'
 marque: 'GRR - Installation'
@@ -19,10 +19,6 @@ alerte_version: 'Version de développement, ne pas utiliser en production !'
 alerte_version_lien: 'Trouver une autre version'
 droits_titre: "Installation de la base %dbsys% : problème de droits d'accès"
 droits_ecriture: "Le fichier « %fichier% » n'est pas accessible en écriture."
-droits_creation: 'Impossible de créer le fichier « %fichier% ».'
-droits_manuel: 'Vous pouvez également renseigner manuellement le fichier « %fichier% ».'
-droits_renommer: 'Vous pouvez renommer manuellement le fichier « %fichier%.ori » en « %fichier% » et lui donner les droits suffisants.'
-droits_renommer_suite: 'Une fois le fichier « %fichier%.ori » renommé en « %fichier% », vous pouvez également renseigner manuellement le fichier « %fichier% ».'
 droits_ftp: "Vous pouvez par exemple utiliser votre client FTP pour régler ce problème, ou bien contacter l'administrateur technique. Une fois cette manipulation effectuée, vous pourrez continuer."
 continuer: Continuer
 prerequis_titre: 'Avant de commencer'
@@ -36,12 +32,8 @@ col_commentaire: Commentaire
 et: et
 controle_manuel: 'À contrôler manuellement'
 installer: 'Installer GRR'
-php_inferieur: 'Votre version de PHP est inférieure au prérequis.'
-php_non_validee: "Votre version de PHP semble correcte mais n'a pas encore été validée."
-php_incompatible: "GRR n'est pas encore compatible avec cette version de PHP."
 dossier_ecriture: 'Écriture dans « %dossier% »'
 dossier_refuse: 'Le serveur web ne peut pas écrire dans : %dossiers%. Donnez-lui les droits d’écriture sur ces dossiers.'
-verifier_nouveau: 'Vérifier à nouveau'
 connexion_titre: 'Connexion au serveur SQL :'
 connexion_echec: 'La connexion au serveur SQL a échoué.'
 connexion_reussie: 'La connexion au serveur SQL a réussi.'
@@ -58,11 +50,6 @@ selection_titre: 'Sélection de la base :'
 selection_impossible: 'Impossible de sélectionner ou de créer la base de données.'
 nom_invalide: 'Le nom de la base et le préfixe des tables ne peuvent contenir que des lettres non accentuées, des chiffres et le caractère « _ ».'
 creation_echec: "L'opération a échoué. Sélectionnez une autre base ou créez-en une nouvelle. Vérifiez les informations fournies par votre hébergeur."
-requetes_erreur: 'Requêtes en erreur :'
-sql_incomplete: 'Requête incomplète en fin de tables.my.sql : %requete%'
-sql_illisible: 'Fichier tables.my.sql illisible.'
-sql_reglages: 'Réglages par défaut : %erreur%'
-sql_mails: 'Modèles de mails par défaut : %erreur%'
 etape2_titre: 'Étape 2 - Choix de votre base'
 choisir_base: 'Choisissez votre base :'
 plusieurs_bases: 'Le serveur %dbsys% contient plusieurs bases de données. Sélectionnez celle dans laquelle vous voulez installer GRR :'

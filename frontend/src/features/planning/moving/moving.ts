@@ -2,7 +2,7 @@ import { createContext, use, useState, type DragEvent } from 'react';
 
 import type { Edge, Place } from './api';
 
-export interface Moving {
+interface Moving {
   /** Réservation en cours de déplacement. */
   draggedId: number | null;
   canSwap: boolean;

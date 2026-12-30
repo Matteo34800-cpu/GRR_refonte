@@ -15,7 +15,7 @@ export interface RequestFormData {
   areas: RequestableArea[];
 }
 
-export type RequestableArea = Option & { slotMinutes: number; rooms: Option[] };
+type RequestableArea = Option & { slotMinutes: number; rooms: Option[] };
 
 export interface BookingRequestInput {
   lastName: string;

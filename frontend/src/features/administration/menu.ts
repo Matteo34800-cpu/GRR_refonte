@@ -34,7 +34,7 @@ export const TOP_ENTRIES: (MenuEntry & { icon: string })[] = [
   { ...entry('admin_page_generale', 'admin_menu_page_generale'), icon: 'fa fa-sliders-h' },
 ];
 
-export const SECTIONS: MenuSection[] = [
+const SECTIONS: MenuSection[] = [
   { label: 'admin_menu_structure', icon: 'fa fa-sitemap', groups: [[entry('admin_site'), entry('admin_room'), entry('admin_type'), entry('admin_overload')]] },
   {
     label: 'admin_menu_calendriers',
